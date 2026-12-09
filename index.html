@@ -332,7 +332,7 @@ function planHTML(){
   var P = project(), h = '<h2>Plan</h2><p class="lead">Where your money lands if things keep going like this.</p>', i, last = P.marks[P.marks.length - 1];
   h += '<div class="pn"><h3>Where you land</h3>';
   for (i = 0; i < P.marks.length; i++) h += '<div class="land' + (i ? '' : ' first') + '"><span>' + P.marks[i].label + '</span><b class="' + (P.marks[i].bal < 0 ? 'warnc' : '') + '">' + money(P.marks[i].bal) + '</b></div>';
-  h += '</div><p class="sm mu" style="margin-top:10px">Lowest point: ' + money(P.low) + ' on ' + nice(P.lowOn) + '.' + (P.low < 0 ? ' That is the day to plan around.' : '') + '</p>' +
+  h += '</div><p class="sm mu" style="margin-top:10px">Lowest point: ' + money(P.low) + (P.lowOn === today() ? ' today' : ' on ' + nice(P.lowOn)) + '.' + (P.low < 0 ? ' That is the day to plan around.' : '') + '</p>' +
     (P.hasPay ? '' : '<p class="msg">Add your pay amount in More so this can count your paychecks.</p>') +
     monthsHTML() + '<div class="pn"><h3>Daily spending</h3><p class="sm mu">About what you spend a day on food, gas and fun. Bills are counted on their own.</p><input class="in t" id="pd" inputmode="decimal" placeholder="$ a day" aria-label="Daily spending" value="' + (S.daily ? esc(S.daily) : '') + '" data-f="daily"></div>' +
     '<p class="xs mu" style="margin-top:10px">This counts your pay, bills that repeat, and one-time bills once. Set a bill to repeat on the Bills tab.</p>';
