@@ -897,7 +897,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B11';
+var DATA_VERSION = 'Getby B12';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1231,7 +1231,7 @@ function load(){
 /* ---------- V41: month totals follow the real calendar ----------
    A bill that repeats every week or few weeks, with an amount each time, costs that amount times the number of times it falls in the month.
    A bill split into parts costs the total of its parts that month. Dates come from the calendar: weekday, month length and leap years.
-   This applies to months filled from Every month. Months typed by hand keep their numbers. */
+   Weekly counting applies to months filled from Every month. A split bill is the total of its parts in every month from this one on, typed or not. */
 var MONDAY_DN = dnum(2026, 0, 5);
 function occCount(base, per, i){
   var mt = meta(i), first = dnum(mt.y, mt.m, 1), end = first + dimOf(mt.y, mt.m) - 1, n = 0;
@@ -1254,9 +1254,28 @@ function ruleMonthAmt(key, i){
   }
   return null;
 }
+/* A split bill costs the total of its parts in every month from this one on. Parts that land only once change only their own month. */
+function splitAll(){
+  if (!S || !S.months || S.lifeActive || !S.due) return 0;
+  var n = 0;
+  for (var i = S.currentMonthIdx; i < S.months.length; i++){
+    if (S.closedMonths[i]) continue;
+    var b = S.months[i].bills, seen = {};
+    for (var j = 0; j < b.length; j++){
+      var key = ruleKey(b[j].n, false), r = key ? S.due[key] : null;
+      if (!r || r.t !== 'p' || seen[key]) continue;
+      seen[key] = 1;
+      if (b[j].done || billOn(b[j], i) != null) continue;
+      var a = ruleMonthAmt(key, i);
+      if (a != null && Math.abs(num(b[j].a) - a) > 0.004){ b[j].a = a; n++; }
+    }
+  }
+  return n;
+}
 function save(){
   ensureHorizon();
   syncLife();
+  splitAll();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); saveOk = true; }
   catch (e) { saveOk = false; }
 }
@@ -3442,10 +3461,18 @@ function partsListHTML(it, k, r){
     }
   }
   return h + '</div><button class="addl" data-act="padd" data-key="' + k + '">+ Add a part</button>' +
-    '<div class="kv ptot"><span>Total this month</span><b class="out">' + money(partsCov(r)) + '</b></div>' +
-    '<p class="xnote">The bill is the total of its parts. Check off each part on Upcoming when you pay it.</p>';
+    partsTotalHTML(it, r) +
+    '<p class="xnote">The bill is the total of its parts in every month. Check off each part on Upcoming when you pay it.</p>';
 }
 /* A new split starts with the bill itself as part one, on the day it already had. */
+function partsTotalHTML(it, r){
+  var mon = 0, once = false, q;
+  for (q = 0; q < r.parts.length; q++){ if (r.parts[q].o) once = true; else mon += num(r.parts[q].a); }
+  var h = '';
+  if (mon > 0) h += '<div class="kv ptot"><span>Each month</span><b class="out">' + money(cents(mon)) + '</b></div>';
+  if (once || !mon){ var cov = it.first > S.currentMonthIdx ? ruleMonthAmt(it.key, it.first) : partsCov(r); h += '<div class="kv ptot"><span>' + (it.first > S.currentMonthIdx ? 'In ' + meta(it.first).name : 'This month') + '</span><b class="out">' + money(cov || 0) + '</b></div>'; }
+  return h;
+}
 function newSplit(key, had){
   var c = S.currentMonthIdx, amt = 0, i, j;
   for (i = c; i < S.months.length && !amt; i++){ var b = S.months[i].bills; for (j = 0; j < b.length; j++) if (ruleKey(b[j].n, false) === key){ amt = num(b[j].a); break; } }
@@ -3463,8 +3490,8 @@ function fromParts(path, l){
   var q = String(path).split('.');
   var i = +q[1], r = S.due[ruleKey(l.n, false)];
   if (q[0] !== 'm' || q[2] !== 'bills' || i < S.currentMonthIdx || l.done || S.closedMonths[i] || billOn(l, i) != null) return false;
-  if (i === S.currentMonthIdx) return !!(r && r.t === 'p');
-  return !!(S.autoM && S.autoM[i]) && ruleMonthAmt(ruleKey(l.n, false), i) != null;
+  if (r && r.t === 'p') return ruleMonthAmt(ruleKey(l.n, false), i) != null;
+  return i > S.currentMonthIdx && !!(S.autoM && S.autoM[i]) && ruleMonthAmt(ruleKey(l.n, false), i) != null;
 }
 function partProg(r, i, ym, l){
   var tot = 0, pd = 0;
@@ -3975,6 +4002,8 @@ function boot(){
   orbInit();
   drawStars();
   autoRoll();
+  var sv0 = record(''), svn = splitAll();
+  if (svn){ sv0.d = 'Split bills now equal their parts in every month (' + svn + (svn === 1 ? ' amount' : ' amounts') + ')'; save(); settle(); } else hist.pop();
   render();
   orbSync();
 }
@@ -4472,7 +4501,7 @@ if (typeof module !== 'undefined' && module){
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
     THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
-    autoRoll: autoRoll, rollHTML: rollHTML, ruleMonthAmt: ruleMonthAmt, occCount: occCount, lifeMonthP: lifeMonth, dparts: dparts, dimOf: dimOf, save: save, wiDelta: wiDelta, wiKeep: wiKeep, wiState: wiState, wiResHTML: wiResHTML, lastData: lastData, lastCardHTML: lastCardHTML, splitGo: splitGo, partsFit: partsFit, partsCov: partsCov, splitSync: splitSync, newSplit: newSplit, dueSetHTML: dueSetHTML, drwItems: drwItems, fabHTML: fabHTML, autoAllocate: autoAllocate, allocIdx: allocIdx, cents: cents, ymOf: ymOf, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
+    autoRoll: autoRoll, rollHTML: rollHTML, ruleMonthAmt: ruleMonthAmt, splitAll: splitAll, ruleKey: ruleKey, occCount: occCount, lifeMonthP: lifeMonth, dparts: dparts, dimOf: dimOf, save: save, wiDelta: wiDelta, wiKeep: wiKeep, wiState: wiState, wiResHTML: wiResHTML, lastData: lastData, lastCardHTML: lastCardHTML, splitGo: splitGo, partsFit: partsFit, partsCov: partsCov, splitSync: splitSync, newSplit: newSplit, dueSetHTML: dueSetHTML, drwItems: drwItems, fabHTML: fabHTML, autoAllocate: autoAllocate, allocIdx: allocIdx, cents: cents, ymOf: ymOf, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
 </script>
