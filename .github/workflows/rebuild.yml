@@ -1,0 +1,42 @@
+# Getby rebuilds itself from the UPDATED-BUDGET repo. No keys or secrets needed.
+# Every 10 minutes (and on demand): build, test, and publish only if something changed.
+# If any test fails, nothing is published.
+name: Rebuild Getby from the tracker
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rebuild-getby
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: cpromo210-tech/UPDATED-BUDGET
+          path: tracker
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the tracker
+        run: node tracker/tests/app.test.js
+      - name: Build Getby
+        run: python3 tracker/public/build.py tracker/index.html "$RUNNER_TEMP/getby.html"
+      - name: Test Getby
+        run: node tracker/public/test.js "$RUNNER_TEMP/getby.html"
+      - name: Publish if changed
+        run: |
+          cp "$RUNNER_TEMP/getby.html" index.html
+          if git diff --quiet -- index.html; then echo "Getby is already up to date."; exit 0; fi
+          git config user.name "getby-publish"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Getby: rebuilt from UPDATED-BUDGET $(git -C tracker rev-parse --short HEAD)" -- index.html
+          git push -q
