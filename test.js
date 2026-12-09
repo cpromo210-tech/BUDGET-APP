@@ -1,104 +1,151 @@
+// Tests for the public Getby build. Run: node public/test.js <built index.html>
 const fs=require('fs');
-const html=fs.readFileSync(__dirname+'/index.html','utf8');
-const src=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/\nboot\(\);\n/,'\n');
-const store={};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)}};
-const vals={};global.document={getElementById:id=>id in vals?{value:vals[id]}:({className:'',innerHTML:''}),documentElement:{setAttribute(){}},addEventListener(){}};
-global.window={scrollTo(){}};global.btoa=s=>Buffer.from(s,'binary').toString('base64');global.atob=s=>Buffer.from(s,'base64').toString('binary');
-const mod={exports:{}};new Function('module',src)(mod);const A=mod.exports;
-let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c){bad++;process.exitCode=1}};
-A.ui.now='2026-12-08T12:00:00'; // Tuesday
-ok(A.placeStage([0,0,0])===0&&A.placeStage([1,0,1])===0&&A.placeStage([2,1,2])===1&&A.placeStage([3,1,3])===2&&A.placeStage([3,0,0])===0&&A.placeStage([2,0,3])===1,'interview places people: broke or wants payday answer = afloat; left over + planning = get ahead; saving + debt/saving = build');
-let S=A.blank();S.step='app';S.bal=112;S.pay={amt:480,every:'w',next:'2026-12-11'};S.bills=[{id:1,n:'Phone',a:45,d:'2026-12-09',paid:false},{id:2,n:'Gas',a:27,d:'2026-12-10',paid:false},{id:3,n:'Rent',a:400,d:'2026-12-12',paid:false}];S.seq=4;A.setS(S);
-let M=A.model();ok(M.owed===72&&M.left===40&&M.days===3&&M.perDay===13&&!M.short&&M.later.length===1,'$112, $72 due before Friday, 3 days: $40 left, $13 a day; rent after payday is not counted');
-ok(/<sup>\$<\/sup>40<\/div>/.test(A.build().html)&&/\$13 a day for 3 days/.test(A.build().html)&&!/NaN|undefined/.test(A.build().html),'home shows $40 left, $13 a day for 3 days');
-vals.sa='10';vals.sn='lunch';A.act('spendopen');A.act('spend');ok(A.getS().bal===102&&A.model().perDay===10&&A.getS().log.length===1,'spent $10: balance 102, now $10 a day');
-A.act('paid','1');ok(A.getS().bal===57&&A.model().owed===27&&A.model().left===30,'paid phone: balance 57, still $30 to stretch');
-S=A.getS();S.bal=54;S.bills.push({id:9,n:'Insurance',a:60,d:'2026-12-10',paid:false});M=A.model();
-ok(M.short===33&&M.shortOn==='2026-12-10'&&/<\/sup>33<small> short/.test(A.build().html)&&/What could wait/.test(A.build().html),'short case: $33 short on Thursday, shows what could wait');
-ok(M.waits.find(w=>w.b.n==='Insurance').after===27,'moving insurance to payday clears by $27');
-A.act('move','9');M=A.model();ok(!M.short&&M.left===27&&A.getS().bills.find(b=>b.id===9).d==='2026-12-11','moved: no longer short, $27 left, bill now sits on payday');
-A.ui.now='2026-12-11T09:00:00';ok(A.model().payPast&&/Did your \$480 land/.test(A.build().html),'on payday it asks if the money landed');
-const b0=A.getS().bal;A.act('gotpaid');ok(A.getS().bal===b0+480&&A.getS().pay.next==='2026-12-18','yes: +$480 and next payday rolls to Dec 18');
-ok(A.stepPay('2026-12-11','2w')==='2026-12-25'&&A.stepPay('2026-01-31','m').slice(0,7)>='2026-02','pay schedules step forward');
-A.act('delbill','3');ok(A.getS().bills.some(b=>b.id===3),'remove needs a second tap');A.act('delbill','3');ok(!A.getS().bills.some(b=>b.id===3),'second tap removes');
-vals.ba='';vals.bd='2026-12-15';A.act('addopen');A.act('addbill');ok(A.ui.msg==='Type how much it is.','empty bill is refused with a plain message');
-vals.bn='Internet';vals.ba='$60';A.act('addbill');ok(A.getS().bills.some(b=>b.n==='Internet'&&b.a===60),'bill added');
-const code=Buffer.from(unescape(encodeURIComponent(JSON.stringify(A.getS()))),'binary').toString('base64');const snap=JSON.stringify(A.clean(JSON.parse(JSON.stringify(A.getS()))));
-A.act('reset');A.act('reset');ok(A.getS().step==='hi'&&A.getS().bills.length===0,'start over takes two taps');
-vals.rs=code;A.act('restore');ok(JSON.stringify(A.getS())===snap,'backup code restores everything');
-vals.rs='garbage';A.act('restore');ok(JSON.stringify(A.getS())===snap&&/did not work/.test(A.ui.msg),'bad code changes nothing');
-ok(JSON.stringify(A.clean({bal:'x',bills:[{d:'bad'}],pay:null,theme:'zzz'}).bills)==='[]'&&A.clean(null).step==='hi','junk data loads safely');
-ok(!/confirm\(|alert\(|prompt\(|fetch\(|https?:\/\//.test(src),'no popups, no network');
-ok(!/niw_tracker/.test(html),'never touches the owner tracker data');
-A.setS(A.blank());S=A.getS();S.step='app';S.bal=212;S.pay={amt:500,every:'w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
-A.act('spendopen');['1','8','.','5','0','9','b'].forEach(k=>A.act('key',k));ok(A.ui.amt==='18.5'&&/Leaves \$193.50. Still \$32 a day/.test(A.build().html),'keypad types 18.5, ignores a third decimal, shows what is left');
-A.act('cat','Gas');A.act('spend');ok(A.getS().bal===193.5&&A.getS().log.slice(-1)[0].n==='Gas'&&!A.ui.spend,'keypad spend takes $18.50 off and logs it as Gas');
-delete vals.sa;A.act('spendopen');A.act('spend');ok(/how much/.test(A.ui.msg)&&A.getS().bal===193.5,'empty keypad is refused');A.act('spendclose');
-ok(A.blank().theme==='black'&&A.clean({theme:'aubergine',pay:{}}).theme==='aubergine','black is the first look, saved color is kept');
-// A3: repeat bills, edit, undo, plan, savings, debt
-A.setS(A.blank());S=A.getS();S.step='app';S.stage=2;S.bal=500;S.pay={amt:1000,every:'2w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
-vals.bn='Rent';vals.ba='600';vals.bd='2027-01-01';A.act('addopen');A.act('rep','m');ok(A.ui.draft.n==='Rent'&&/value="Rent"/.test((A.act('tab','bills'),A.act('addopen'),A.ui.draft={n:'Rent',a:'600',d:'2027-01-01'},A.build().html)),'picking repeat keeps what was typed');
-A.ui.rep='m';A.act('addbill');let rb=A.getS().bills[0];ok(rb.rep==='m'&&rb.a===600,'bill saved as monthly');
-A.act('paid',String(rb.id));ok(A.getS().bal===-100&&A.getS().bills.length===1&&A.getS().bills[0].d==='2027-02-01'&&A.getS().bills[0].rep==='m','paying a monthly bill rolls it to next month and drops the paid one');
-A.act('undo','0');ok(A.getS().bal===-100,'undo needs a second tap');A.act('undo','0');ok(A.getS().bal===500&&A.getS().log.length===0,'undo puts the money back');
-vals.ea='650';vals.edd='2027-02-03';A.act('editopen',String(A.getS().bills[0].id));A.act('editsave',String(A.getS().bills[0].id));ok(A.getS().bills[0].a===650&&A.getS().bills[0].d==='2027-02-03','bill amount and date can be changed');
-A.getS().daily=20;let P=A.project();ok(P.marks.length===4&&P.marks[3].label==='In 5 years'&&P.marks[0].bal===500+2000-600,'1 month out: 500 + 2 paychecks (Dec 18, Jan 1) - 30 days at $20, rent not due yet');
-ok(P.marks[1].bal===500+26*1000-11*650-365*20,'1 year out: 26 paychecks, 11 rent payments, a year of daily spending');
-ok(/Where you land/.test((A.act('tab','plan'),A.build().html))&&/What you owe/.test(A.build().html)&&/Investing/.test(A.build().html)&&!/NaN|undefined/.test(A.build().html),'plan tab shows for Build with debt section');
-vals.sv='200';A.act('savein');ok(A.getS().bal===300&&A.getS().saved===200,'put $200 aside');vals.sv='900';A.act('saveout');ok(A.getS().saved===200&&/set aside/.test(A.ui.msg),'cannot take out more than is set aside');
-vals.dn='Car';vals.da='9000';A.act('adddebt');ok(A.getS().debts.length===1&&A.getS().bal===300,'debt is listed and never subtracted');
-A.getS().stage=0;A.act('tab','plan');ok(/In 6 months/.test(A.build().html)&&!/In 1 year/.test(A.build().html)&&/What you owe/.test(A.build().html)&&!/Investing|cushion|Set aside/.test(A.build().html),'Stay afloat: 6 month plan and what you owe, nothing about investing');
-A.getS().stage=1;ok(/In 2 years/.test(A.build().html)&&/Your cushion/.test(A.build().html)&&!/Investing/.test(A.build().html),'Get ahead: 2 year plan and cushion, no investing');A.getS().stage=0;
-const rt=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt.saved===200&&rt.debts[0].a===9000&&rt.bills[0].rep==='m'&&rt.daily===20,'new fields survive save and reload');
-// A4: tiers, debt payments, nudges, investing
-A.setS(A.blank());S=A.getS();S.step='app';S.stage=0;S.bal=1000;S.pay={amt:800,every:'w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
-vals.dn='Card';vals.da='300';vals.dp='150';vals.ddd='2026-12-20';A.act('adddebt');let db=A.getS().bills.find(b=>b.debt);ok(A.getS().debts[0].pay===150&&db&&db.rep==='m'&&db.a===150&&db.d==='2026-12-20','a debt with a payment shows up as a monthly bill');
-P=A.project();ok(P.marks[2].bal===1000+26*800-300,'plan stops counting the payment once the debt would be paid off');
-A.act('paid',String(db.id));ok(A.getS().debts[0].a===150&&A.getS().bills.filter(b=>b.debt).length===1&&A.getS().bills.find(b=>b.debt).d==='2027-01-20','paying it lowers what you owe and rolls to next month');
-A.act('paid',String(A.getS().bills.find(b=>b.debt).id));ok(A.getS().debts[0].a===0&&!A.getS().bills.some(b=>b.debt),'last payment clears the debt and the bill stops');
-vals.da='';A.act('adddebt');ok(/how much is left/.test(A.ui.msg)&&A.getS().debts.length===1,'empty debt refused');
-A.ui.now='2026-12-18T09:00:00';A.act('gotpaid');A.ui.now='2026-12-25T09:00:00';ok(!/getting ahead/.test(A.build().html),'no nudge after one payday');A.act('gotpaid');A.act('tab','home');ok(A.getS().streak===2&&/getting ahead/.test(A.build().html),'two paydays with money left offers Get ahead');
-A.act('nudge','no');ok(A.getS().stage===0&&A.getS().nud===1&&!/getting ahead/.test(A.build().html),'Not now is remembered and nothing changes');A.getS().nud=0;A.act('nudge','yes');ok(A.getS().stage===1,'Turn it on moves up one level');
-S=A.getS();S.bills.push({id:90,n:'Rent',a:600,d:'2027-01-01',paid:false,rep:'m'},{id:91,n:'Gas',a:30,d:'2026-12-28',paid:false,rep:'w'});ok(A.monthlyBills()===730,'cushion goal is one month of bills: 600 + 30 a week');
-S.saved=730;ok(/cushion is full/.test(A.build().html),'full cushion offers Build');
-S.stage=2;vals.in='Roth IRA';vals.ia='1000';vals.im='100';A.act('addinv');ok(A.getS().inv.length===1&&A.invAt(A.getS().inv[0],365)>2200&&A.invAt(A.getS().inv[0],365)<2400,'investing estimate: $1,000 plus $100 a month is about $2,300 in a year');
-const b5=A.project().marks[1].bal;A.getS().inv[0].add=0;ok(A.project().marks[1].bal-b5===1200,'monthly investing is counted as money out in the plan');
-const rt2=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt2.inv[0].n==='Roth IRA'&&rt2.streak===2&&rt2.debts[0].pay===150,'A4 fields survive save and reload');
-ok(!/NaN|undefined/.test((A.act('tab','plan'),A.build().html)),'plan renders clean at Build');
-// A5: month by month
-A.setS(A.blank());S=A.getS();S.step='app';S.stage=1;S.bal=500;S.daily=10;S.pay={amt:1000,every:'2w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
-S.bills.push({id:1,sid:1,n:'Rent',a:600,d:'2027-01-01',paid:false,rep:'m',debt:0});S.seq=5;
-let Ms=A.months();ok(A.horizon().length===13&&Ms[0].k==='2026-12'&&Ms[12].k==='2027-12','Get ahead: rest of this year plus all of next year, month by month');
-ok(Ms[0].inc===1000&&Ms[0].out===0&&Ms[0].spend===190&&Ms[0].end===1310,'rest of December: one paycheck, 19 days of spending, ends at $1,310');
-ok(Ms[1].inc===3000&&Ms[1].out===600&&Ms[1].spend===310&&Ms[1].end===1310+3000-600-310,'January: three paychecks, rent, 31 days of spending');
-ok(Ms[12].end===A.project().marks.length&&false||Math.abs(Ms[12].end-(500+28*1000-12*600-10*384))<0.01,'December 2027 ends where the math says: 28 paychecks, 12 rents, 384 days of spending');
-vals.oa='400';A.act('tab','plan');A.act('mopen','2027-01');A.act('oeopen','p:2027-01-15');ok(/id="oa"/.test(A.build().html),'tapping a paycheck in a month opens its editor');A.act('oesave','p:2027-01-15');
-Ms=A.months();ok(Ms[1].inc===2400&&Ms[2].inc===2000&&/Changed for this month/.test(A.build().html),'changing one paycheck changes only that month');
-A.act('oeskip','b1:2027-03-01');ok(A.months()[3].out===0&&A.months()[4].out===600,'skipping one rent leaves the others alone');A.act('oeclear','b1:2027-03-01');ok(A.months()[3].out===600,'back to usual restores it');
-vals.mn='Bonus';vals.mam='250';vals.mdd='2027-02-10';A.act('maopen','2027-02');A.act('maddin');ok(A.getS().extra.length===1&&A.months()[2].inc===2250,'one-time money in lands in its month');
-vals.mn='Car repair';vals.mam='300';vals.mdd='2027-02-20';A.act('maopen','2027-02');A.act('maddout');ok(A.months()[2].out===900&&A.getS().bills.some(b=>b.n==='Car repair'&&!b.rep),'one-time money out lands in its month and shows in Bills');
-vals.mam='';A.act('maopen','2027-02');A.act('maddin');ok(/how much/.test(A.ui.msg),'empty month item refused');
-const eb=A.getS().bal;A.act('gotextra',String(A.getS().extra[0].id));ok(A.getS().bal===eb+250&&A.getS().extra.length===0,'checking off money in adds it to the balance');
-A.getS().ov['p:2026-12-18']=700;A.ui.now='2026-12-18T09:00:00';ok(/Did your \$700 land/.test((A.act('tab','home'),A.build().html)),'a changed paycheck shows its changed amount on payday');const pb=A.getS().bal;A.act('gotpaid');ok(A.getS().bal===pb+700&&A.getS().ov['p:2026-12-18']==null,'and that amount is what gets added');
-A.getS().ov['b1:2027-01-01']=550;ok(A.model().later.concat(A.model().due).find(b=>b.id===1).a===550,'a changed bill shows its changed amount in Bills');A.act('paid','1');ok(A.getS().bal===pb+700-550&&A.getS().bills.find(b=>b.n==='Rent').a===600&&A.getS().bills.find(b=>b.n==='Rent').sid===1,'paying it uses the changed amount, next month is back to usual');
-A.getS().stage=0;ok(A.horizon().length===6,'Stay afloat: six months');A.getS().stage=2;ok(A.horizon().length===13&&A.project().marks[3].label==='In 5 years','Build: same months plus the 5 year estimate');
-const rt3=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt3.ov['p:2027-01-15']===400&&rt3.bills.every(b=>b.sid>0),'month changes survive save and reload');
-ok(!/NaN|undefined/.test((A.act('tab','plan'),A.act('mopen','2027-01'),A.build().html)),'month view renders clean');
-// A6: from here on, five years
-A.setS(A.blank());S=A.getS();S.step='app';S.stage=2;S.bal=0;S.pay={amt:1000,every:'m',next:'2026-12-15'};A.ui.now='2026-12-12T12:00:00';S.bills.push({id:1,sid:1,n:'Rent',a:600,d:'2027-01-01',paid:false,rep:'m',debt:0});S.seq=5;
-vals.oa='1200';A.act('oefrom','p:2027-03-15');Ms=A.months();ok(Ms[2].inc===1000&&Ms[3].inc===1200&&Ms[12].inc===1200,'a raise from March on changes March and every month after, not before');
-vals.oa='700';A.act('oefrom','b1:2027-06-01');Ms=A.months();ok(Ms[5].out===600&&Ms[6].out===700&&Ms[12].out===700,'rent going up in June changes June onward');
-vals.oa='900';A.act('oesave','p:2027-04-15');ok(A.months()[4].inc===900&&A.months()[5].inc===1200,'a one-month change still works on top');
-ok(A.horizon().length===13,'Build shows 2 years to start');A.act('far');ok(A.horizon().length===60&&A.months()[59].k==='2031-11'&&/2031/.test((A.act('tab','plan'),A.ui.far=true,A.build().html)),'Show all 5 years gives 60 months');A.ui.far=false;
-const rt4=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt4.st.p[0].a===1200&&rt4.st.b1[0].d==='2027-06-01','from-here-on changes survive save and reload');
-// A7: got money, activity, where it went
-A.setS(A.blank());S=A.getS();S.step='app';S.bal=100;S.pay={amt:500,every:'w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';S.bills.push({id:1,sid:1,n:'Phone',a:40,d:'2026-12-14',paid:false,rep:'',debt:0});S.seq=5;
-A.act('tab','home');A.act('spendopen');A.act('dir','in');A.act('key','5');ok(A.ui.cat==='Cash'&&/Makes it \$65/.test(A.build().html)&&/Add it/.test(A.build().html),'I got: keypad shows what it makes your number');
-A.act('spend');ok(A.getS().bal===105&&A.getS().log[0].a===5&&A.getS().log[0].k==='i','found $5: balance goes up, no need to touch pay');
-A.act('spendopen');A.act('key','2');A.act('key','0');A.act('cat','Other');A.ui.note='Haircut';ok(/id="kn"/.test(A.build().html),'Other asks what it was');A.act('spend');ok(A.getS().bal===85&&A.getS().log[1].w==='Haircut'&&/Other: Haircut/.test(A.build().html),'Other keeps the note');
-A.act('spendopen');A.act('key','3');A.act('key','0');A.act('spend');A.act('paid','1');let wh=A.build().html;
-ok(/Where it went in December/.test(wh)&&/Most went to Food, \$30/.test(wh)&&/Bills paid<\/span><b>\$40/.test(wh)&&/Extra money in<\/span><b class="inc">\+\$5/.test(wh)&&/Spending<\/span><b>\$50/.test(wh),'where it went: Food $30 on top, spending $50, bills $40, extra in $5');
-for(let i=0;i<4;i++){A.act('spendopen');A.act('key','1');A.act('spend');}ok(/See all activity/.test(A.build().html)&&(A.build().html.match(/data-a="undo"/g)||[]).length===5,'Lately shows five');A.act('logall');ok((A.build().html.match(/data-a="undo"/g)||[]).length===8&&/All activity/.test(A.build().html),'See all shows everything, each with undo');
-A.act('undo','0');A.act('undo','0');ok(A.getS().bal===85-30-40-4-5&&A.getS().log.length===7,'undoing the found $5 takes it back out');
-ok(A.clean(JSON.parse(JSON.stringify(A.getS()))).log[0].w==='Haircut','notes survive save and reload');
-console.log(bad?'FAILED '+bad:'ALL PASS');
+const file=process.argv[2]||'/tmp/getby.html';
+const html=fs.readFileSync(file,'utf8');
+const src=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nboot\(\);\n/,'\n');
+const mk=()=>({style:{setProperty(){}},classList:{contains:()=>false,toggle(){}},addEventListener(){},getAttribute:()=>null,setAttribute(){},removeAttribute(){},textContent:'',innerHTML:'',value:'',className:'',dataset:{}});
+let fails=0; const ok=(c,m)=>{ console.log((c?'PASS ':'FAIL ')+m); if(!c) fails++; };
+function fresh(seed){
+  const store=Object.assign({},seed||{});
+  global.window={addEventListener(){},matchMedia:()=>({matches:false}),devicePixelRatio:1,innerWidth:390,innerHeight:844,scrollTo(){},requestAnimationFrame(){}};
+  global.document={getElementById:()=>mk(),querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:mk(),documentElement:mk(),hidden:false,activeElement:null};
+  global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+  global.btoa=s=>Buffer.from(s,'binary').toString('base64'); global.atob=s=>Buffer.from(s,'base64').toString('binary');
+  const mod={exports:{}}; new Function('module',src)(mod); const A=mod.exports; A.store=store;
+  A.ui.now='2026-12-08T10:00:00';
+  A.click=(act,key)=>A.onClick({target:{disabled:false,getAttribute:n=>n==='data-act'?act:n==='data-key'?key:null}});
+  A.type=(f,val)=>A.onInput({target:{value:val,getAttribute:n=>n==='data-f'?f:null}});
+  A.sclick=(a,k)=>A.pubClick({target:{disabled:false,getAttribute:n=>n==='data-sa'?a:n==='data-sk'?(k==null?'':String(k)):null}});
+  A.stype=(f,v)=>A.pubInput({target:{value:v,getAttribute:n=>n==='data-sf'?f:null}});
+  A.live=()=>{const S=A.getS();return A.liveBalance(S,A.calc(S));};
+  return A;
+}
+const names=a=>a.map(x=>x.n+':'+x.a).join(', ');
+
+// ---- privacy and safety of the file itself ----
+const body=html.replace(/base64,[A-Za-z0-9+/=]+/g,'base64,X');
+ok(!/niw_tracker/.test(html)&&/getby_data_v1/.test(html)&&/getby_prefs_v1/.test(html)&&/getby_history_v1/.test(html),'storage keys are getby_*, the private keys are not in the file');
+ok(!/mariah|fidelity|woodard|child support|student loan/i.test(body),'no personal names or bills in the file');
+ok(!/\b(confirm|alert|prompt)\(/.test(body.replace(/twoTap|msgHTML/g,'')),'no browser dialogs');
+ok(!/https?:\/\/(?!www\.w3\.org)/.test(body)&&!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(body),'no network calls');
+ok(/<title>Getby<\/title>/.test(html),'title is Getby');
+
+// ---- first run: questions, not an app ----
+let A=fresh();
+ok(A.getS().setupDone===false&&A.getS().months.length===1&&A.live()===0,'fresh phone starts blank with the questions');
+A.ui.w=A.gsLoad();
+ok(/Get by\. Then get ahead\./.test(A.gsHTML())&&/I have a backup code/.test(A.gsHTML()),'welcome screen shows the line and the backup code link');
+A.sclick('go','q0'); ok(/where does payday find you/.test(A.gsHTML()),'question 1');
+A.sclick('ans','0:0'); A.sclick('go','q1'); A.sclick('ans','1:1'); A.sclick('go','q2'); A.sclick('ans','2:0'); A.sclick('go','res');
+ok(A.ui.w.level===0&&/Stay afloat/.test(A.gsHTML()),'answers place a tight month in Stay afloat');
+A.sclick('go','s1'); A.stype('bal','280.57'); A.sclick('go','s2');
+ok(A.ui.w.pay.how==='2w','pay frequency is taken from the earlier answer');
+A.stype('pay.amt','903'); A.stype('pay.next','2026-12-11'); A.sclick('go','s3');
+const bill=(n,a,d,rep,left,apr)=>{A.stype('d.n',n);A.stype('d.a',a);A.stype('d.d',d||'');A.sclick('rep',rep);if(left){A.sclick('debt');A.stype('d.left',left);A.stype('d.apr',apr||'');}A.sclick('badd');};
+bill('Rent','600','2027-01-01','m'); bill('Phone','134','2026-12-30','m'); bill('Car loan','605','2026-12-20','m','21800','23.5'); bill('Gas','50','','w'); bill('Tire','150','2027-02-10','1');
+ok(A.ui.w.bills.length===5&&/21,800 left/.test(A.gsHTML()),'five bills added, the debt shows what is left');
+A.sclick('badd'); ok(/Type a name and an amount/.test(A.gsHTML()),'empty bill is refused with a plain message');
+ok(JSON.parse(A.store.getby_setup_v1).bills.length===5,'answers are kept if the app is closed halfway');
+A.stype('d.n','<img src=x onerror=1>'); A.stype('d.a','5'); A.sclick('go','s4');
+ok(A.ui.w.bills.length===6&&A.ui.w.step==='s4','a typed bill is added when Next is tapped');
+A.sclick('go','s3'); ok(!/<img/.test(A.gsHTML()),'bill names are escaped on the questions screen');
+A.sclick('go','s4'); A.stype('every','310'); A.sclick('finish');
+let S=A.getS();
+ok(S.setupDone&&S.level===0&&S.sy===2026&&S.sm===11&&A.meta(0).label==='December 2026','plan starts the month they start: December 2026');
+ok(A.live()===280.57&&S.junEnd===280.57,'balance is exactly what they typed: '+A.live());
+console.log('  Dec in :',names(S.months[0].income)); console.log('  Dec out:',names(S.months[0].bills));
+ok(S.months[0].income.length===2&&S.months[0].income[0].a===903,'December has the 2 paydays left (Dec 11, Dec 25)');
+ok(!S.months[0].bills.some(b=>b.n==='Rent')&&S.months[0].bills.some(b=>b.n==='Phone')&&S.months[0].bills.some(b=>b.n==='Car loan'),'December only has bills still due this month');
+const gas=S.months[0].bills.find(b=>b.n==='Gas'); ok(gas&&gas.a===200,'weekly bill counts the weeks left this month: '+(gas&&gas.a));
+const evd=S.months[0].bills.find(b=>b.n===A.EVERY); ok(evd&&evd.a===240,'everyday spending is prorated for the days left: '+(evd&&evd.a));
+ok(S.months.length===6,'Stay afloat plans 6 months: '+S.months.length);
+ok(S.months[1].income.length===2&&S.months[4].income.length===3&&S.months[4].income[2].n==='Paycheck 3','a month with 3 paydays gets 3 paychecks (April 2027)');
+ok(S.months[2].bills.some(b=>b.n==='Tire'&&b.on==='2027-02-10')&&!S.months[1].bills.some(b=>b.n==='Tire'),'one-time bill lands in its month');
+ok(S.months[1].bills.find(b=>b.n==='Rent').a===600&&S.months[1].bills.find(b=>b.n==='Gas').a===200&&S.months[1].bills.find(b=>b.n===A.EVERY).a===310,'months ahead are filled from the usual month');
+ok(S.due.rent.d===1&&S.due.phone.d===30&&S.due['car loan'].d===20&&S.due['+paycheck'].w===2&&S.due.gas.t==='w'&&S.due.gas.a===50,'due dates are set from the calendar picks');
+ok(S.debts.length===1&&S.debts[0].bal===21800&&S.debts[0].apr===23.5&&S.debts[0].pay===605,'the bill flagged as debt is listed as a debt');
+ok(A.tabsAvailable().map(t=>t.label).join('|')==='Home|Dec|Plan|Bills|Debt|Settings','Stay afloat tabs: '+A.tabsAvailable().map(t=>t.label).join('|'));
+let M=A.dueModel();
+ok(M.nextPay&&A.isoOf(M.nextPay.dn)==='2026-12-11'&&M.nextPay.a===903,'next money in is Dec 11, $903');
+ok(M.safe===275.57,'safe to spend holds back the undated $5 bill but not the everyday budget: '+M.safe);
+const rows=A.calc(S); console.log('  chain:',rows.map(r=>r.total).join(' '));
+ok(rows.every(r=>Number.isFinite(r.total)),'no NaN in any month');
+for(const t of ['home','month','plan','due','grow','more']){A.ui.tab=t;const h=A.buildHTML();ok(h.length>200&&!/<img|undefined|NaN/.test(h),'tab '+t+' builds clean');}
+A.ui.tab='plan';A.ui.year='life';ok(/My usual month/.test(A.buildHTML())&&/How far your plan goes/.test(A.buildHTML()),'Plan has Usual with the usual month');
+A.ui.tab='grow';ok(/Debt to income/.test(A.buildHTML())&&!/What you have/.test(A.buildHTML()),'Stay afloat sees Debt, not Wealth');
+const d=A.dtiInfo(); ok(d.pct===Math.round(605/1806*100),'debt to income is payments over usual income: '+d.pct+'%');
+A.ui.tab='more';ok(/My level/.test(A.buildHTML())&&/Appearance/.test(A.buildHTML()),'Settings lists My level and Appearance');
+
+// ---- logging ----
+A.ui.quick='40';A.ui.cat='Food';A.click('quick','spend');S=A.getS();
+ok(A.live()===240.57&&S.months[0].bills.find(b=>b.n===A.EVERY).a===200&&S.spend[0].Food===40,'I spent $40: balance down, everyday budget shrinks, category kept');
+A.ui.quick='25';A.ui.kdir='in';A.click('quick','got');S=A.getS();
+ok(A.live()===265.57&&S.months[0].income.some(l=>l.n==='Extra money'&&l.done),'I got $25: balance up');
+ok(A.getHist().length>=2,'both changes are in Activity with undo');
+
+// ---- usual month drives the months ahead; hand changes stay ----
+A.type('m.3.bills.0.a','999'); S=A.getS(); const handSig=JSON.stringify(S.months[3]);
+const ri=S.life.bills.findIndex(b=>b.n==='Rent'); A.type('l.bills.'+ri+'.a','650'); S=A.getS();
+ok(S.months[1].bills.find(b=>b.n==='Rent').a===650&&S.months[5].bills.find(b=>b.n==='Rent').a===650,'change rent in the usual month and the months ahead change');
+ok(JSON.stringify(S.months[3])===handSig&&S.autoM[3]===false,'a month changed by hand keeps the change');
+ok(S.months[0].bills.every(b=>b.n!=='Rent'),'the current month is never rewritten');
+
+// ---- month close keeps 6 months ahead ----
+A.ui.close='500';A.ui.armed='close:0';A.click('go','close:0');S=A.getS();
+ok(S.currentMonthIdx===1&&S.months.length===7&&A.tabsAvailable()[1].label==='Jan','sealing December moves to Jan and adds a month: '+S.months.length);
+ok(A.live()===500,'new month starts from the sealed balance');
+
+// ---- backup code ----
+const code=A.exportCode(S); const back=A.decodeCode(code);
+ok(back.sy===2026&&back.sm===11&&back.months.length===7&&back.setupDone&&back.debts.length===1,'backup code restores the same plan');
+let threw='';try{A.decodeCode(Buffer.from(JSON.stringify({months:[{income:[],bills:[]}]})).toString('base64'))}catch(e){threw=e.message}
+ok(/different app/.test(threw),'a code from another app is refused');
+const saved=JSON.parse(A.store.getby_data_v1); ok(saved.setupDone&&saved.months.length===7&&!A.store.niw_tracker_autosave_v1,'saved under getby_data_v1 only');
+
+// ---- level change ----
+A.click('level','1');S=A.getS();
+ok(S.level===1&&A.tabsAvailable()[4].label==='Wealth'&&A.meta(S.months.length-1).label==='December 2028','Get ahead: Wealth tab, plan runs through December 2028 ('+S.months.length+' months)');
+A.click('level','2');S=A.getS();const n0=S.months.length;
+for(let k=0;k<4;k++){A.ui.armed='addyear';A.click('go','addyear');}
+S=A.getS();ok(S.months.length>n0&&S.months.length===A.maxMonths()&&A.meta(S.months.length-1).y===2031,'Build: add years up to 5 years out, ends '+A.meta(S.months.length-1).label);
+ok(A.calc(S).every(r=>Number.isFinite(r.total)),'5 years, no NaN');
+
+// ---- start over ----
+A.ui.armed='reset';A.click('go','reset');
+ok(A.getS().setupDone===false,'Start over goes back to the questions');
+
+// ---- Get ahead path: weekly pay ----
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'1200',pay:{how:'w',amt:'500',next:'2026-12-11',usual:'',more:''},every:'',bills:[{n:'Rent',a:'900',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''},{n:'Card',a:'60',d:'2026-12-15',rep:'m',debt:true,left:'1800',apr:'27'}]});
+A.sclick('finish');S=A.getS();
+ok(S.months.length===25&&A.meta(24).label==='December 2028'&&S.months[0].income.length===3,'Get ahead: 25 months to December 2028, 3 weekly paydays left in December');
+ok(S.months[1].income.length===5&&S.months[2].income.length===4,'weekly pay: January has 5 Fridays, February 4');
+ok(A.tabsAvailable()[4].label==='Wealth'&&S.debts[0].n==='Card','Get ahead has Wealth and keeps the debt');
+A.ui.tab='grow';const gh=A.buildHTML();ok(/What you have/.test(gh)&&/Debt to income/.test(gh)&&!/Fidelity|Roth/.test(gh),'Wealth page builds with generic account names');
+
+// ---- Build path: income changes ----
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:2,bal:'5000',pay:{how:'x',amt:'',next:'',usual:'3200',more:'1400'},every:'600',bills:[{n:'Rent',a:'1100',d:'2027-01-01',rep:'m',debt:false,left:'',apr:''}]});
+A.sclick('finish');S=A.getS();
+ok(S.months[0].income[0].n===A.GUESS&&S.months[0].income[0].a===1400&&S.months[1].income[0].a===3200,'changing income: a guess for this month and for a usual month');
+A.ui.quick='300';A.ui.kdir='in';A.click('quick','got');S=A.getS();
+ok(A.live()===5300&&S.months[0].income[0].a===1100,'I got $300: balance up, the guess shrinks so nothing is counted twice');
+ok(A.tabsAvailable()[4].label==='Wealth'&&S.months.length===25,'Build starts with 2 years and can add more');
+
+// ---- twice a month and once a month ----
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:0,bal:'50',pay:{how:'2m',amt:'800',next:'2026-12-15',usual:'',more:''},bills:[]});A.sclick('finish');S=A.getS();
+ok(S.months[0].income.length===2&&S.months[1].income.length===2&&S.due['+paycheck (15th)'].d===15&&S.due['+paycheck (30th)'].d===30,'twice a month: the 15th and the 30th');
+M=A.dueModel();ok(M.nextPay&&A.isoOf(M.nextPay.dn)==='2026-12-15','next payday Dec 15');
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:0,bal:'5',pay:{how:'m',amt:'2000',next:'2027-01-01',usual:'',more:''},bills:[]});A.sclick('finish');S=A.getS();
+ok(S.months[0].income.length===0&&S.months[1].income.length===1&&A.live()===5,'paid monthly on the 1st: nothing more this month, even with $5');
+for(const t of ['home','month','plan','due','grow','more']){A.ui.tab=t;ok(!/undefined|NaN/.test(A.buildHTML()),'$5 start, tab '+t+' builds clean');}
+
+// ---- someone who used the first test version ----
+A=fresh({afloat_test_v1:JSON.stringify({step:'app',stage:1,ans:[2,1,2],bal:412.5,pay:{amt:700,every:'2w',next:'2026-12-18'},daily:10,bills:[{id:1,n:'Phone',a:80,d:'2026-12-20',rep:'m'},{id:2,n:'Old',a:5,d:'2026-12-01',rep:'',paid:true}]})});
+A.ui.w=A.gsLoad();
+ok(A.ui.w.kept&&A.ui.w.step==='res'&&A.ui.w.bal==='412.5'&&A.ui.w.bills.length===1&&A.ui.w.pay.amt==='700'&&A.ui.w.level===1,'answers from the first test version are filled in');
+ok(/We kept your numbers/.test(A.gsHTML())&&!!A.store.afloat_test_v1,'they are told, and the old data is not deleted');
+
+// ---- a private tracker save sitting on the same web address is never read ----
+A=fresh({niw_tracker_autosave_v1:JSON.stringify({junEnd:999,months:[{income:[{n:'X',a:1}],bills:[]}]})});
+ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave_v1.includes('999'),'private tracker data on the same address is not read or changed');
+
+console.log(fails?('\n'+fails+' FAILED'):'\nALL PASS'); process.exit(fails?1:0);
