@@ -23,7 +23,7 @@ ok(A.stepPay('2026-12-11','2w')==='2026-12-25'&&A.stepPay('2026-01-31','m').slic
 A.act('delbill','3');ok(A.getS().bills.some(b=>b.id===3),'remove needs a second tap');A.act('delbill','3');ok(!A.getS().bills.some(b=>b.id===3),'second tap removes');
 vals.ba='';vals.bd='2026-12-15';A.act('addopen');A.act('addbill');ok(A.ui.msg==='Type how much it is.','empty bill is refused with a plain message');
 vals.bn='Internet';vals.ba='$60';A.act('addbill');ok(A.getS().bills.some(b=>b.n==='Internet'&&b.a===60),'bill added');
-const code=Buffer.from(unescape(encodeURIComponent(JSON.stringify(A.getS()))),'binary').toString('base64');const snap=JSON.stringify(A.getS());
+const code=Buffer.from(unescape(encodeURIComponent(JSON.stringify(A.getS()))),'binary').toString('base64');const snap=JSON.stringify(A.clean(JSON.parse(JSON.stringify(A.getS()))));
 A.act('reset');A.act('reset');ok(A.getS().step==='hi'&&A.getS().bills.length===0,'start over takes two taps');
 vals.rs=code;A.act('restore');ok(JSON.stringify(A.getS())===snap,'backup code restores everything');
 vals.rs='garbage';A.act('restore');ok(JSON.stringify(A.getS())===snap&&/did not work/.test(A.ui.msg),'bad code changes nothing');
@@ -35,4 +35,18 @@ A.act('spendopen');['1','8','.','5','0','9','b'].forEach(k=>A.act('key',k));ok(A
 A.act('cat','Gas');A.act('spend');ok(A.getS().bal===193.5&&A.getS().log.slice(-1)[0].n==='Gas'&&!A.ui.spend,'keypad spend takes $18.50 off and logs it as Gas');
 delete vals.sa;A.act('spendopen');A.act('spend');ok(/how much/.test(A.ui.msg)&&A.getS().bal===193.5,'empty keypad is refused');A.act('spendclose');
 ok(A.blank().theme==='black'&&A.clean({theme:'aubergine',pay:{}}).theme==='aubergine','black is the first look, saved color is kept');
+// A3: repeat bills, edit, undo, plan, savings, debt
+A.setS(A.blank());S=A.getS();S.step='app';S.stage=2;S.bal=500;S.pay={amt:1000,every:'2w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
+vals.bn='Rent';vals.ba='600';vals.bd='2027-01-01';A.act('addopen');A.act('rep','m');ok(A.ui.draft.n==='Rent'&&/value="Rent"/.test((A.act('tab','bills'),A.act('addopen'),A.ui.draft={n:'Rent',a:'600',d:'2027-01-01'},A.build().html)),'picking repeat keeps what was typed');
+A.ui.rep='m';A.act('addbill');let rb=A.getS().bills[0];ok(rb.rep==='m'&&rb.a===600,'bill saved as monthly');
+A.act('paid',String(rb.id));ok(A.getS().bal===-100&&A.getS().bills.length===1&&A.getS().bills[0].d==='2027-02-01'&&A.getS().bills[0].rep==='m','paying a monthly bill rolls it to next month and drops the paid one');
+A.act('undo','0');ok(A.getS().bal===-100,'undo needs a second tap');A.act('undo','0');ok(A.getS().bal===500&&A.getS().log.length===0,'undo puts the money back');
+vals.ea='650';vals.edd='2027-02-03';A.act('editopen',String(A.getS().bills[0].id));A.act('editsave',String(A.getS().bills[0].id));ok(A.getS().bills[0].a===650&&A.getS().bills[0].d==='2027-02-03','bill amount and date can be changed');
+A.getS().daily=20;let P=A.project();ok(P.marks.length===4&&P.marks[0].bal===500+2000-600,'1 month out: 500 + 2 paychecks (Dec 18, Jan 1) - 30 days at $20, rent not due yet');
+ok(P.marks[3].bal===500+26*1000-11*650-365*20,'1 year out: 26 paychecks, 11 rent payments, a year of daily spending');
+ok(/Where you land/.test((A.act('tab','plan'),A.build().html))&&/Your debt/.test(A.build().html)&&!/NaN|undefined/.test(A.build().html),'plan tab shows for Build with debt section');
+vals.sv='200';A.act('savein');ok(A.getS().bal===300&&A.getS().saved===200,'put $200 aside');vals.sv='900';A.act('saveout');ok(A.getS().saved===200&&/set aside/.test(A.ui.msg),'cannot take out more than is set aside');
+vals.dn='Car';vals.da='9000';A.act('adddebt');ok(A.getS().debts.length===1&&A.getS().bal===300,'debt is listed and never subtracted');
+A.getS().stage=0;ok(!/data-k="plan"/.test(A.build().html)&&A.ui.tab==='home','Stay afloat has no Plan tab');
+const rt=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt.saved===200&&rt.debts[0].a===9000&&rt.bills[0].rep==='m'&&rt.daily===20,'new fields survive save and reload');
 console.log(bad?'FAILED '+bad:'ALL PASS');
