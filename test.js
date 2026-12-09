@@ -175,19 +175,28 @@ ok(/We kept your numbers/.test(A.gsHTML())&&!!A.store.afloat_test_v1,'they are t
 A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'800',pay:{how:'2w',amt:'900',next:'2026-12-11',usual:'',more:''},every:'',bills:[{n:'Rent',a:'700',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]});
 A.sclick('finish');S=A.getS();
 let th=A.tourHTML();
-ok(S.tourOff===false&&S.tipOff===true&&/1 of 5/.test(th)&&/<h3>Home<\/h3>/.test(th)&&/>Skip</.test(th)&&/>Next</.test(th),'after the questions the tour opens on Home with Skip and Next');
+ok(S.tourOff===false&&S.tipOff===true&&/1 of 10/.test(th)&&/<h3>Your money<\/h3>/.test(th)&&/>Skip</.test(th)&&/>Next</.test(th),'after the questions the tour opens on Home with Skip and Next');
 ok(!/You are set/.test(A.buildHTML()),'the old tip card is gone when the tour runs');
-A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='due'&&A.ui.dseg==='set'&&/<h3>Set dates<\/h3>/.test(th)&&/2 of 5/.test(th),'Next: Set dates, on the Bills tab');
-A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='plan'&&A.ui.year==='life'&&/<h3>Every month<\/h3>/.test(th),'Next: Every month, on the Plan tab');
-A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='due'&&A.ui.dseg==='up'&&/<h3>Bills<\/h3>/.test(th),'Next: Bills');
-A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='more'&&/<h3>Settings<\/h3>/.test(th)&&/>Done</.test(th)&&!/>Skip</.test(th),'last step: Settings, Done');
-A.click('tour','next');S=A.getS();ok(S.tourOff===true&&A.tourHTML()===''&&A.ui.tab==='home','Done closes it and lands on Home');
+const want=[['plus','home','The plus button'],['month','month','This month'],['up','due','Bills'],['cal','due','Calendar'],['set','due','Set dates'],['split','due','Split a bill'],['life','plan','Every month'],['plan','plan','Plan ahead'],['menu',null,'More']];
+for(let q=0;q<want.length;q++){A.click('tour','next');th=A.tourHTML();ok(new RegExp('<h3>'+want[q][2].replace('+','\\+')+'</h3>').test(th)&&(want[q][1]===null||A.ui.tab===want[q][1])&&new RegExp((q+2)+' of 10').test(th),'step '+(q+2)+': '+want[q][2]);}
+ok(A.ui.drw===true&&/>Done</.test(th)&&!/>Skip</.test(th),'last step opens the More menu, with Done');
+A.click('tour','next');S=A.getS();ok(S.tourOff===true&&A.tourHTML()===''&&A.ui.tab==='home'&&!A.ui.drw,'Done closes it and lands on Home');
 ok(JSON.parse(A.store.getby_data_v1).tourOff===true,'closed tour is saved');
 A.ui.tab='more';ok(/Show the tour again/.test(A.buildHTML()),'Settings can show the tour again');
-A.click('more','tour');ok(/1 of 5/.test(A.tourHTML())&&A.ui.tab==='home','and it starts from Home');
+ok(A.drwItems().some(x=>x[1]==='Show the tour again'),'the More menu can show the tour again');
+A.click('more','tour');ok(/1 of 10/.test(A.tourHTML())&&A.ui.tab==='home','and it starts from Home');
 A.click('tour','skip');ok(A.getS().tourOff===true&&A.tourHTML()==='','Skip closes it');
 { const o=JSON.parse(A.store.getby_data_v1); delete o.tour1; delete o.tourOff;
   const B=fresh({getby_data_v1:JSON.stringify(o)}); ok(B.getS().setupDone&&B.getS().tourOff===true&&B.tourHTML()==='','people already using Getby do not get the tour'); }
+// ---- what if in Getby: keeping it lands exactly where the preview said ----
+{ A.ui.tab='home'; let T=A.getS(); const c0=T.currentMonthIdx, before=A.calc(T).map(r=>r.total);
+  A.ui.wi=null; const W=A.wiState(); W.pay='250'; W.add='40'; W.addn='Gym'; W.one='300'; W.odir='in';
+  const d=A.wiDelta(); let cum=0; const proj=before.map((v,k)=>{ if(k<c0) return v; cum+=d[k]; return Math.round((v+cum)*100)/100; });
+  A.click('wikeep'); T=A.getS(); const after=A.calc(T).map(r=>Math.round(r.total*100)/100);
+  ok(after.slice(c0).join()===proj.slice(c0).join(),'Getby what if: kept plan matches the preview month for month');
+  ok(T.life.income.some(l=>l.n==='Raise'&&l.a===250)&&T.life.bills.some(l=>l.n==='Gym'&&l.a===40)&&T.life.income.some(l=>l.n==='One time money'&&l.from===l.to),'raise, new bill and one-time money are in Every month');
+  A.ui.tab='more'; A.ui.more='help'; ok(/shared Getby with you/.test(A.buildHTML())&&!/Claude/.test(A.buildHTML()),'help page points to the person who shared Getby');
+  ok(A.drwItems()[0][1]===(T.level===0?'Debt':'Wealth'),'the menu names Debt or Wealth by level'); A.ui.more=''; A.ui.tab='home'; }
 // ---- leftover money in Getby ----
 A.ui.tab='plan';A.ui.year='life';ok(/Move leftover money each month/.test(A.buildHTML()),'Getby has the leftover money switch');
 // ---- a private tracker save sitting on the same web address is never read ----
