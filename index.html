@@ -682,6 +682,7 @@ button.dl.pp:after{left:-10px;right:0}
 .rollc .rl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:15px}
 .rollc .rl .btn{width:auto;min-height:44px;padding:0 14px;font-size:14px;flex:none}
 .rollc .rl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ule{margin-top:-2px}.ule .seg3{margin-bottom:4px}.ule .btn.ghost{margin-top:10px}
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
 html[data-setup] body:before{display:none}
@@ -767,7 +768,7 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B3';
+var DATA_VERSION = 'Getby B4';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -932,6 +933,8 @@ function fixLines(a){
     if (typeof x.on === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.on)) o.on = x.on;
     if (x.auto) o.auto = true;
     if (num(x.pd) > 0 && !x.done) o.pd = cents(Math.min(Math.abs(num(x.pd)), Math.abs(num(x.a))));
+    if (/^\d{4}-\d{2}$/.test(String(x.from || ''))) o.from = String(x.from);
+    if (/^\d{4}-\d{2}$/.test(String(x.to || ''))) o.to = String(x.to);
     out.push(o);
   }
   return out;
@@ -1130,6 +1133,8 @@ function liveBalance(s, rows){
   return r.start + sum(m.income, true) - sum(m.bills, true) - r.disc - paidParts(s, i);
 }
 function ymOf(i){ var mt = meta(i); return mt.y + '-' + pad2(mt.m + 1); }
+/* A usual-month line can start later or end: months filled from the usual month only get it inside that window. */
+function lifeOn(l, i){ var ym = ymOf(i); return !((l.from && ym < l.from) || (l.to && ym > l.to)); }
 function partDn(part, i){
   var mt = meta(i);
   if (part.o){
@@ -1271,12 +1276,14 @@ function fieldLabel(f){
   if (p[0] === 'l'){
     if (p.length === 2) return p[1] === 'disc' ? 'Logged spending for my usual month' : 'Usual month ' + p[1];
     l = S.life[p[1]][+p[2]] || {};
+    if (p[3] === 'from' || p[3] === 'to') return (p[3] === 'from' ? 'Start' : 'End') + ' month for "' + (l.n || 'line') + '"';
     return p[3] === 'n' ? 'Renamed a usual month line' : (l.n || 'Line') + ' amount (usual month)';
   }
   return 'Edit';
 }
 function fieldVal(f){
   var p = f.split('.'), l;
+  if (p[0] === 'l' && (p[3] === 'from' || p[3] === 'to')){ var lw = ((S.life[p[1]] || [])[+p[2]] || {})[p[3]]; return lw ? ymLabel(lw) : 'none'; }
   if (p[0] === 'm'){ l = S.months[+p[1]][p[2]][+p[3]] || {}; return p[4] === 'n' ? '"' + l.n + '"' : (p[4] === 'on' ? (dnOfIso(l.on) != null ? shortDate(dnOfIso(l.on)) : 'no date') : money(l.a)); }
   if (p[0] === 'd') return money(S.discretionary[+p[1]]);
   if (p[0] === 'r') return ruleText(S.due[ui.rl[+p[1]]]);
@@ -1463,7 +1470,7 @@ function setField(f, val){
   } else if (p[0] === 'j'){ S.junEnd = num(val);
   } else if (p[0] === 'l'){
     if (p.length === 2){ if (p[1] === 'disc') setExtraAbs(f, val); else S.life[p[1]] = num(val); }
-    else { l = S.life[p[1]][+p[2]]; if (!l) return; if (p[3] === 'n') l.n = val; else l.a = num(val); }
+    else { l = S.life[p[1]][+p[2]]; if (!l) return; if (p[3] === 'n') l.n = val; else if (p[3] === 'from' || p[3] === 'to'){ if (/^\d{4}-\d{2}$/.test(String(val))) l[p[3]] = String(val); else delete l[p[3]]; } else l.a = num(val); }
   } else if (p[0] === 'g'){
     if (p[1] === 'chk') setChecking(num(val));
     else if (p[1] === 'lump'){
@@ -1533,7 +1540,7 @@ function commit(key){
   } else if (p[0] === 'del'){
     S.months[+p[1]][p[2]].splice(+p[3], 1);
   } else if (p[0] === 'ldel'){
-    S.life[p[1]].splice(+p[2], 1);
+    S.life[p[1]].splice(+p[2], 1); ui.uopen = null;
   } else if (p[0] === 'gdel'){
     S[p[1]].splice(+p[2], 1);
   } else if (p[0] === 'lifelog'){
@@ -1588,7 +1595,7 @@ function dueNames(){
         var key = ruleKey(arr[j].n, isInc);
         if (!key){ if (i === cur && !isInc) out.loose++; continue; }
         if (out.map[key]) continue;
-        var it = { key: key, name: isInc ? String(arr[j].n).trim().replace(/\s+\d+$/, '') : String(arr[j].n).trim(), amt: num(arr[j].a), inc: isInc };
+        var it = { key: key, name: isInc ? String(arr[j].n).trim().replace(/\s+\d+$/, '') : String(arr[j].n).trim(), amt: num(arr[j].a), inc: isInc, first: i };
         out.map[key] = it;
         (isInc ? out.inc : out.bills).push(it);
       }
@@ -2383,11 +2390,15 @@ function ruleShort(r, inc){
 function ruleCardHTML(it, k){
   var r = S.due[it.key], ty = r ? r.t : '', f = 'r.' + k + '.', open = ui.ropen === k;
   function sg(v, label){ return '<button class="' + (ty === v ? 'on' : '') + '" data-act="rtype" data-key="' + k + ':' + v + '">' + label + '</button>'; }
-  var head = '<button class="rcc' + (open ? ' open' : '') + '" data-act="ropen" data-key="' + k + '" aria-expanded="' + open + '"><span class="rn"><b>' + esc(it.name) + '</b><i>' + ruleShort(r, it.inc) + '</i></span><span class="ra ' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span>' +
+  var head = '<button class="rcc' + (open ? ' open' : '') + '" data-act="ropen" data-key="' + k + '" aria-expanded="' + open + '"><span class="rn"><b>' + esc(it.name) + '</b><i>' + (it.first > S.currentMonthIdx ? 'Comes up in ' + MON3[meta(it.first).m] + ' ' + meta(it.first).y + ' &middot; ' : '') + ruleShort(r, it.inc) + '</i></span><span class="ra ' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span>' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
   if (!open) return '<div class="pn rc shut">' + head + '</div>';
-  var h = '<div class="pn card rc openc">' + head +
-    '<div class="seg3 opt">' + sg('', 'No date') + sg('d', 'Same day every month') + sg('w', 'Every week or few weeks') + (it.inc ? '' : sg('p', 'Split into parts')) + '</div>';
+  return '<div class="pn card rc openc">' + head + ruleBodyHTML(it, k) + '</div>';
+}
+function ruleBodyHTML(it, k){
+  var r = S.due[it.key], ty = r ? r.t : '', f = 'r.' + k + '.';
+  function sg(v, label){ return '<button class="' + (ty === v ? 'on' : '') + '" data-act="rtype" data-key="' + k + ':' + v + '">' + label + '</button>'; }
+  var h = '<div class="seg3 opt">' + sg('', 'No date') + sg('d', 'Same day every month') + sg('w', 'Every week or few weeks') + (it.inc ? '' : sg('p', 'Split into parts')) + '</div>';
   if (ty === 'd'){
     var nd = new Date(), dim = new Date(nd.getFullYear(), nd.getMonth() + 1, 0).getDate(), dv = r.d ? nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + Math.min(r.d, dim)).slice(-2) : '';
     h += '<label class="rf"><span>' + (it.inc ? 'Pick the day it lands' : 'Pick the day it is due') + '</span><input class="f dtf" type="date" value="' + dv + '" data-f="' + f + 'dp"></label>' +
@@ -2416,16 +2427,24 @@ function ruleCardHTML(it, k){
     h += '<button class="addl" data-act="padd" data-key="' + k + '">+ add part</button>' +
       '<p class="xnote">One line in the month, several due dates. Monthly parts add up to ' + money(cov) + ' of the ' + money(it.amt) + ' line. Checking a part on the Upcoming list takes it off your balance.</p>';
   }
-  return h + '</div>';
+  return h;
 }
 function dueSetHTML(M){
-  var nm = M.names, h = '', k = 0, i;
+  var nm = M.names, cur = S.currentMonthIdx, all = nm.bills.concat(nm.inc), h = '', later = '', nl = 0, secB = false, secI = false, i;
   h += '<div class="pn card"><h3>How this works</h3><p>Tap a bill or a payday to give it a date. Set it once and it follows that name through every month.</p>' +
     (nm.loose ? '<p class="xnote warn">' + nm.loose + (nm.loose === 1 ? ' bill this month is' : ' bills this month are') + ' still called New item. Name them in the month to give them a date.</p>' : '') + '</div>';
-  if (nm.bills.length) h += '<div class="sec"><span class="lbl out">Bills</span></div>';
-  for (i = 0; i < nm.bills.length; i++) h += ruleCardHTML(nm.bills[i], k++);
-  if (nm.inc.length) h += '<div class="sec"><span class="lbl in">Paydays</span></div>';
-  for (i = 0; i < nm.inc.length; i++) h += ruleCardHTML(nm.inc[i], k++);
+  for (i = 0; i < all.length; i++){
+    var it = all[i], k = ui.rl.indexOf(it.key);
+    if (it.first > cur){ later += ruleCardHTML(it, k); nl++; continue; }
+    if (!it.inc && !secB){ h += '<div class="sec"><span class="lbl out">Bills this month</span></div>'; secB = true; }
+    if (it.inc && !secI){ h += '<div class="sec"><span class="lbl in">Paydays this month</span></div>'; secI = true; }
+    h += ruleCardHTML(it, k);
+  }
+  if (nl){
+    h += '<div class="sec"><span class="lbl">Later</span></div><div class="pn rc shut"><button class="rcc' + (ui.rlater ? ' open' : '') + '" data-act="rlater" aria-expanded="' + (ui.rlater ? 'true' : 'false') + '"><span class="rn"><b>Not due this month</b><i>' + nl + (nl === 1 ? ' that comes up later' : ' that come up later') + '</i></span>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
+    if (ui.rlater) h += later;
+  }
   return h;
 }
 function dueHTML(){
@@ -2678,11 +2697,33 @@ function lifeModeHTML(){
   }
   return h + '</div>';
 }
+function usualLinesHTML(kind){
+  var arr = S.life[kind], isInc = kind === 'income', h = '';
+  for (var j = 0; j < arr.length; j++){
+    var l = arr[j], path = kind + '.' + j, key = ruleKey(l.n, isInc), tag = '';
+    if (key){
+      var k = ui.rl.indexOf(key);
+      if (k < 0){ ui.rl.push(key); k = ui.rl.length - 1; }
+      var r = S.due[key], win = (l.from ? ' \u00b7 starts ' + ymLabel(l.from) : '') + (l.to ? ' \u00b7 ends ' + ymLabel(l.to) : '');
+      if (ui.uopen === path){
+        var it = { key: key, name: isInc ? String(l.n).trim().replace(/\s+\d+$/, '') : String(l.n).trim(), amt: num(l.a), inc: isInc };
+        tag = '<div class="dle ule">' + ruleBodyHTML(it, k) +
+          '<label class="rf"><span>Starts</span><input class="f dtf" type="month" value="' + esc(l.from || '') + '" data-f="l.' + path + '.from" aria-label="First month"></label>' +
+          '<label class="rf"><span>Ends</span><input class="f dtf" type="month" value="' + esc(l.to || '') + '" data-f="l.' + path + '.to" aria-label="Last month"></label>' +
+          '<p class="xnote">Leave Starts and Ends empty if it is every month. Use them for something that starts later or gets paid off.</p>' +
+          '<button class="btn ghost" data-act="uopen" data-key="">Done</button></div>';
+      } else tag = '<button class="dl' + (r ? '' : ' none') + '" data-act="uopen" data-key="' + path + '">' + esc((r ? ruleShort(r, isInc) : 'Set a date') + win) + '</button>';
+    }
+    h += lineHTML('l.' + path, l, isInc ? 'in' : 'out', false, false, 'ldel:' + kind + ':' + j, tag);
+  }
+  return h;
+}
 function usualHTML(){
   var L = S.life;
-  return '<div class="pn card"><h3>My usual month</h3><p>What a normal month looks like for you. Every month ahead is filled from this. Change a number here and those months change with it. A month you change by hand keeps your change.</p></div>' +
-    '<div class="pn card"><h3>In a usual month</h3>' + secHTML('Money in', 'in', 'l.inc') + linesHTML('l.income', 'ldel:income', L.income, 'in', false, false) + '<button class="addl" data-act="ladd" data-key="income">+ add line</button>' +
-    secHTML('Money out', 'out', 'l.out') + linesHTML('l.bills', 'ldel:bills', L.bills, 'out', false, false) + '<button class="addl" data-act="ladd" data-key="bills">+ add line</button>' +
+  ui.rl = [];
+  return '<div class="pn card"><h3>My usual month</h3><p>What a normal month looks like for you. Every month ahead is filled from this. Change a number here and those months change with it. A month you change by hand keeps your change. Tap the small line under a name to set its date.</p></div>' +
+    '<div class="pn card"><h3>In a usual month</h3>' + secHTML('Money in', 'in', 'l.inc') + usualLinesHTML('income') + '<button class="addl" data-act="ladd" data-key="income">+ add line</button>' +
+    secHTML('Money out', 'out', 'l.out') + usualLinesHTML('bills') + '<button class="addl" data-act="ladd" data-key="bills">+ add line</button>' +
     secHTML('Summary') + (num(L.disc) > 0 ? '<div class="kv"><span>Logged spending</span>' + extraCtl('l.disc', false) + '</div>' : '') + '<div class="kv"><span>Left over each month</span><b data-k="l.net"></b></div></div>' + planAheadHTML();
 }
 function lifeHTML(){
@@ -3146,6 +3187,8 @@ function onClick(e){
   if (act === 'hm'){ ui.hm = null; render(); window.scrollTo(0, 0); return; }
   if (act === 'year'){ ui.year = key === 'life' ? 'life' : +key; render(); return; }
   if (act === 'more'){ ui.more = key; ui.msg = null; render(); window.scrollTo(0, 0); return; }
+  if (act === 'uopen'){ ui.uopen = (key && ui.uopen !== key) ? key : null; render(); return; }
+  if (act === 'rlater'){ ui.rlater = !ui.rlater; render(); return; }
   if (act === 'ropen'){ ui.ropen = ui.ropen === +key ? null : +key; render(); return; }
   if (act === 'kpopen'){ ui.kp = true; ui.kdir = 'out'; ui.quick = ''; ui.cat = ''; render(); return; }
   if (act === 'kpdir'){ ui.kdir = key === 'in' ? 'in' : 'out'; ui.cat = ''; render(); return; }
@@ -3631,19 +3674,20 @@ function lifeMonth(i){
   var L = S.life, out = { income: [], bills: [] }, seen = {}, j, q, key, r;
   if (typeof i !== 'number') i = S.months.length;
   for (j = 0; j < L.income.length; j++){
+    if (!lifeOn(L.income[j], i)) continue;
     key = ruleKey(L.income[j].n, true); r = key ? S.due[key] : null;
     if (r && r.t === 'w' && dnOfIso(r.lp) != null){
       if (seen[key]) continue;
       seen[key] = 1;
       var grp = [];
-      for (q = j; q < L.income.length; q++) if (ruleKey(L.income[q].n, true) === key) grp.push(L.income[q]);
+      for (q = j; q < L.income.length; q++) if (ruleKey(L.income[q].n, true) === key && lifeOn(L.income[q], i)) grp.push(L.income[q]);
       var cnt = occIn(i, dnOfIso(r.lp), r.w * WEEK), base = String(grp[0].n).trim().replace(/\s+\d+$/, '');
       for (q = 0; q < cnt; q++) out.income.push({ n: base + ' ' + (q + 1), a: num(grp[Math.min(q, grp.length - 1)].a) });
       continue;
     }
     out.income.push({ n: L.income[j].n, a: num(L.income[j].a) });
   }
-  for (j = 0; j < L.bills.length; j++) out.bills.push({ n: L.bills[j].n, a: num(L.bills[j].a) });
+  for (j = 0; j < L.bills.length; j++) if (lifeOn(L.bills[j], i)) out.bills.push({ n: L.bills[j].n, a: num(L.bills[j].a) });
   var mt = meta(i), on = Array.isArray(S.once) ? S.once : [];
   for (j = 0; j < on.length; j++){
     var dn = on[j] ? dnOfIso(on[j].on) : null, dp = dn == null ? null : dparts(dn);
@@ -3753,7 +3797,7 @@ if (typeof module !== 'undefined' && module){
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
     THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
-    autoRoll: autoRoll, rollHTML: rollHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
+    autoRoll: autoRoll, rollHTML: rollHTML, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
 </script>

@@ -90,6 +90,24 @@ ok(S.months[1].bills.find(b=>b.n==='Rent').a===650&&S.months[5].bills.find(b=>b.
 ok(JSON.stringify(S.months[3])===handSig&&S.autoM[3]===false,'a month changed by hand keeps the change');
 ok(S.months[0].bills.every(b=>b.n!=='Rent'),'the current month is never rewritten');
 
+// ---- dates and start/end months from the usual month ----
+A.ui.tab='plan';A.ui.year='life';let uh=A.buildHTML();
+ok(/data-act="uopen"/.test(uh)&&/Every 2 weeks/.test(uh)&&/Day 1 every month/.test(uh),'Usual shows each line\'s date under it');
+const ci=S.life.bills.findIndex(b=>b.n==='Car loan'); A.click('uopen','bills.'+ci); uh=A.buildHTML();
+ok(/Same day every month/.test(uh)&&/>Starts</.test(uh)&&/>Ends</.test(uh)&&/type="month"/.test(uh),'tap it: date choices plus Starts and Ends month pickers');
+A.type('l.bills.'+ci+'.to','2027-02'); S=A.getS();
+ok(S.months[2].bills.some(b=>b.n==='Car loan')&&!S.months[4].bills.some(b=>b.n==='Car loan')&&!S.months[5].bills.some(b=>b.n==='Car loan'),'Ends Feb 2027: the car loan is in February and gone from April on');
+ok(JSON.stringify(S.months[3])===handSig,'the hand-changed month is still left alone');
+A.click('uopen','');ok(/ends Feb 2027/.test(A.buildHTML()),'the line says when it ends');
+A.type('l.bills.'+ci+'.to',''); S=A.getS(); ok(S.months[5].bills.some(b=>b.n==='Car loan'),'clear the end month and it comes back');
+const p1=S.life.income.findIndex(b=>b.n==='Paycheck 1'); A.type('l.income.'+p1+'.from','2027-02'); A.type('l.income.'+(p1+1)+'.from','2027-02'); S=A.getS();
+ok(S.months[1].income.length===0&&S.months[2].income.length===2,'income that starts in February is not counted in January');
+A.type('l.income.'+p1+'.from',''); A.type('l.income.'+(p1+1)+'.from',''); S=A.getS(); ok(S.months[1].income.length===2,'cleared: January has its paychecks again');
+A.ui.tab='due';A.ui.dseg='set';A.ui.rlater=false;let sh=A.buildHTML();
+ok(/Bills this month/.test(sh)&&/Not due this month/.test(sh)&&!/<b>Rent<\/b>/.test(sh)&&/<b>Phone<\/b>/.test(sh),'Set dates lists this month only; Rent (next due Jan 1) is folded under Not due this month');
+A.click('rlater');sh=A.buildHTML();ok(/<b>Rent<\/b>/.test(sh)&&/Comes up in Jan 2027/.test(sh),'open it: Rent, comes up in Jan 2027');
+A.click('rlater');A.ui.tab='home';
+
 // ---- month close keeps 6 months ahead ----
 A.ui.close='500';A.ui.armed='close:0';A.click('go','close:0');S=A.getS();
 ok(S.currentMonthIdx===1&&S.months.length===7&&A.tabsAvailable()[1].label==='Jan','sealing December moves to Jan and adds a month: '+S.months.length);
