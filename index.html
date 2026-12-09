@@ -683,6 +683,10 @@ button.dl.pp:after{left:-10px;right:0}
 .rollc .rl .btn{width:auto;min-height:44px;padding:0 14px;font-size:14px;flex:none}
 .rollc .rl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ule{margin-top:-2px}.ule .seg3{margin-bottom:4px}.ule .btn.ghost{margin-top:10px}
+.uwt{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid var(--hair);background:transparent;font:inherit;font-size:15px;color:var(--text);text-align:left}
+.uwt:disabled{opacity:1}
+.uwt u{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--mute);flex:none;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--bg)}
+.uwt.on u{background:var(--text);border-color:var(--text)}
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
 html[data-setup] body:before{display:none}
@@ -749,6 +753,22 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 .tipc{position:relative}
 .tipc p{margin:0 0 12px}
 .lvl button{width:100%}
+/* welcome tour */
+.tourS{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.42)}
+.pn.card.tour{position:fixed;left:calc(var(--sl) + 14px);right:calc(var(--sr) + 14px);bottom:calc(var(--sb) + 104px);z-index:9;margin:0;max-width:520px;margin-inline:auto;animation:tourIn 240ms cubic-bezier(.23,1,.32,1) both}
+.tour h3{margin-top:10px}
+.tour p{margin:6px 0 0}
+.tdots{display:flex;align-items:center;gap:6px}
+.tdots u{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);text-decoration:none}
+.tdots u.on{width:18px;background:var(--text)}
+.tno{margin-left:auto;font-size:13px;color:var(--mute)}
+.tbtn{display:flex;gap:10px;margin-top:16px}
+.tbtn .btn{flex:1;margin:0}
+@keyframes tourIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pn.card.tour{animation:none}}
+html[data-tour] #kp{display:none}
+html[data-tour] #nav{opacity:.45;pointer-events:none}
+html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 </style>
 </head>
 <body>
@@ -768,7 +788,7 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B4';
+var DATA_VERSION = 'Getby B5';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1058,9 +1078,16 @@ function normalize(src){
     }
   }
   o.acctv = 1;
+  /* One time (V35): leftover money can move to savings at month end. Off until turned on. Sets defaults only. */
+  var aa = (src.alloc1 && src.autoAlloc && typeof src.autoAlloc === 'object') ? src.autoAlloc : {}, aad = {};
+  if (aa.done && typeof aa.done === 'object') for (var ak in aa.done) if (/^\d{4}-\d{2}$/.test(ak) && isFinite(+aa.done[ak])) aad[ak] = cents(Math.abs(+aa.done[ak]));
+  o.autoAlloc = { on: !!aa.on, amt: cents(Math.abs(num(aa.amt))), to: String(aa.to == null ? 'bank' : aa.to).slice(0, 40) || 'bank', done: aad };
+  o.alloc1 = 1;
   o.roll = (src.roll && typeof src.roll === 'object' && isFinite(+src.roll.i)) ? { i: Math.round(+src.roll.i) } : null;
+  if (o.roll && src.roll.al && isFinite(+src.roll.al.a) && +src.roll.al.a > 0) o.roll.al = { a: cents(+src.roll.al.a), n: String(src.roll.al.n || '').slice(0, 40) };
   o.rollHold = /^\d{4}-\d{2}$/.test(String(src.rollHold || '')) ? String(src.rollHold) : '';
   o.sy = START_YEAR; o.sm = START_MONTH; o.setupDone = !!src.setupDone; o.level = clampInt(src.level, 0, 2, 0); o.tipOff = !!src.tipOff;
+  o.tourOff = src.tour1 ? !!src.tourOff : true; o.tour1 = 1;
   o.once = [];
   if (Array.isArray(src.once)) for (var oi = 0; oi < src.once.length && oi < 200; oi++){ var ox = src.once[oi]; if (ox && typeof ox === 'object' && dnOfIso(ox.on) != null) o.once.push({ n: String(ox.n == null ? '' : ox.n).slice(0, 40), a: Math.abs(num(ox.a)), on: String(ox.on) }); }
   o.autoM = Array.isArray(src.autoM) ? src.autoM.map(Boolean) : [];
@@ -1160,7 +1187,7 @@ function lifeNet(s){ return sum(s.life.income) - sum(s.life.bills) - num(s.life.
 var S = load();
 ensureHorizon();
 syncLife();
-var ui = { tab: null, armed: null, timer: null, close: '', quick: '', lquick: '', imp: '', msg: null, dneg: {}, dseg: 'up', day: null, rl: [], ics: '', now: null, year: null, hm: null, dedit: null, pedit: null, pamt: '', dopen: null, wamt: '', wrate: '', more: '', mv: '', mfrom: 'chk', mto: '1', cat: '', csv: '', tx: null };
+var ui = { tab: null, armed: null, timer: null, close: '', quick: '', lquick: '', imp: '', msg: null, dneg: {}, dseg: 'up', day: null, rl: [], ics: '', now: null, year: null, hm: null, dedit: null, pedit: null, pamt: '', dopen: null, wamt: '', wrate: '', more: '', mv: '', mfrom: 'chk', mto: '1', cat: '', csv: '', tx: null, uwin: null };
 
 /* ---------- change log (its own storage key, never inside the backup code) ---------- */
 var HIST_KEY = 'getby_history_v1', HIST_MAX = 40, HIST_JOIN_MS = 60000;
@@ -1269,6 +1296,7 @@ function fieldLabel(f){
   if (p[0] === 'd') return 'Logged spending for ' + meta(+p[1]).name;
   if (p[0] === 'r') return 'Date for "' + ruleName(ui.rl[+p[1]] || '') + '"';
   if (f === 'g.chk') return 'Checking balance';
+  if (f === 'aa.amt') return 'Leftover to move each month';
   if (p[0] === 'g' && p[1] === 'lump') return 'Extra payment on "' + ((S.debts[+p[2]] || {}).n || 'debt') + '"';
   if (p[0] === 'g') return p.length === 2 ? 'Extra toward debt' : GROW_NAME[p[1]] + ' "' + ((S[p[1]][+p[2]] || {}).n || 'new') + '"';
   if (p[0] === 'o') return meta(+p[1]).name + ' sealed balance';
@@ -1288,6 +1316,7 @@ function fieldVal(f){
   if (p[0] === 'd') return money(S.discretionary[+p[1]]);
   if (p[0] === 'r') return ruleText(S.due[ui.rl[+p[1]]]);
   if (f === 'g.chk') return money(liveNow());
+  if (f === 'aa.amt') return money(S.autoAlloc.amt);
   if (p[0] === 'g' && p[1] === 'lump'){ var lv = ((S.debts[+p[2]] || { lumps: [] }).lumps[+p[3]] || {}); return p[4] === 'm' ? (lv.m ? ymLabel(lv.m) : 'no month') : money(lv.a); }
   if (p[0] === 'g'){
     if (p.length === 2) return money(S[p[1]]);
@@ -1390,6 +1419,26 @@ function backToPlan(){
   }
   S.lifeActive = false;
 }
+/* Leftover money: when a month closes with money left, move a set amount to the chosen account. Never more than is left. Once per month. */
+function allocIdx(){
+  var to = S.autoAlloc && S.autoAlloc.to;
+  for (var q = 0; q < S.assets.length; q++){ var x = S.assets[q]; if (x.id === 'fund') continue; if ((x.id || x.n) === to) return q; }
+  return -1;
+}
+function autoAllocate(i){
+  var A = S.autoAlloc;
+  if (!A || !A.on || !(A.amt > 0) || S.lifeActive || i !== S.currentMonthIdx || S.closedMonths[i]) return null;
+  var ym = ymOf(i), q = allocIdx();
+  if (A.done[ym] != null || q < 0) return null;
+  var rows = calc(S), bal = cents(liveBalance(S, rows)), left = cents(bal - rows[i].start), amt = cents(Math.min(A.amt, left, bal));
+  if (!(amt > 0)) return null;
+  if (moveMoney(amt, 'chk', String(q))) return null;
+  A.done[ym] = amt;
+  var keys = Object.keys(A.done).sort();
+  while (keys.length > 24) delete A.done[keys.shift()];
+  return { a: amt, n: S.assets[q].n, short: amt < A.amt - 0.004 };
+}
+function allocText(al){ return al ? (al.short ? 'Only ' + money(al.a) + ' was left. Moved that to ' + al.n + '.' : 'Moved ' + money(al.a) + ' to ' + al.n + '.') + ' Move it in your bank too.' : ''; }
 function closeMonth(i, val){
   S.nwHist.push({ l: MON3[meta(i).m] + ' ' + String(meta(i).y).slice(2), v: netWorth(val) });
   if (S.nwHist.length > NW_KEEP) S.nwHist.splice(0, S.nwHist.length - NW_KEEP);
@@ -1411,10 +1460,12 @@ function autoRoll(){
     var c = S.currentMonthIdx, mt = meta(c);
     if (mt.y * 12 + mt.m >= t.y * 12 + t.m) break;
     if (S.closedMonths[c] || c + 1 >= S.months.length || S.rollHold === ymOf(c)) break;
-    var bal = cents(liveBalance(S, calc(S)));
-    if (!moved) record('The calendar moved on. Sealed ' + mt.name + ' at ' + money(bal));
+    var e0 = moved ? null : record('');
+    var al = autoAllocate(c), bal = cents(liveBalance(S, calc(S)));
+    if (e0) e0.d = 'The calendar moved on. Sealed ' + mt.name + ' at ' + money(bal) + (al ? '. ' + allocText(al) : '');
     closeMonth(c, bal);
     S.roll = { i: c };
+    if (al) S.roll.al = { a: al.a, n: al.n };
     moved = true;
   }
   if (moved){ ui.close = ''; ui.rollbal = ''; save(); settle(); }
@@ -1431,6 +1482,7 @@ function rollHTML(){
     rows += '<div class="rl"><span>' + esc(String(arr[j].n).trim() || 'Bill') + ' &middot; ' + money(owe) + '</span><button class="btn ghost" data-act="rollmove" data-key="' + j + '">Move to ' + MON3[now.m] + '</button></div>';
   }
   return '<div class="pn card rollc"><h3>It is ' + now.name + '</h3><p>' + was + ' closed at ' + money(S.monthOverrides[r.i]) + '. If that is not what you have right now, type the real number.</p>' +
+    (r.al ? '<p class="xnote">Moved ' + money(r.al.a) + ' of leftover money to ' + esc(r.al.n) + '. Move it in your bank too.</p>' : '') +
     '<input class="f am tot" type="text" inputmode="decimal" value="' + esc(ui.rollbal || '') + '" data-f="ui.rollbal" placeholder="' + esc(S.monthOverrides[r.i]) + '" aria-label="What you have right now" autocomplete="off">' +
     (rows ? '<div class="lmh">Not checked off in ' + was + '. Still owe one? Move it.</div>' + rows : '') +
     '<div class="gap"></div><button class="btn pri" data-act="rollok">Continue</button></div>';
@@ -1510,6 +1562,7 @@ function setField(f, val){
     else if (p[2] === 'w') rr.w = clampInt(val, 1, MAX_WEEKS, 1);
     else if (p[2] === 'lp') rr.lp = dnOfIso(val) != null ? String(val) : '';
     else if (p[2] === 'a') rr.a = Math.abs(cents(val));
+  } else if (p[0] === 'aa'){ if (p[1] === 'amt') S.autoAlloc.amt = cents(Math.abs(num(val)));
   } else if (p[0] === 'ui'){ ui[p[1]] = val; }
 }
 function disarm(){ ui.armed = null; if (ui.timer){ clearTimeout(ui.timer); ui.timer = null; } }
@@ -1532,7 +1585,9 @@ function commit(key){
   if (p[0] === 'close'){
     var i = +p[1];
     if (i !== S.currentMonthIdx || S.closedMonths[i]) return;
-    closeMonth(i, num(ui.close));
+    var mal = autoAllocate(i), mlh = hist[hist.length - 1];
+    if (mal && mlh) mlh.d = (mlh.d ? mlh.d + '. ' : '') + allocText(mal);
+    closeMonth(i, cents(num(ui.close) - (mal ? mal.a : 0)));
     ui.close = '';
     ui.tab = 'home'; ui.year = null; ui.hm = null;
   } else if (p[0] === 'reopen'){
@@ -2314,7 +2369,7 @@ function dueEditHTML(e, ek){
   } else {
     h += '<label class="del">Amount</label><div class="dlr"><input class="f am out" type="text" inputmode="decimal" value="' + esc(l.a) + '" data-f="' + path + '.a" aria-label="Amount" autocomplete="off"><span></span></div>' +
       '<label class="del">Due date, this month only</label><div class="dlr"><input class="f dtf" type="date" value="' + esc(l.on || isoOf(e.dn)) + '" data-f="' + path + '.on" aria-label="Due date for this month"><span></span></div>' +
-      '<p class="xnote">Changes this month\u2019s line only. The usual date lives in Set dates.</p>' + twoTap('del:' + q[1] + ':' + q[2] + ':' + q[3], 'Remove this bill from the month', 'ghost');
+      '<p class="xnote">Changes this month only. Set the usual date in Set dates.</p>' + twoTap('del:' + q[1] + ':' + q[2] + ':' + q[3], 'Remove this bill from the month', 'ghost');
   }
   return h + '<button class="btn ghost" data-act="dopen" data-key="">Done</button></div>';
 }
@@ -2342,7 +2397,7 @@ function dueUpcomingHTML(M){
   if (paidN) notes += '<div class="kv"><span>Dated bills already paid</span><b class="in">' + paidN + '</b></div>';
   h += '<div class="pn card"><h3>How to read this</h3>' + notes +
     '<p class="xnote">Left is your balance after each line. Bills with no date, like gas and food, are counted on the last day of the month, so the last line of the month matches the month&rsquo;s ending balance on Home. The check mark marks a line paid. Nothing is ever paid for you.</p></div>';
-  h += '<p class="hintp">These dates and amounts are set for this month. Some bills end soon, like cards and payment plans you are paying off. Update them month by month under Set dates.</p>';
+  h += '<p class="hintp">Set for this month. Cards and payment plans end. Update them each month.</p>';
   h += '<div class="pn card"><h3>iPhone Calendar</h3><p>Makes a calendar file of every unpaid dated bill, with a reminder at 9 AM the day before. Nothing leaves this phone.</p>' +
     '<button class="btn pri" data-act="ics">Send due dates to Calendar</button>' + msgHTML('ics') +
     (ui.ics ? '<div class="gap"></div><textarea class="f" readonly autocomplete="off" spellcheck="false">' + esc(ui.ics) + '</textarea>' : '') + '</div>';
@@ -2503,7 +2558,7 @@ function planHTML(){
   var ys = planYears(), items = [], k;
   if (ui.year !== 'life' && ys.indexOf(+ui.year) < 0) ui.year = ys.indexOf(meta(S.currentMonthIdx).y) >= 0 ? meta(S.currentMonthIdx).y : (ys.length ? ys[0] : 'life');
   for (k = 0; k < ys.length; k++) items.push([ys[k], String(ys[k])]);
-  items.push(['life', S.lifeActive ? 'Life' : 'Usual']);
+  items.push(['life', S.lifeActive ? 'Life' : 'Every month']);
   var h = '<div class="yhead"><span class="yy">Plan</span><span class="lg"><span class="lbl in">In</span><span class="lbl out">Out</span><span class="lbl tot">Balance</span></span></div>' +
     segHTML('year', ui.year, items);
   if (ui.year === 'life') return h + lifeHTML();
@@ -2673,7 +2728,8 @@ function moreHTML(){
     ['backup', 'Backup and restore', 'Copy your data out, or bring it back'],
     ['look', 'Appearance', (THEMES[prefs.theme] || THEMES.ice).name + ' color, motion ' + (prefs.motion ? 'on' : 'off')],
     ['level', 'My level', LEVELS[S.level][0]],
-    ['plan', 'Plan settings', 'Starting balance, years shown, start over']
+    ['plan', 'Plan settings', 'Starting balance, years shown, start over'],
+    ['tour', 'Show the tour again', 'A quick look at each tab']
   ];
   var h = '<div class="yhead"><span class="yy">Settings</span></div><div class="pn menu">';
   for (var k = 0; k < items.length; k++){
@@ -2707,10 +2763,12 @@ function usualLinesHTML(kind){
       var r = S.due[key], win = (l.from ? ' \u00b7 starts ' + ymLabel(l.from) : '') + (l.to ? ' \u00b7 ends ' + ymLabel(l.to) : '');
       if (ui.uopen === path){
         var it = { key: key, name: isInc ? String(l.n).trim().replace(/\s+\d+$/, '') : String(l.n).trim(), amt: num(l.a), inc: isInc };
+        var wo = !!(l.from || l.to) || ui.uwin === path;
         tag = '<div class="dle ule">' + ruleBodyHTML(it, k) +
-          '<label class="rf"><span>Starts</span><input class="f dtf" type="month" value="' + esc(l.from || '') + '" data-f="l.' + path + '.from" aria-label="First month"></label>' +
+          '<button class="tg uwt' + (wo ? ' on' : '') + '" data-act="uwin" data-key="' + path + '" aria-expanded="' + (wo ? 'true' : 'false') + '"' + ((l.from || l.to) ? ' disabled' : '') + '><u>' + (wo ? '&#10003;' : '') + '</u>Starts later or ends</button>' +
+          (wo ? '<label class="rf"><span>Starts</span><input class="f dtf" type="month" value="' + esc(l.from || '') + '" data-f="l.' + path + '.from" aria-label="First month"></label>' +
           '<label class="rf"><span>Ends</span><input class="f dtf" type="month" value="' + esc(l.to || '') + '" data-f="l.' + path + '.to" aria-label="Last month"></label>' +
-          '<p class="xnote">Leave Starts and Ends empty if it is every month. Use them for something that starts later or gets paid off.</p>' +
+          '<p class="xnote">Leave these empty for every month.</p>' : '') +
           '<button class="btn ghost" data-act="uopen" data-key="">Done</button></div>';
       } else tag = '<button class="dl' + (r ? '' : ' none') + '" data-act="uopen" data-key="' + path + '">' + esc((r ? ruleShort(r, isInc) : 'Set a date') + win) + '</button>';
     }
@@ -2718,13 +2776,25 @@ function usualLinesHTML(kind){
   }
   return h;
 }
+function allocHTML(){
+  var A = S.autoAlloc, h = '<div class="pn card"><h3>Leftover money</h3>' +
+    '<button class="tg uwt' + (A.on ? ' on' : '') + '" data-act="aaon" aria-pressed="' + (A.on ? 'true' : 'false') + '"><u>' + (A.on ? '&#10003;' : '') + '</u>Move leftover money each month</button>';
+  if (A.on){
+    var sel = allocIdx(), o = '';
+    for (var q = 0; q < S.assets.length; q++) if (S.assets[q].id !== 'fund' && (S.assets[q].id || String(S.assets[q].n).trim())) o += '<option value="' + q + '"' + (q === sel ? ' selected' : '') + '>' + esc(S.assets[q].n) + '</option>';
+    h += '<div class="mvr"><span>Amount to move</span><input class="f am" type="text" inputmode="decimal" value="' + esc(A.amt || '') + '" data-f="aa.amt" placeholder="0" aria-label="Amount to move" autocomplete="off"></div>' +
+      '<label class="mvr"><span>Move it to</span><select class="f sel" data-sel="aato">' + o + '</select></label>' +
+      '<p class="xnote">When a month ends with money left, up to this much moves. Never more than is left.</p>';
+  }
+  return h + '</div>';
+}
 function usualHTML(){
   var L = S.life;
   ui.rl = [];
-  return '<div class="pn card"><h3>My usual month</h3><p>What a normal month looks like for you. Every month ahead is filled from this. Change a number here and those months change with it. A month you change by hand keeps your change. Tap the small line under a name to set its date.</p></div>' +
-    '<div class="pn card"><h3>In a usual month</h3>' + secHTML('Money in', 'in', 'l.inc') + usualLinesHTML('income') + '<button class="addl" data-act="ladd" data-key="income">+ add line</button>' +
+  return '<div class="pn card"><h3>Every month</h3><p>Your usual month. The plan fills the months ahead from it. A month you change by hand keeps your change. Tap the line under a name to set its date.</p></div>' +
+    '<div class="pn card"><h3>In a normal month</h3>' + secHTML('Money in', 'in', 'l.inc') + usualLinesHTML('income') + '<button class="addl" data-act="ladd" data-key="income">+ add line</button>' +
     secHTML('Money out', 'out', 'l.out') + usualLinesHTML('bills') + '<button class="addl" data-act="ladd" data-key="bills">+ add line</button>' +
-    secHTML('Summary') + (num(L.disc) > 0 ? '<div class="kv"><span>Logged spending</span>' + extraCtl('l.disc', false) + '</div>' : '') + '<div class="kv"><span>Left over each month</span><b data-k="l.net"></b></div></div>' + planAheadHTML();
+    secHTML('Summary') + (num(L.disc) > 0 ? '<div class="kv"><span>Logged spending</span>' + extraCtl('l.disc', false) + '</div>' : '') + '<div class="kv"><span>Left over each month</span><b data-k="l.net"></b></div></div>' + allocHTML() + planAheadHTML();
 }
 function lifeHTML(){
   if (!S.lifeActive) return usualHTML();
@@ -2957,7 +3027,7 @@ function render(){
   var app = document.getElementById('app');
   if (!app) return;
   if (pubSetup(app)) return;
-  app.innerHTML = buildHTML();
+  app.innerHTML = buildHTML() + tourHTML();
   ui.anim = false;
   var de = document.documentElement; if (de && de.setAttribute) de.setAttribute('data-tab', ui.tab);
   var kpEl = document.getElementById('kp'); if (kpEl) kpEl.innerHTML = kpHTML();
@@ -3187,7 +3257,9 @@ function onClick(e){
   if (act === 'hm'){ ui.hm = null; render(); window.scrollTo(0, 0); return; }
   if (act === 'year'){ ui.year = key === 'life' ? 'life' : +key; render(); return; }
   if (act === 'more'){ ui.more = key; ui.msg = null; render(); window.scrollTo(0, 0); return; }
-  if (act === 'uopen'){ ui.uopen = (key && ui.uopen !== key) ? key : null; render(); return; }
+  if (act === 'uopen'){ ui.uopen = (key && ui.uopen !== key) ? key : null; ui.uwin = null; render(); return; }
+  if (act === 'aaon'){ record((S.autoAlloc.on ? 'Turned off' : 'Turned on') + ' moving leftover money'); S.autoAlloc.on = !S.autoAlloc.on; if (S.autoAlloc.on && allocIdx() < 0) S.autoAlloc.to = 'bank'; save(); settle(); render(); return; }
+  if (act === 'uwin'){ ui.uwin = ui.uwin === key ? null : key; render(); return; }
   if (act === 'rlater'){ ui.rlater = !ui.rlater; render(); return; }
   if (act === 'ropen'){ ui.ropen = ui.ropen === +key ? null : +key; render(); return; }
   if (act === 'kpopen'){ ui.kp = true; ui.kdir = 'out'; ui.quick = ''; ui.cat = ''; render(); return; }
@@ -3319,6 +3391,11 @@ function onChange(e){
   if (el && el.getAttribute && /^r\.\d+\.(dp|p\.\d+\.dp)$/.test(el.getAttribute('data-f') || '')){ render(); return; }
   if (el && el.getAttribute && (el.getAttribute('data-sel') === 'mfrom' || el.getAttribute('data-sel') === 'mto')){
     ui[el.getAttribute('data-sel')] = el.value; ui.msg = null; render(); return;
+  }
+  if (el && el.getAttribute && el.getAttribute('data-sel') === 'aato'){
+    var ax = S.assets[+el.value];
+    if (ax){ record('Leftover money now moves to ' + ax.n); S.autoAlloc.to = ax.id || ax.n; save(); settle(); }
+    render(); return;
   }
   if (el && el.getAttribute && el.getAttribute('data-sel') === 'hm'){
     var pick = parseInt(el.value, 10);
@@ -3611,6 +3688,7 @@ function gsFinish(){
   hist = [];
   try { localStorage.removeItem(HIST_KEY); localStorage.removeItem(SETUP_KEY); } catch (e) {}
   ui.w = null; ui.tab = 'home'; ui.year = null; ui.more = ''; ui.msg = null;
+  S.tipOff = true; S.tourOff = false; ui.tour = 0;
   save();
 }
 function pubSetup(app){
@@ -3738,10 +3816,10 @@ function pubLoose(l){ return String(l.n).trim() === EVERY; }
 /* ---------- levels, debt page, tips ---------- */
 function planAheadHTML(){
   var n = S.months.length, can = S.level === 2 && n < maxMonths();
-  var h = '<div class="pn card"><h3>How far your plan goes</h3><p>You are planned through ' + meta(n - 1).label + '. Every month ahead is filled from your usual month.</p>';
-  if (can) h += twoTap('addyear', 'Add ' + meta(n).y + ' from my usual month', 'pri') + '<div class="gap"></div>';
-  else if (S.level < 2) h += '<p class="xnote">' + (S.level === 0 ? 'Get ahead plans 2 years out. Build plans up to 5.' : 'Build plans up to 5 years out.') + ' Change your level in Settings any time.</p>';
-  return h + twoTap('refill', 'Make every month ahead follow my usual month again', 'ghost') + '<p class="xnote">This replaces any hand changes in the months ahead with your usual month.</p>' + msgHTML('addyear') + '</div>';
+  var h = '<div class="pn card"><h3>Plan ahead</h3><p>You are planned through ' + meta(n - 1).label + '.</p>';
+  if (can) h += twoTap('addyear', 'Add ' + meta(n).y, 'pri') + '<div class="gap"></div>';
+  else if (S.level < 2) h += '<p class="xnote">' + (S.level === 0 ? 'Get ahead plans 2 years out. Build plans 5.' : 'Build plans 5 years out.') + ' Change in Settings.</p>';
+  return h + twoTap('refill', 'Reset to my usual month', 'ghost') + '<p class="xnote">Replaces hand changes in these months.</p>' + msgHTML('addyear') + '</div>';
 }
 function dtiInfo(){
   var pay = 0, inc = sum(S.life.income);
@@ -3757,7 +3835,7 @@ function dtiHTML(){
 }
 function dtiVals(v){
   var d = dtiInfo();
-  v['dti.pay'] = money(d.pay); v['dti.inc'] = money(d.inc); v['dti.pct'] = d.pct == null ? 'Add your income in Plan, Usual' : d.pct + '%';
+  v['dti.pay'] = money(d.pay); v['dti.inc'] = money(d.inc); v['dti.pct'] = d.pct == null ? 'Add your income in Plan, Every month' : d.pct + '%';
   v['dti.note'] = d.pct == null ? '' : (d.pct <= 36 ? 'Many lenders like to see 36% or less. You are there.' : 'Many lenders like to see 36% or less. Every extra dollar toward debt moves this down.');
 }
 function debtTabHTML(){ return '<div class="yhead"><span class="yy">Debt</span></div>' + debtSecHTML(); }
@@ -3771,7 +3849,42 @@ function tipHTML(){
   return '<div class="pn card tipc"><h3>You are set</h3><p>Tap the plus button every time you spend or get money. Tap ' + MON3[meta(S.currentMonthIdx).m] + ' to see this month and check off bills. Plan shows the months ahead.</p>' +
     '<button class="btn" data-act="tipoff">Got it</button></div>';
 }
+/* ---------- welcome tour: five steps after the starting questions, skippable ---------- */
+var TOUR = [
+  ['home', 'Home', 'Your balance and what is left this month. Tap the plus button when you spend or get money.'],
+  ['set', 'Set dates', 'Add each bill once. It repeats on its date.'],
+  ['life', 'Every month', 'Your usual month. The plan fills ahead from it.'],
+  ['up', 'Bills', 'See what is due and what is safe to spend.'],
+  ['more', 'Settings', 'Change your level, backup and look here.']
+];
+function tourGo(i){
+  var st = TOUR[i][0];
+  ui.tour = i; ui.more = ''; ui.msg = null;
+  if (st === 'home') ui.tab = 'home';
+  else if (st === 'set'){ ui.tab = 'due'; ui.dseg = 'set'; }
+  else if (st === 'life'){ ui.tab = 'plan'; ui.year = 'life'; }
+  else if (st === 'up'){ ui.tab = 'due'; ui.dseg = 'up'; }
+  else ui.tab = 'more';
+}
+function tourFlag(on){ var de = document.documentElement; if (!de) return; if (on){ if (de.setAttribute) de.setAttribute('data-tour', '1'); } else if (de.removeAttribute) de.removeAttribute('data-tour'); }
+function tourHTML(){
+  if (!S || S.tourOff || !S.setupDone){ tourFlag(false); return ''; }
+  tourFlag(true);
+  if (ui.tour == null || !TOUR[ui.tour]) ui.tour = 0;
+  var i = ui.tour, t = TOUR[i], last = i === TOUR.length - 1, h = '<div class="tourS" aria-hidden="true"></div><div class="pn card tour" role="dialog" aria-label="Welcome tour"><div class="tdots">';
+  for (var k = 0; k < TOUR.length; k++) h += '<u' + (k === i ? ' class="on"' : '') + '></u>';
+  return h + '<span class="tno">' + (i + 1) + ' of ' + TOUR.length + '</span></div><h3>' + t[1] + '</h3><p>' + t[2] + '</p><div class="tbtn">' +
+    (last ? '' : '<button class="btn ghost" data-act="tour" data-key="skip">Skip</button>') +
+    '<button class="btn pri" data-act="tour" data-key="next">' + (last ? 'Done' : 'Next') + '</button></div></div>';
+}
+function tourEnd(){ S.tourOff = true; ui.tour = null; ui.tab = 'home'; ui.more = ''; save(); }
 function pubAct(act, key){
+  if (act === 'tour'){
+    if (key === 'next' && ui.tour != null && ui.tour < TOUR.length - 1) tourGo(ui.tour + 1);
+    else tourEnd();
+    render(); return true;
+  }
+  if (act === 'more' && key === 'tour'){ S.tourOff = false; tourGo(0); save(); render(); return true; }
   if (act === 'level'){
     var lv = clampInt(key, 0, 2, S.level);
     if (lv !== S.level){ record('Changed level to ' + LEVELS[lv][0]); S.level = lv; ensureHorizon(); save(); settle(); }
@@ -3788,7 +3901,7 @@ boot();
 
 if (typeof module !== 'undefined' && module){
   module.exports = {
-    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render,
+    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
     STORAGE_KEY: STORAGE_KEY, DATA_VERSION: DATA_VERSION, DEFAULTS: DEFAULTS, RAW_DEFAULTS: RAW_DEFAULTS,
     getS: function(){ return S; }, setS: function(s){ S = s; }, ui: ui,
     load: load, save: save, normalize: normalize, calc: calc, liveBalance: liveBalance, vals: vals,
@@ -3797,7 +3910,7 @@ if (typeof module !== 'undefined' && module){
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
     THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
-    autoRoll: autoRoll, rollHTML: rollHTML, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
+    autoRoll: autoRoll, rollHTML: rollHTML, autoAllocate: autoAllocate, allocIdx: allocIdx, cents: cents, ymOf: ymOf, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
 </script>

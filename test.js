@@ -71,7 +71,7 @@ ok(M.safe===275.57,'safe to spend holds back the undated $5 bill but not the eve
 const rows=A.calc(S); console.log('  chain:',rows.map(r=>r.total).join(' '));
 ok(rows.every(r=>Number.isFinite(r.total)),'no NaN in any month');
 for(const t of ['home','month','plan','due','grow','more']){A.ui.tab=t;const h=A.buildHTML();ok(h.length>200&&!/<img|undefined|NaN/.test(h),'tab '+t+' builds clean');}
-A.ui.tab='plan';A.ui.year='life';ok(/My usual month/.test(A.buildHTML())&&/How far your plan goes/.test(A.buildHTML()),'Plan has Usual with the usual month');
+A.ui.tab='plan';A.ui.year='life';ok(/<h3>Every month<\/h3>/.test(A.buildHTML())&&/<h3>Plan ahead<\/h3>/.test(A.buildHTML())&&/>Every month</.test(A.buildHTML()),'Plan has Every month with the usual month');
 A.ui.tab='grow';ok(/Debt to income/.test(A.buildHTML())&&!/What you have/.test(A.buildHTML()),'Stay afloat sees Debt, not Wealth');
 const d=A.dtiInfo(); ok(d.pct===Math.round(605/1806*100),'debt to income is payments over usual income: '+d.pct+'%');
 A.ui.tab='more';ok(/My level/.test(A.buildHTML())&&/Appearance/.test(A.buildHTML()),'Settings lists My level and Appearance');
@@ -94,7 +94,9 @@ ok(S.months[0].bills.every(b=>b.n!=='Rent'),'the current month is never rewritte
 A.ui.tab='plan';A.ui.year='life';let uh=A.buildHTML();
 ok(/data-act="uopen"/.test(uh)&&/Every 2 weeks/.test(uh)&&/Day 1 every month/.test(uh),'Usual shows each line\'s date under it');
 const ci=S.life.bills.findIndex(b=>b.n==='Car loan'); A.click('uopen','bills.'+ci); uh=A.buildHTML();
-ok(/Same day every month/.test(uh)&&/>Starts</.test(uh)&&/>Ends</.test(uh)&&/type="month"/.test(uh),'tap it: date choices plus Starts and Ends month pickers');
+ok(/Same day every month/.test(uh)&&/Starts later or ends/.test(uh)&&!/>Starts</.test(uh),'tap it: date choices, Starts and Ends wait behind a toggle');
+A.click('uwin','bills.'+ci); uh=A.buildHTML();
+ok(/>Starts</.test(uh)&&/>Ends</.test(uh)&&/type="month"/.test(uh),'open the toggle: Starts and Ends month pickers');
 A.type('l.bills.'+ci+'.to','2027-02'); S=A.getS();
 ok(S.months[2].bills.some(b=>b.n==='Car loan')&&!S.months[4].bills.some(b=>b.n==='Car loan')&&!S.months[5].bills.some(b=>b.n==='Car loan'),'Ends Feb 2027: the car loan is in February and gone from April on');
 ok(JSON.stringify(S.months[3])===handSig,'the hand-changed month is still left alone');
@@ -169,6 +171,25 @@ A.ui.w=A.gsLoad();
 ok(A.ui.w.kept&&A.ui.w.step==='res'&&A.ui.w.bal==='412.5'&&A.ui.w.bills.length===1&&A.ui.w.pay.amt==='700'&&A.ui.w.level===1,'answers from the first test version are filled in');
 ok(/We kept your numbers/.test(A.gsHTML())&&!!A.store.afloat_test_v1,'they are told, and the old data is not deleted');
 
+// ---- welcome tour ----
+A=fresh();A.ui.w=A.gsBlank();Object.assign(A.ui.w,{level:1,bal:'800',pay:{how:'2w',amt:'900',next:'2026-12-11',usual:'',more:''},every:'',bills:[{n:'Rent',a:'700',d:'2026-12-28',rep:'m',debt:false,left:'',apr:''}]});
+A.sclick('finish');S=A.getS();
+let th=A.tourHTML();
+ok(S.tourOff===false&&S.tipOff===true&&/1 of 5/.test(th)&&/<h3>Home<\/h3>/.test(th)&&/>Skip</.test(th)&&/>Next</.test(th),'after the questions the tour opens on Home with Skip and Next');
+ok(!/You are set/.test(A.buildHTML()),'the old tip card is gone when the tour runs');
+A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='due'&&A.ui.dseg==='set'&&/<h3>Set dates<\/h3>/.test(th)&&/2 of 5/.test(th),'Next: Set dates, on the Bills tab');
+A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='plan'&&A.ui.year==='life'&&/<h3>Every month<\/h3>/.test(th),'Next: Every month, on the Plan tab');
+A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='due'&&A.ui.dseg==='up'&&/<h3>Bills<\/h3>/.test(th),'Next: Bills');
+A.click('tour','next');th=A.tourHTML();ok(A.ui.tab==='more'&&/<h3>Settings<\/h3>/.test(th)&&/>Done</.test(th)&&!/>Skip</.test(th),'last step: Settings, Done');
+A.click('tour','next');S=A.getS();ok(S.tourOff===true&&A.tourHTML()===''&&A.ui.tab==='home','Done closes it and lands on Home');
+ok(JSON.parse(A.store.getby_data_v1).tourOff===true,'closed tour is saved');
+A.ui.tab='more';ok(/Show the tour again/.test(A.buildHTML()),'Settings can show the tour again');
+A.click('more','tour');ok(/1 of 5/.test(A.tourHTML())&&A.ui.tab==='home','and it starts from Home');
+A.click('tour','skip');ok(A.getS().tourOff===true&&A.tourHTML()==='','Skip closes it');
+{ const o=JSON.parse(A.store.getby_data_v1); delete o.tour1; delete o.tourOff;
+  const B=fresh({getby_data_v1:JSON.stringify(o)}); ok(B.getS().setupDone&&B.getS().tourOff===true&&B.tourHTML()==='','people already using Getby do not get the tour'); }
+// ---- leftover money in Getby ----
+A.ui.tab='plan';A.ui.year='life';ok(/Move leftover money each month/.test(A.buildHTML()),'Getby has the leftover money switch');
 // ---- a private tracker save sitting on the same web address is never read ----
 A=fresh({niw_tracker_autosave_v1:JSON.stringify({junEnd:999,months:[{income:[{n:'X',a:1}],bills:[]}]})});
 ok(A.getS().setupDone===false&&A.getS().junEnd===0&&A.store.niw_tracker_autosave_v1.includes('999'),'private tracker data on the same address is not read or changed');
