@@ -197,6 +197,23 @@ A.click('tour','skip');ok(A.getS().tourOff===true&&A.tourHTML()==='','Skip close
   ok(T.life.income.some(l=>l.n==='Raise'&&l.a===250)&&T.life.bills.some(l=>l.n==='Gym'&&l.a===40)&&T.life.income.some(l=>l.n==='One time money'&&l.from===l.to),'raise, new bill and one-time money are in Every month');
   A.ui.tab='more'; A.ui.more='help'; ok(/shared Getby with you/.test(A.buildHTML())&&!/Claude/.test(A.buildHTML()),'help page points to the person who shared Getby');
   ok(A.drwItems()[0][1]===(T.level===0?'Debt':'Wealth'),'the menu names Debt or Wealth by level'); A.ui.more=''; A.ui.tab='home'; }
+// ---- months ahead count weekly bills and split parts on the real calendar ----
+{ let T=A.getS(); const c0=T.currentMonthIdx; const gi=T.life.bills.findIndex(b=>b.n==='Gas');
+  if(gi<0){T.life.bills.push({n:'Gas',a:200});}
+  T.due.gas={t:'w',w:1,lp:'2026-12-04',a:50}; A.save(); T=A.getS();
+  let good=true, rows=[];
+  for(let i=c0+1;i<T.months.length;i++){ const mt=A.meta(i), g=T.months[i].bills.find(b=>b.n==='Gas'); if(!g) continue;
+    let fr=0; for(let d=1;d<=A.dimOf(mt.y,mt.m);d++) if(A.dparts(A.dnum(mt.y,mt.m,d)).w===5) fr++;
+    if(g.a!==50*fr) good=false; if(rows.length<6) rows.push(mt.name.slice(0,3)+' $'+g.a); }
+  console.log('  gas ahead: '+rows.join(', '));
+  ok(good,'Getby: $50 gas every Friday costs $50 times the Fridays in each month ahead');
+  T.due.rent={t:'p',parts:[{n:'Rent',a:600,o:false,d:1,on:''},{n:'Parking',a:40,o:false,d:15,on:''}],pd:{}}; A.save(); T=A.getS();
+  ok(T.months[c0+1].bills.find(b=>b.n==='Rent').a===640,'Getby: Rent split into $600 and $40 is $640 in the months ahead');
+  T.due.rent.parts.push({n:'Storage',a:25,o:false,d:20,on:''}); A.save(); T=A.getS();
+  ok(T.months[c0+1].bills.find(b=>b.n==='Rent').a===665&&T.autoM[c0+1]===true,'Getby: add a $25 part and the months ahead go to $665, still following Every month');
+  delete T.due.rent; delete T.due.gas; A.save(); T=A.getS();
+  ok(T.months[c0+1].bills.find(b=>b.n==='Rent').a===700,'Getby: take the split away and Rent is back to $700'); }
+
 // ---- leftover money in Getby ----
 A.ui.tab='plan';A.ui.year='life';ok(/Move leftover money each month/.test(A.buildHTML()),'Getby has the leftover money switch');
 // ---- a private tracker save sitting on the same web address is never read ----
