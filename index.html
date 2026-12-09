@@ -767,7 +767,7 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B2';
+var DATA_VERSION = 'Getby B3';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -850,12 +850,12 @@ function ruleKey(name, inc){
 /* Built-in accounts. Checking is never stored here: it is the live balance from Home. */
 var ACCTS = [
   { id: 'bank', n: 'Bank savings', g: 'save', k: 'c', note: 'Your regular bank. Your one-month floor.' },
-  { id: 'fid', n: 'High-yield savings', g: 'save', k: 'c', note: 'Earns interest. Not for spending.' },
+  { id: 'fid', n: 'HYS', g: 'save', k: 'c', note: 'High-yield savings. Earns interest, not for spending.' },
   { id: 'roth', n: 'Investing, cash', g: 'roth', k: 'i', note: 'Contributed, not invested yet.' },
   { id: 'fund', n: 'Index funds', g: 'roth', k: 'i', note: 'Buy with Move money from Investing cash. Typing here only updates the market value.' }
 ];
 var ACCT_BY_ID = { bank: ACCTS[0], fid: ACCTS[1], roth: ACCTS[2], fund: ACCTS[3] };
-var ACCT_ALIAS = { 'savings': 'bank', 'bank savings': 'bank', 'high-yield savings': 'fid', 'roth ira': 'roth', 'roth ira, cash': 'roth', 'index funds': 'fund', 'index fund': 'fund' };
+var ACCT_ALIAS = { 'savings': 'bank', 'bank savings': 'bank', 'hys': 'fid', 'high-yield savings': 'fid', 'roth ira': 'roth', 'roth ira, cash': 'roth', 'index funds': 'fund', 'index fund': 'fund' };
 function fixAccounts(list){
   var out = [], seen = {}, i, x, key;
   for (i = 0; i < list.length; i++){
@@ -3175,7 +3175,7 @@ function onClick(e){
     S[key].push(key === 'debts' ? { n: '', bal: 0, apr: 0, pay: 0, start: '', lumps: [] } : (key === 'goals' ? { n: '', target: 0, saved: 0, by: '' } : { n: 'New account', a: 0, add: 0, k: 'c' }));
   }
   else if (act === 'aquick'){
-    var sq = [['Savings', 'c'], ['High-yield savings', 'c'], ['Investing', 'i']][+key];
+    var sq = [['Savings', 'c'], ['HYS', 'c'], ['Investing', 'i']][+key];
     if (sq){ record('Added account "' + sq[0] + '"'); rec = true; S.assets.push({ n: sq[0], a: 0, add: 0, k: sq[1] }); }
   }
   else if (act === 'akind'){
