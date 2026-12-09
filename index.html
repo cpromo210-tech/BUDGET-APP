@@ -72,6 +72,9 @@ label.l{display:block;color:var(--mu);font-size:15px;margin-top:18px}
 nav.n4 button{padding:0 14px}
 .land{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}.land.first{border-top:0}.mo{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 0;border:0;border-top:1px solid rgba(255,255,255,.08);background:none;text-align:left}.mo.first{border-top:0}.mo span b{font-weight:600}.mo i{display:block;font-style:normal;font-size:13px;color:var(--mu);margin-top:2px}.mo>b{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .mod{padding:0 0 12px 12px;border-left:2px solid rgba(var(--acc),.5);margin:0 0 12px 2px}
+.kp .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(128,128,128,.22);margin-top:-44px}.kp .seg button{border:0;background:none;color:inherit;min-height:36px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:600}.kp .seg button.on{background:var(--ki);color:var(--kb)}
+.kp .kin{width:100%;max-width:340px;height:46px;border-radius:999px;border:0;background:rgba(128,128,128,.22);color:inherit;padding:0 18px;font:inherit;font-size:16px;margin-bottom:12px;text-align:center}.kp .kin::placeholder{color:inherit;opacity:.6}
+.cb{display:flex;align-items:center;gap:10px;padding:8px 0}.cb span{width:78px;font-size:14px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cb .bar2{flex:1;margin:0}.cb b{width:66px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
 .bar2{height:8px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:12px}.bar2 u{display:block;height:100%;border-radius:8px;background:rgb(var(--acc))}
 .land b{font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .row .d{width:42px;flex:none;font-size:13px;font-weight:600;color:var(--mu)}.row .n{flex:1;min-width:0;font-weight:500}.row .n i{display:block;font-style:normal;font-size:13px;font-weight:400;color:var(--mu)}
@@ -107,7 +110,7 @@ textarea{width:100%;min-height:90px;border-radius:18px;border:1px solid rgba(255
 <script>
 'use strict';
 /* Afloat test build. Separate from the owner's tracker: its own storage key, so it can never touch his data. */
-var KEY = 'afloat_test_v1', VERSION = 'A6';
+var KEY = 'afloat_test_v1', VERSION = 'A7';
 var THEMES = [['black','Black','#ffffff'],['noir','Noir gold','#d9c49b'],['platinum','Platinum','#b6c8d1'],['oxidized','Oxidized','#8eb5a5'],['blue','Blue','#7aa2ff'],['bordeaux','Bordeaux','#bd8790'],['aubergine','Aubergine','#b99bcb'],['teal','Teal','#96d6e2'],['coral','Coral','#fab0a0']];
 var STAGES = [['Stay afloat','What you have, what is due, and what is left per day. Plan 6 months out.'],['Get ahead','Plan 2 years out, with a debt payoff order and a cushion goal.'],['Build','Plan 5 years out, with savings and investing.']];
 var MARKS = [[['In 1 month',30],['In 3 months',91],['In 6 months',182]], [['In 1 month',30],['In 6 months',182],['In 1 year',365],['In 2 years',730]], [['In 1 month',30],['In 1 year',365],['In 2 years',730],['In 5 years',1826]]];
@@ -121,7 +124,7 @@ var EVERY = ['w','2w','m','x'];
 var REPS = [['','Once'],['w','Every week'],['2w','Every 2 weeks'],['m','Every month']];
 function repLabel(r){ for (var i = 1; i < REPS.length; i++) if (REPS[i][0] === r) return REPS[i][1]; return ''; }
 function blank(){ return { v: VERSION, step: 'hi', ans: [-1,-1,-1], stage: 0, bal: 0, pay: { amt: 0, every: 'w', next: '' }, bills: [], log: [], theme: 'black', seq: 1, daily: 0, saved: 0, debts: [], inv: [], streak: 0, nud: 0, extra: [], ov: {}, st: {} }; }
-var S = blank(), ui = { far: false, mo: '', oe: '', ma: '', mk: '', tab: 'home', spend: false, add: false, arm: '', msg: '', now: null, amt: '', cat: 'Food', rep: '', draft: null, edit: 0 };
+var S = blank(), ui = { dir: 'out', note: '', all: false, far: false, mo: '', oe: '', ma: '', mk: '', tab: 'home', spend: false, add: false, arm: '', msg: '', now: null, amt: '', cat: 'Food', rep: '', draft: null, edit: 0 };
 
 function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
 function cents(n){ return Math.round(n * 100) / 100; }
@@ -203,7 +206,7 @@ function clean(o){
   if (Array.isArray(o.inv)) for (k = 0; k < o.inv.length && k < 30; k++){ var iv = o.inv[k]; if (iv) b.inv.push({ id: num(iv.id) || (k + 1), n: String(iv.n || 'Account').slice(0, 40), a: Math.abs(cents(num(iv.a))), add: Math.abs(cents(num(iv.add))) }); }
   b.daily = Math.abs(cents(num(o.daily))); b.saved = Math.abs(cents(num(o.saved)));
   if (Array.isArray(o.debts)) for (k = 0; k < o.debts.length && k < 50; k++){ var dd = o.debts[k]; if (dd) b.debts.push({ id: num(dd.id) || (k + 1), n: String(dd.n || 'Debt').slice(0, 40), a: Math.abs(cents(num(dd.a))), pay: Math.abs(cents(num(dd.pay))) }); }
-  if (Array.isArray(o.log)) for (k = Math.max(0, o.log.length - 300); k < o.log.length; k++){ var l = o.log[k]; if (l) b.log.push({ a: cents(num(l.a)), n: String(l.n || '').slice(0, 40), t: String(l.t || '').slice(0, 10) }); }
+  if (Array.isArray(o.log)) for (k = Math.max(0, o.log.length - 300); k < o.log.length; k++){ var l = o.log[k]; if (l) b.log.push({ a: cents(num(l.a)), n: String(l.n || '').slice(0, 40), t: String(l.t || '').slice(0, 10), k: /^[sbip]$/.test(l.k) ? l.k : '', w: String(l.w || '').slice(0, 40) }); }
   for (k = 0; k < THEMES.length; k++) if (THEMES[k][0] === o.theme) b.theme = o.theme;
   b.seq = Math.max(num(o.seq) | 0, b.bills.length + b.debts.length + b.inv.length + 1); for (k = 0; k < b.inv.length; k++) b.seq = Math.max(b.seq, b.inv[k].id + 1); for (k = 0; k < b.extra.length; k++) b.seq = Math.max(b.seq, b.extra[k].id + 1); for (k = 0; k < b.bills.length; k++) b.seq = Math.max(b.seq, b.bills[k].id + 1); for (k = 0; k < b.debts.length; k++) b.seq = Math.max(b.seq, b.debts[k].id + 1); return b;
 }
@@ -291,19 +294,33 @@ function homeHTML(){
   h += '<div class="days">'; for (i = 0; i < Math.min(M.days, 14); i++) h += '<u' + (i === 0 ? ' class="on"' : '') + '></u>';
   h += '</div><p class="xs mu" style="display:flex;justify-content:space-between;margin-top:6px"><span>Today</span><span>Payday ' + nice(M.pd) + (S.pay.amt ? ', +' + money(payAmt(M.pd)) : '') + '</span></p>';
   if (M.due.length) h += '<div class="pn"><h3>Before payday</h3>' + billRows(M.due, true) + '</div>';
-  var n0 = Math.max(0, S.log.length - 5);
-  if (S.log.length){ h += '<div class="pn"><h3>Lately</h3>'; for (i = S.log.length - 1; i >= n0; i--){ var L = S.log[i]; h += '<div class="row' + (i === S.log.length - 1 ? ' first' : '') + '"><span class="n">' + esc(L.n || 'Spent') + '<i>' + esc(nice(L.t)) + '</i></span><b class="' + (L.a > 0 ? 'inc' : 'out') + '">' + (L.a > 0 ? '+' : '') + money(L.a) + '</b>' +
-    '<button class="x" data-a="undo" data-k="' + i + '" aria-label="Undo">' + (ui.arm === 'u' + i ? '<span class="warnc xs">Undo?</span>' : '×') + '</button></div>'; } h += '</div>'; }
+  var n0 = ui.all ? 0 : Math.max(0, S.log.length - 5);
+  if (S.log.length){ h += '<div class="pn"><h3>' + (ui.all ? 'All activity' : 'Lately') + '</h3>'; for (i = S.log.length - 1; i >= n0; i--){ var L = S.log[i]; h += '<div class="row' + (i === S.log.length - 1 ? ' first' : '') + '"><span class="n">' + esc(L.n || 'Spent') + (L.w ? ': ' + esc(L.w) : '') + '<i>' + esc(nice(L.t)) + '</i></span><b class="' + (L.a > 0 ? 'inc' : 'out') + '">' + (L.a > 0 ? '+' : '') + money(L.a) + '</b>' +
+    '<button class="x" data-a="undo" data-k="' + i + '" aria-label="Undo">' + (ui.arm === 'u' + i ? '<span class="warnc xs">Undo?</span>' : '×') + '</button></div>'; } if (S.log.length > 5) h += '<button class="btn gh" data-a="logall">' + (ui.all ? 'Show less' : 'See all activity') + '</button>'; h += '</div>'; }
+  h += whereHTML();
   return h;
 }
 function keypadHTML(){
-  var M = model(), a = num(ui.amt), left = cents(M.left - a), per = left > 0 ? Math.floor(left / M.days) : 0, cats = ['Food','Gas','Fun','Other'], keys = ['1','2','3','4','5','6','7','8','9','.','0','b'], i;
-  var h = '<div class="kp"><button class="cl" data-a="spendclose" aria-label="Close">×</button><p class="sm" style="font-weight:600;opacity:.7;margin-top:6px">I spent</p><div class="big">' + '<sup>$</sup>' + esc(ui.amt || '0') + '</div>' +
-    '<p class="lv">' + (ui.msg ? esc(ui.msg) : !a ? 'You have ' + money(M.left) + ' until payday.' : left >= 0 ? 'Leaves ' + money(left) + '. Still ' + money(per) + ' a day.' : 'That puts you ' + money(-left) + ' short.') + '</p><div class="keys">';
+  var M = model(), a = num(ui.amt), inn = ui.dir === 'in', left = cents(M.left + (inn ? a : -a)), per = left > 0 ? Math.floor(left / M.days) : 0, cats = inn ? ['Cash','Gift','Refund','Other'] : ['Food','Gas','Fun','Shopping','Other'], keys = ['1','2','3','4','5','6','7','8','9','.','0','b'], i;
+  var h = '<div class="kp"><button class="cl" data-a="spendclose" aria-label="Close">×</button><div class="seg"><button class="' + (inn ? '' : 'on') + '" data-a="dir" data-k="out">I spent</button><button class="' + (inn ? 'on' : '') + '" data-a="dir" data-k="in">I got</button></div><div class="big">' + '<sup>$</sup>' + esc(ui.amt || '0') + '</div>' +
+    '<p class="lv">' + (ui.msg ? esc(ui.msg) : !a ? 'You have ' + money(M.left) + ' until payday.' : inn ? 'Makes it ' + money(left) + '.' + (left > 0 ? ' That is ' + money(per) + ' a day.' : '') : left >= 0 ? 'Leaves ' + money(left) + '. Still ' + money(per) + ' a day.' : 'That puts you ' + money(-left) + ' short.') + '</p><div class="keys">';
   for (i = 0; i < 12; i++) h += '<button data-a="key" data-k="' + keys[i] + '"' + (keys[i] === 'b' ? ' aria-label="Delete"' : '') + '>' + (keys[i] === 'b' ? '‹' : keys[i]) + '</button>';
   h += '</div><div class="chips">';
-  for (i = 0; i < 4; i++) h += '<button class="chip' + (ui.cat === cats[i] ? ' on' : '') + '" data-a="cat" data-k="' + cats[i] + '">' + cats[i] + '</button>';
-  return h + '</div><button class="btn" data-a="spend">Take it off</button></div>';
+  for (i = 0; i < cats.length; i++) h += '<button class="chip' + (ui.cat === cats[i] ? ' on' : '') + '" data-a="cat" data-k="' + cats[i] + '">' + cats[i] + '</button>';
+  h += '</div>' + (ui.cat === 'Other' ? '<input class="kin" id="kn" data-f="note" placeholder="What was it? (optional)" aria-label="What was it" autocomplete="off" value="' + esc(ui.note) + '">' : '');
+  return h + '<button class="btn" data-a="spend">' + (inn ? 'Add it' : 'Take it off') + '</button></div>';
+}
+/* Where the money went this month, built from what was logged. */
+function whereHTML(){
+  var mk = today().slice(0, 7), sp = {}, tot = 0, bills = 0, inn = 0, i, names = [];
+  for (i = 0; i < S.log.length; i++){ var L = S.log[i]; if (L.t.slice(0, 7) !== mk) continue; if (L.a < 0){ if (L.k === 'b') bills = cents(bills - L.a); else { var key = L.n || 'Other'; if (sp[key] == null){ sp[key] = 0; names.push(key); } sp[key] = cents(sp[key] - L.a); tot = cents(tot - L.a); } } else if (L.k !== 'p') inn = cents(inn + L.a); }
+  if (!tot && !bills && !inn) return '';
+  names.sort(function(x, y){ return sp[y] - sp[x]; });
+  var h = '<div class="pn"><h3>Where it went in ' + MONL[+mk.slice(5, 7) - 1] + '</h3>';
+  if (names.length) h += '<p>' + (names.length > 1 ? 'Most went to ' + esc(names[0]) + ', ' + money(sp[names[0]]) + '. That is ' + Math.round(sp[names[0]] / tot * 100) + '% of your spending.' : 'All of it went to ' + esc(names[0]) + ' so far.') + '</p>';
+  for (i = 0; i < names.length && i < 8; i++) h += '<div class="cb"><span>' + esc(names[i]) + '</span><div class="bar2"><u style="width:' + Math.max(3, Math.round(sp[names[i]] / sp[names[0]] * 100)) + '%"></u></div><b>' + money(sp[names[i]]) + '</b></div>';
+  h += '<div class="kv' + (names.length ? '' : ' first') + '"><span>Spending</span><b>' + money(tot) + '</b></div><div class="kv"><span>Bills paid</span><b>' + money(bills) + '</b></div>' + (inn ? '<div class="kv"><span>Extra money in</span><b class="inc">+' + money(inn) + '</b></div>' : '');
+  return h + '</div>';
 }
 function monthsHTML(){
   var Ms = months(), h = '<div class="pn"><h3>Month by month</h3><p class="sm mu">Tap a month to see it and change it. The number on the right is where that month ends.</p>', i, j;
@@ -388,6 +405,7 @@ function build(){
 function render(){ var b = build(), el = document.getElementById('app'); document.documentElement.setAttribute('data-theme', S.theme); el.className = b.flow ? 'flow' : ''; el.innerHTML = b.html; }
 function val(id){ var e = document.getElementById(id); return e ? e.value : ''; }
 function setField(f, v){
+  if (f === 'note'){ ui.note = String(v).slice(0, 40); return; }
   if (f === 'bal') S.bal = cents(num(v)); else if (f === 'pay.amt'){ S.pay.amt = Math.abs(cents(num(v))); delete S.st.p; } else if (f === 'daily') S.daily = Math.abs(cents(num(v))); else if (f === 'pay.next' && /^\d{4}-\d\d-\d\d$/.test(v)) S.pay.next = v;
   save();
 }
@@ -420,19 +438,21 @@ function act(a, k){
   else if (a === 'maopen'){ ui.ma = k; ui.oe = ''; }
   else if (a === 'maddin' || a === 'maddout'){ var ma = Math.abs(cents(num(val('mam')))), md = String(val('mdd') || ''), mnm = String(val('mn') || '').trim().slice(0, 40); ui.mk = 'mo';
     if (!ma) ui.msg = 'Type how much.'; else if (!/^\d{4}-\d\d-\d\d$/.test(md)) ui.msg = 'Pick a date.'; else { var xi = S.seq++; if (a === 'maddin') S.extra.push({ id: xi, n: mnm || 'Money in', a: ma, d: md }); else S.bills.push({ id: xi, n: mnm || 'Bill', a: ma, d: md, paid: false, rep: '', debt: 0, sid: xi }); ui.ma = ''; } }
-  else if (a === 'gotextra'){ for (i = 0; i < S.extra.length; i++) if (String(S.extra[i].id) === String(k)){ S.bal = cents(S.bal + S.extra[i].a); S.log.push({ a: S.extra[i].a, n: S.extra[i].n, t: today() }); } S.extra = S.extra.filter(function(x){ return String(x.id) !== String(k); }); }
+  else if (a === 'gotextra'){ for (i = 0; i < S.extra.length; i++) if (String(S.extra[i].id) === String(k)){ S.bal = cents(S.bal + S.extra[i].a); S.log.push({ a: S.extra[i].a, n: S.extra[i].n, t: today(), k: 'i', w: '' }); } S.extra = S.extra.filter(function(x){ return String(x.id) !== String(k); }); }
   else if (a === 'delextra'){ if (ui.arm === 'x' + k){ S.extra = S.extra.filter(function(x){ return String(x.id) !== String(k); }); ui.arm = ''; } else ui.arm = 'x' + k; }
   else if (a === 'nudge'){ if (k === 'yes') S.stage = Math.min(2, S.stage + 1); else S.nud = S.stage + 1; }
   else if (a === 'deldebt'){ if (ui.arm === 'd' + k){ S.debts = S.debts.filter(function(x){ return String(x.id) !== String(k); }); S.bills = S.bills.filter(function(x){ return String(x.debt || 0) !== String(k); }); ui.arm = ''; } else ui.arm = 'd' + k; }
   else if (a === 'addbill'){ var amt = Math.abs(cents(num(val('ba')))), d = val('bd'); if (!amt){ ui.msg = 'Type how much it is.'; } else if (!/^\d{4}-\d\d-\d\d$/.test(d)){ ui.msg = 'Pick the day it is due.'; } else { S.bills.push({ id: S.seq++, n: (val('bn').trim() || 'Bill').slice(0, 40), a: amt, d: d, paid: false, rep: ui.rep, debt: 0, sid: S.seq - 1 }); ui.add = false; ui.draft = null; ui.rep = ''; } }
   else if (a === 'delbill'){ if (ui.arm === 'b' + k){ S.bills = S.bills.filter(function(x){ return String(x.id) !== String(k); }); ui.arm = ''; } else ui.arm = 'b' + k; }
-  else if (a === 'paid'){ for (i = 0; i < S.bills.length; i++){ b = S.bills[i]; if (String(b.id) === String(k) && !b.paid){ var ba = billAmt(b, b.d), sid = b.sid || b.id; delete S.ov['b' + sid + ':' + b.d]; b.paid = true; S.bal = cents(S.bal - ba); S.log.push({ a: -ba, n: b.n, t: today() }); var clear = false; if (b.debt) for (var q = 0; q < S.debts.length; q++) if (S.debts[q].id === b.debt){ S.debts[q].a = Math.max(0, cents(S.debts[q].a - ba)); clear = S.debts[q].a <= 0; } if (b.rep && !clear) S.bills.push({ id: S.seq++, n: b.n, a: b.a, d: stepPay(b.d, b.rep), paid: false, rep: b.rep, debt: b.debt || 0, sid: sid }); } } S.bills = S.bills.filter(function(x){ return !x.paid; }); }
+  else if (a === 'paid'){ for (i = 0; i < S.bills.length; i++){ b = S.bills[i]; if (String(b.id) === String(k) && !b.paid){ var ba = billAmt(b, b.d), sid = b.sid || b.id; delete S.ov['b' + sid + ':' + b.d]; b.paid = true; S.bal = cents(S.bal - ba); S.log.push({ a: -ba, n: b.n, t: today(), k: 'b', w: '' }); var clear = false; if (b.debt) for (var q = 0; q < S.debts.length; q++) if (S.debts[q].id === b.debt){ S.debts[q].a = Math.max(0, cents(S.debts[q].a - ba)); clear = S.debts[q].a <= 0; } if (b.rep && !clear) S.bills.push({ id: S.seq++, n: b.n, a: b.a, d: stepPay(b.d, b.rep), paid: false, rep: b.rep, debt: b.debt || 0, sid: sid }); } } S.bills = S.bills.filter(function(x){ return !x.paid; }); }
   else if (a === 'move'){ for (i = 0; i < S.bills.length; i++) if (String(S.bills[i].id) === String(k)) S.bills[i].d = model().pd; }
-  else if (a === 'spendopen'){ ui.spend = true; ui.amt = ''; ui.cat = 'Food'; } else if (a === 'spendclose') ui.spend = false;
+  else if (a === 'spendopen'){ ui.spend = true; ui.amt = ''; ui.cat = 'Food'; ui.dir = 'out'; ui.note = ''; }
+  else if (a === 'dir'){ ui.dir = k === 'in' ? 'in' : 'out'; ui.cat = ui.dir === 'in' ? 'Cash' : 'Food'; }
+  else if (a === 'logall') ui.all = !ui.all; else if (a === 'spendclose') ui.spend = false;
   else if (a === 'cat') ui.cat = k;
   else if (a === 'key'){ var s0 = ui.amt; if (k === 'b') s0 = s0.slice(0, -1); else if (k === '.'){ if (s0.indexOf('.') < 0) s0 = (s0 || '0') + '.'; } else if (!/\.\d\d$/.test(s0) && s0.replace('.', '').length < 6) s0 = (s0 === '0' ? '' : s0) + k; ui.amt = s0; }
-  else if (a === 'spend'){ var sa = Math.abs(cents(num(ui.amt || val('sa')))); if (!sa) ui.msg = 'Type how much you spent.'; else { S.bal = cents(S.bal - sa); S.log.push({ a: -sa, n: (ui.amt ? ui.cat : val('sn').trim()).slice(0, 40), t: today() }); ui.spend = false; } }
-  else if (a === 'gotpaid'){ var pa = payAmt(S.pay.next); delete S.ov['p:' + S.pay.next]; S.streak = S.bal > 0 ? S.streak + 1 : 0; S.bal = cents(S.bal + pa); S.log.push({ a: pa, n: 'Payday', t: today() }); S.pay.next = S.pay.every === 'x' ? addDays(today(), 7) : stepPay(S.pay.next, S.pay.every); while (S.pay.every !== 'x' && gap(today(), S.pay.next) <= 0) S.pay.next = stepPay(S.pay.next, S.pay.every); }
+  else if (a === 'spend'){ var sa = Math.abs(cents(num(ui.amt || val('sa')))); var sg = ui.dir === 'in' && ui.amt ? 1 : -1; if (!sa) ui.msg = sg > 0 ? 'Type how much you got.' : 'Type how much you spent.'; else { S.bal = cents(S.bal + sg * sa); S.log.push({ a: sg * sa, n: (ui.amt ? ui.cat : String(val('sn') || '').trim()).slice(0, 40), t: today(), k: sg > 0 ? 'i' : 's', w: ui.amt && ui.cat === 'Other' ? String(ui.note || '').trim().slice(0, 40) : '' }); ui.spend = false; ui.note = ''; } }
+  else if (a === 'gotpaid'){ var pa = payAmt(S.pay.next); delete S.ov['p:' + S.pay.next]; S.streak = S.bal > 0 ? S.streak + 1 : 0; S.bal = cents(S.bal + pa); S.log.push({ a: pa, n: 'Payday', t: today(), k: 'p', w: '' }); S.pay.next = S.pay.every === 'x' ? addDays(today(), 7) : stepPay(S.pay.next, S.pay.every); while (S.pay.every !== 'x' && gap(today(), S.pay.next) <= 0) S.pay.next = stepPay(S.pay.next, S.pay.every); }
   else if (a === 'notyet') S.pay.next = addDays(today(), 1);
   else if (a === 'restore'){ try { var o = JSON.parse(decodeURIComponent(escape(atob(val('rs').replace(/\s/g, ''))))); if (!o || !o.pay) throw 0; S = clean(o); S.step = 'app'; ui.msg = 'Restored.'; } catch (e) { ui.msg = 'That code did not work. Nothing changed.'; } }
   else if (a === 'reset'){ if (ui.arm === 'reset'){ S = blank(); ui.arm = ''; ui.tab = 'home'; } else ui.arm = 'reset'; }

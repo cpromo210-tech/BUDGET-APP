@@ -91,4 +91,14 @@ vals.oa='700';A.act('oefrom','b1:2027-06-01');Ms=A.months();ok(Ms[5].out===600&&
 vals.oa='900';A.act('oesave','p:2027-04-15');ok(A.months()[4].inc===900&&A.months()[5].inc===1200,'a one-month change still works on top');
 ok(A.horizon().length===13,'Build shows 2 years to start');A.act('far');ok(A.horizon().length===60&&A.months()[59].k==='2031-11'&&/2031/.test((A.act('tab','plan'),A.ui.far=true,A.build().html)),'Show all 5 years gives 60 months');A.ui.far=false;
 const rt4=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt4.st.p[0].a===1200&&rt4.st.b1[0].d==='2027-06-01','from-here-on changes survive save and reload');
+// A7: got money, activity, where it went
+A.setS(A.blank());S=A.getS();S.step='app';S.bal=100;S.pay={amt:500,every:'w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';S.bills.push({id:1,sid:1,n:'Phone',a:40,d:'2026-12-14',paid:false,rep:'',debt:0});S.seq=5;
+A.act('tab','home');A.act('spendopen');A.act('dir','in');A.act('key','5');ok(A.ui.cat==='Cash'&&/Makes it \$65/.test(A.build().html)&&/Add it/.test(A.build().html),'I got: keypad shows what it makes your number');
+A.act('spend');ok(A.getS().bal===105&&A.getS().log[0].a===5&&A.getS().log[0].k==='i','found $5: balance goes up, no need to touch pay');
+A.act('spendopen');A.act('key','2');A.act('key','0');A.act('cat','Other');A.ui.note='Haircut';ok(/id="kn"/.test(A.build().html),'Other asks what it was');A.act('spend');ok(A.getS().bal===85&&A.getS().log[1].w==='Haircut'&&/Other: Haircut/.test(A.build().html),'Other keeps the note');
+A.act('spendopen');A.act('key','3');A.act('key','0');A.act('spend');A.act('paid','1');let wh=A.build().html;
+ok(/Where it went in December/.test(wh)&&/Most went to Food, \$30/.test(wh)&&/Bills paid<\/span><b>\$40/.test(wh)&&/Extra money in<\/span><b class="inc">\+\$5/.test(wh)&&/Spending<\/span><b>\$50/.test(wh),'where it went: Food $30 on top, spending $50, bills $40, extra in $5');
+for(let i=0;i<4;i++){A.act('spendopen');A.act('key','1');A.act('spend');}ok(/See all activity/.test(A.build().html)&&(A.build().html.match(/data-a="undo"/g)||[]).length===5,'Lately shows five');A.act('logall');ok((A.build().html.match(/data-a="undo"/g)||[]).length===8&&/All activity/.test(A.build().html),'See all shows everything, each with undo');
+A.act('undo','0');A.act('undo','0');ok(A.getS().bal===85-30-40-4-5&&A.getS().log.length===7,'undoing the found $5 takes it back out');
+ok(A.clean(JSON.parse(JSON.stringify(A.getS()))).log[0].w==='Haircut','notes survive save and reload');
 console.log(bad?'FAILED '+bad:'ALL PASS');
