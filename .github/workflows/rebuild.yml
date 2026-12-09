@@ -6,8 +6,14 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Publish even if nothing changed (test the publish step)'
+        type: boolean
+        default: false
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: rebuild-getby
   cancel-in-progress: false
@@ -33,10 +39,20 @@ jobs:
       - name: Test Getby
         run: node tracker/public/test.js "$RUNNER_TEMP/getby.html"
       - name: Publish if changed
+        id: pub
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           cp "$RUNNER_TEMP/getby.html" index.html
-          if git diff --quiet -- index.html; then echo "Getby is already up to date."; exit 0; fi
+          if git diff --quiet -- index.html && [ "$FORCE" != "true" ]; then echo "Getby is already up to date."; exit 0; fi
           git config user.name "getby-publish"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "Getby: rebuilt from UPDATED-BUDGET $(git -C tracker rev-parse --short HEAD)" -- index.html
+          git commit -q --allow-empty -m "Getby: rebuilt from UPDATED-BUDGET $(git -C tracker rev-parse --short HEAD)" -- index.html || git commit -q --allow-empty -m "Getby: publish check"
           git push -q
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+      # Pushes made with this workflow's own token do not start a Pages build, so ask for one.
+      - name: Start the Pages build
+        if: steps.pub.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --jq '.status'
