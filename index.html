@@ -548,7 +548,7 @@ html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal{font-size:112px;line
 html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal[data-len="m"]{font-size:86px;margin-top:54px}
 html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal[data-len="l"]{font-size:66px;margin-top:64px}
 html[data-style="o"][data-tab="home"] #hero:not(.mini) .hc{margin-top:22px}
-html[data-style="o"][data-tab="home"] .hin:before{width:270px;height:230px;margin-left:-135px;top:calc(var(--st) + 28px)}
+html[data-style="o"][data-tab="home"] body:before{width:270px;height:230px;margin-left:-135px;top:calc(var(--st) + 28px)}
 html[data-style="o"] .bal sup{font-size:.42em;vertical-align:.95em;font-weight:600;margin-right:2px;letter-spacing:0}
 html[data-style="o"] .bal small{font-size:.36em;font-weight:600;letter-spacing:0;margin-left:1px;opacity:.8}
 /* Set dates: one short row per bill, tap to open */
@@ -579,10 +579,11 @@ html[data-style="o"] .fab{bottom:calc(var(--sb) + 96px)}
 html[data-style="o"]{--text:#fff;--mute:#a1a1a6;--dim:#8e8e93;--glass:rgba(255,255,255,.05);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);--hair:rgba(255,255,255,.14);--field:rgba(255,255,255,.06)}
 html[data-style="o"] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(--iceA),.10),transparent 60%) fixed,rgb(var(--oBgA))}
 html[data-style="o"] #stars,html[data-style="o"] #orb{display:none}
-html[data-style="o"] #hero{background:rgba(var(--oBgA),.62);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.08)}
-html[data-style="o"] .hin:before{content:"";position:absolute;left:50%;top:calc(var(--st) + 14px);width:210px;height:170px;margin-left:-105px;border-radius:50%;opacity:.5;pointer-events:none;
+html[data-style="o"] #hero{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid transparent}
+html[data-style="o"] #hero.mini{background:rgba(var(--oBgA),.62);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border-bottom-color:rgba(255,255,255,.08)}
+html[data-style="o"] body:before{content:"";position:fixed;z-index:0;left:50%;top:calc(var(--st) + 14px);width:210px;height:170px;margin-left:-105px;border-radius:50%;opacity:.5;pointer-events:none;
   background:conic-gradient(from 210deg at 46% 42%,var(--o1),var(--o2),var(--o3),var(--o4),var(--o1));filter:blur(44px);transition:opacity .28s}
-html[data-style="o"] #hero.mini .hin:before{opacity:.22}
+html[data-style="o"] body:has(#hero.mini):before{opacity:.22}
 html[data-style="o"] .hin>*{position:relative}
 html[data-style="o"] .bal{color:#fff;font-weight:700;font-size:76px;letter-spacing:-.05em;text-shadow:none}
 html[data-style="o"] #hero.mini .bal{font-size:40px}
@@ -678,8 +679,12 @@ button.dl.pp{margin-left:0;text-align:right;color:var(--ice);padding-right:50px}
 button.dl.pp.paid{color:var(--in)}
 button.dl.pp:after{left:-10px;right:0}
 .dle .btn.ghost{margin-top:8px}
+.rollc .rl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:15px}
+.rollc .rl .btn{width:auto;min-height:44px;padding:0 14px;font-size:14px;flex:none}
+.rollc .rl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
+html[data-setup] body:before{display:none}
 html[data-setup] main{padding:calc(var(--st) + 18px) calc(var(--sr) + 20px) calc(var(--sb) + 24px) calc(var(--sl) + 20px)}
 html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(--iceA),.12),transparent 60%) fixed,#000}
 .gs{display:flex;flex-direction:column;min-height:calc(100vh - var(--st) - var(--sb) - 42px);min-height:calc(100dvh - var(--st) - var(--sb) - 42px);color:#fff}
@@ -762,7 +767,7 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B1';
+var DATA_VERSION = 'Getby B2';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1050,6 +1055,8 @@ function normalize(src){
     }
   }
   o.acctv = 1;
+  o.roll = (src.roll && typeof src.roll === 'object' && isFinite(+src.roll.i)) ? { i: Math.round(+src.roll.i) } : null;
+  o.rollHold = /^\d{4}-\d{2}$/.test(String(src.rollHold || '')) ? String(src.rollHold) : '';
   o.sy = START_YEAR; o.sm = START_MONTH; o.setupDone = !!src.setupDone; o.level = clampInt(src.level, 0, 2, 0); o.tipOff = !!src.tipOff;
   o.once = [];
   if (Array.isArray(src.once)) for (var oi = 0; oi < src.once.length && oi < 200; oi++){ var ox = src.once[oi]; if (ox && typeof ox === 'object' && dnOfIso(ox.on) != null) o.once.push({ n: String(ox.n == null ? '' : ox.n).slice(0, 40), a: Math.abs(num(ox.a)), on: String(ox.on) }); }
@@ -1388,7 +1395,41 @@ function closeMonth(i, val){
   }
   S.openMonth = S.currentMonthIdx;
 }
+/* When the calendar moves to a new month, the app moves with it. The month that ended is sealed at the live balance.
+   Reopening that month, or undoing the move, holds it so it is not sealed again by itself. */
+function autoRoll(){
+  if (!S || S.lifeActive) return false;
+  var t = dparts(todayDn()), moved = false, guard = 0;
+  while (guard++ < 24){
+    var c = S.currentMonthIdx, mt = meta(c);
+    if (mt.y * 12 + mt.m >= t.y * 12 + t.m) break;
+    if (S.closedMonths[c] || c + 1 >= S.months.length || S.rollHold === ymOf(c)) break;
+    var bal = cents(liveBalance(S, calc(S)));
+    if (!moved) record('The calendar moved on. Sealed ' + mt.name + ' at ' + money(bal));
+    closeMonth(c, bal);
+    S.roll = { i: c };
+    moved = true;
+  }
+  if (moved){ ui.close = ''; ui.rollbal = ''; save(); settle(); }
+  return moved;
+}
+function rollHTML(){
+  var r = S.roll;
+  if (!r || typeof r !== 'object' || r.i !== S.currentMonthIdx - 1 || !S.closedMonths[r.i]) return '';
+  var was = meta(r.i).name, now = meta(S.currentMonthIdx), arr = S.months[r.i].bills, rows = '', n = 0;
+  for (var j = 0; j < arr.length && n < 8; j++){
+    var owe = cents(num(arr[j].a) - num(arr[j].pd));
+    if (arr[j].done || !(owe > 0)) continue;
+    n++;
+    rows += '<div class="rl"><span>' + esc(String(arr[j].n).trim() || 'Bill') + ' &middot; ' + money(owe) + '</span><button class="btn ghost" data-act="rollmove" data-key="' + j + '">Move to ' + MON3[now.m] + '</button></div>';
+  }
+  return '<div class="pn card rollc"><h3>It is ' + now.name + '</h3><p>' + was + ' closed at ' + money(S.monthOverrides[r.i]) + '. If that is not what you have right now, type the real number.</p>' +
+    '<input class="f am tot" type="text" inputmode="decimal" value="' + esc(ui.rollbal || '') + '" data-f="ui.rollbal" placeholder="' + esc(S.monthOverrides[r.i]) + '" aria-label="What you have right now" autocomplete="off">' +
+    (rows ? '<div class="lmh">Not checked off in ' + was + '. Still owe one? Move it.</div>' + rows : '') +
+    '<div class="gap"></div><button class="btn pri" data-act="rollok">Continue</button></div>';
+}
 function reopenMonth(i){
+  S.rollHold = ymOf(i); S.roll = null;
   var hl = S.nwHist[S.nwHist.length - 1];
   if (hl && hl.l === MON3[meta(i).m] + ' ' + String(meta(i).y).slice(2)) S.nwHist.pop();
   S.monthOverrides[i] = null;
@@ -1521,7 +1562,7 @@ function commit(key){
   } else if (p[0] === 'hrestore'){
     var he = findHist(p[1]);
     if (he){
-      try { S = normalize(JSON.parse(he.s)); }
+      try { S = normalize(JSON.parse(he.s)); if (String(he.d).indexOf('The calendar moved on') === 0) S.rollHold = ymOf(S.currentMonthIdx); }
       catch (err) { ui.msg = { where: 'hist', text: 'That snapshot could not be read.' }; }
     }
   } else if (p[0] === 'hclear'){
@@ -2422,7 +2463,7 @@ function homeHTML(){
   if (S.lifeActive) return lifeHTML();
   var c = S.currentMonthIdx, M = dueModel(), t = M.today, i, nx = null, pay = M.nextPay;
   for (i = 0; i < M.ev.length; i++) if (!M.ev[i].inc && !M.ev[i].paid){ nx = M.ev[i]; break; }
-  var h = '<div class="tiles two"><button class="tile" data-act="tab" data-key="due"><span>Safe to spend</span><b class="' + (M.safe < 0 ? 'out' : 'tot') + '">' + money(M.safe) + '</b><em>' +
+  var h = rollHTML() + '<div class="tiles two"><button class="tile" data-act="tab" data-key="due"><span>Safe to spend</span><b class="' + (M.safe < 0 ? 'out' : 'tot') + '">' + money(M.safe) + '</b><em>' +
     (pay ? 'until ' + esc(pay.n) + ' lands' : 'through ' + shortDate(M.horizon)) + '</em></button>';
   if (pay){ var dl = Math.max(0, pay.dn - t); h += '<button class="tile" data-act="tab" data-key="month"><span>Next money in</span><b class="in">+' + money(pay.a) + '</b><em>' + (dl === 0 ? 'today' : 'in ' + dl + ' day' + (dl === 1 ? '' : 's')) + ', ' + shortDate(pay.dn) + '</em></button>'; }
   else h += '<button class="tile" data-act="goset"><span>Next money in</span><b>No date</b><em>Set a payday date</em></button>';
@@ -3083,6 +3124,25 @@ function onClick(e){
     }
     ui.msg = { where: 'ppay', text: 'Type an amount first.' }; render(); return;
   }
+  if (act === 'rollok'){
+    var ro = S.roll, rv = String(ui.rollbal || '').trim();
+    if (ro && S.closedMonths[ro.i] && /[0-9]/.test(rv) && cents(num(rv)) !== cents(num(S.monthOverrides[ro.i]))){
+      record(meta(ro.i).name + ' closing balance: ' + money(S.monthOverrides[ro.i]) + ' \u2192 ' + money(cents(num(rv))));
+      S.monthOverrides[ro.i] = cents(num(rv));
+    }
+    S.roll = null; ui.rollbal = ''; save(); settle(); render(); window.scrollTo(0, 0); return;
+  }
+  if (act === 'rollmove'){
+    var rm = S.roll, rml = rm && S.closedMonths[rm.i] && S.months[rm.i] ? S.months[rm.i].bills[+key] : null;
+    if (rml && !rml.done){
+      var rmo = cents(num(rml.a) - num(rml.pd));
+      record('Moved "' + (rml.n || 'bill') + '" ' + money(rmo) + ' from ' + meta(rm.i).name + ' to ' + meta(S.currentMonthIdx).name);
+      S.months[S.currentMonthIdx].bills.push({ n: (String(rml.n).trim() || 'Bill') + ' (' + MON3[meta(rm.i).m] + ')', a: rmo, done: false });
+      S.months[rm.i].bills.splice(+key, 1);
+      save(); settle();
+    }
+    render(); return;
+  }
   if (act === 'hm'){ ui.hm = null; render(); window.scrollTo(0, 0); return; }
   if (act === 'year'){ ui.year = key === 'life' ? 'life' : +key; render(); return; }
   if (act === 'more'){ ui.more = key; ui.msg = null; render(); window.scrollTo(0, 0); return; }
@@ -3251,9 +3311,11 @@ function boot(){
   }, { passive: true });
   window.addEventListener('resize', function(){ drawStars(); if (!orb.running) orbDraw(); });
   document.addEventListener('visibilitychange', orbSync);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && autoRoll()){ ui.tab = 'home'; render(); window.scrollTo(0, 0); } });
   hero.addEventListener('transitionend', function(){ if (!orb.running) orbDraw(); });
   orbInit();
   drawStars();
+  autoRoll();
   render();
   orbSync();
 }
@@ -3691,7 +3753,7 @@ if (typeof module !== 'undefined' && module){
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
     THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
-    dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
+    autoRoll: autoRoll, rollHTML: rollHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
 </script>

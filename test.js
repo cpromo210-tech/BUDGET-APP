@@ -95,19 +95,26 @@ A.ui.close='500';A.ui.armed='close:0';A.click('go','close:0');S=A.getS();
 ok(S.currentMonthIdx===1&&S.months.length===7&&A.tabsAvailable()[1].label==='Jan','sealing December moves to Jan and adds a month: '+S.months.length);
 ok(A.live()===500,'new month starts from the sealed balance');
 
+// ---- the app follows the calendar ----
+A.ui.now='2027-02-02T09:00:00'; const janLive=A.live();
+ok(A.autoRoll()===true&&A.getS().currentMonthIdx===2&&A.tabsAvailable()[1].label==='Feb'&&A.live()===janLive,'February comes by itself: January sealed at the live balance, tab says Feb');
+S=A.getS(); ok(S.months.length===8,'and the plan still reaches 6 months ahead: '+S.months.length);
+A.ui.tab='home'; ok(/It is February/.test(A.buildHTML()),'Home says it is February and asks about the balance');
+A.click('rollok'); ok(!/It is February/.test(A.buildHTML()),'Continue clears the card');
+A.ui.now='2027-01-15T09:00:00';
 // ---- backup code ----
 const code=A.exportCode(S); const back=A.decodeCode(code);
-ok(back.sy===2026&&back.sm===11&&back.months.length===7&&back.setupDone&&back.debts.length===1,'backup code restores the same plan');
+ok(back.sy===2026&&back.sm===11&&back.months.length===8&&back.setupDone&&back.debts.length===1,'backup code restores the same plan');
 let threw='';try{A.decodeCode(Buffer.from(JSON.stringify({months:[{income:[],bills:[]}]})).toString('base64'))}catch(e){threw=e.message}
 ok(/different app/.test(threw),'a code from another app is refused');
-const saved=JSON.parse(A.store.getby_data_v1); ok(saved.setupDone&&saved.months.length===7&&!A.store.niw_tracker_autosave_v1,'saved under getby_data_v1 only');
+const saved=JSON.parse(A.store.getby_data_v1); ok(saved.setupDone&&saved.months.length===8&&!A.store.niw_tracker_autosave_v1,'saved under getby_data_v1 only');
 
 // ---- level change ----
 A.click('level','1');S=A.getS();
-ok(S.level===1&&A.tabsAvailable()[4].label==='Wealth'&&A.meta(S.months.length-1).label==='December 2028','Get ahead: Wealth tab, plan runs through December 2028 ('+S.months.length+' months)');
+ok(S.level===1&&A.tabsAvailable()[4].label==='Wealth'&&A.meta(S.months.length-1).label==='December 2029','Get ahead: Wealth tab, plan runs at least 2 years, to a December ('+S.months.length+' months)');
 A.click('level','2');S=A.getS();const n0=S.months.length;
 for(let k=0;k<4;k++){A.ui.armed='addyear';A.click('go','addyear');}
-S=A.getS();ok(S.months.length>n0&&S.months.length===A.maxMonths()&&A.meta(S.months.length-1).y===2031,'Build: add years up to 5 years out, ends '+A.meta(S.months.length-1).label);
+S=A.getS();ok(S.months.length>n0&&S.months.length===A.maxMonths()&&A.meta(S.months.length-1).y===2032,'Build: add years up to 5 years out, ends '+A.meta(S.months.length-1).label);
 ok(A.calc(S).every(r=>Number.isFinite(r.total)),'5 years, no NaN');
 
 // ---- start over ----
