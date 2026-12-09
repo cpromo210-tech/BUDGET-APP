@@ -788,7 +788,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B5';
+var DATA_VERSION = 'Getby B6';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1019,6 +1019,7 @@ function normalize(src){
   life.efGoal = num(L.efGoal);
   o.life = life;
   o.due = fixDue(src.due);
+  o.dueWas = fixDue(src.dueWas);
   var anyDue = false;
   for (var dk in o.due) if (Object.prototype.hasOwnProperty.call(o.due, dk)){ anyDue = true; break; }
   if (!src.seedDue && !anyDue) seedDates(o);
@@ -1515,7 +1516,7 @@ function setField(f, val){
     l = S.months[+p[1]][p[2]][+p[3]];
     if (!l) return;
     if (p[4] === 'n') l.n = val;
-    else if (p[4] === 'on'){ if (dnOfIso(val) != null) l.on = String(val); else delete l.on; }
+    else if (p[4] === 'on'){ var od = dnOfIso(val), om = meta(+p[1]), o0 = dnum(om.y, om.m, 1); if (od != null && od >= o0 && od < o0 + dimOf(om.y, om.m)) l.on = String(val); else delete l.on; }
     else l.a = num(val);
   } else if (p[0] === 'd'){ setExtraAbs(f, val);
   } else if (p[0] === 'o'){ S.monthOverrides[+p[1]] = num(val);
@@ -1658,19 +1659,27 @@ function dueNames(){
   }
   return out;
 }
+/* A line's own date. In months ahead it only counts if it falls inside that month, so a stray date never pulls money or a bill into this month. */
+function lineOn(l, i){
+  var dn = dnOfIso(l && l.on);
+  if (dn == null) return null;
+  if (i > S.currentMonthIdx){ var mt = meta(i), f0 = dnum(mt.y, mt.m, 1); if (dn < f0 || dn > f0 + dimOf(mt.y, mt.m) - 1) return null; }
+  return dn;
+}
+function monthMinMax(i){ var mt = meta(i); return ' min="' + isoOf(dnum(mt.y, mt.m, 1)) + '" max="' + isoOf(dnum(mt.y, mt.m, dimOf(mt.y, mt.m))) + '"'; }
 function landDates(i, t){
   var mt = meta(i), first = dnum(mt.y, mt.m, 1), end = first + dimOf(mt.y, mt.m) - 1, cur = S.currentMonthIdx, arr = S.months[i].income, g = {}, out = {}, j, key;
   for (j = 0; j < arr.length; j++){
     key = ruleKey(arr[j].n, true);
     var r = S.due[key];
     if (!r || r.t !== 'w' || dnOfIso(r.lp) == null) continue;
-    if ((i === cur && arr[j].done) || dnOfIso(arr[j].on) != null) continue;
+    if ((i === cur && arr[j].done) || lineOn(arr[j], i) != null) continue;
     (g[key] = g[key] || []).push(j);
   }
   var pinned = {};
   for (var pm = 0; pm < S.months.length; pm++){
     var pa = S.months[pm].income;
-    for (var pj = 0; pj < pa.length; pj++){ var pd0 = dnOfIso(pa[pj].on); if (pd0 != null) pinned[ruleKey(pa[pj].n, true) + '|' + pd0] = 1; }
+    for (var pj = 0; pj < pa.length; pj++){ var pd0 = lineOn(pa[pj], pm); if (pd0 != null) pinned[ruleKey(pa[pj].n, true) + '|' + pd0] = 1; }
   }
   for (key in g){
     var base = dnOfIso(S.due[key].lp), per = S.due[key].w * WEEK, lo = (i === cur) ? Math.max(first, t) : first, occ = [];
@@ -1689,7 +1698,7 @@ function dueEvents(toDn, names){
     for (var k = 0; k < kinds.length; k++){
       var arr = S.months[i][kinds[k]], isInc = kinds[k] === 'income';
       for (var j = 0; j < arr.length; j++){
-        var key = ruleKey(arr[j].n, isInc), r = S.due[key], onDn = dnOfIso(arr[j].on);
+        var key = ruleKey(arr[j].n, isInc), r = S.due[key], onDn = lineOn(arr[j], i);
         if (onDn != null){
           ev.push({ dn: onDn, inc: isInc, n: String(arr[j].n).trim(), a: num(arr[j].a), paid: closed || !!arr[j].done, path: (i <= cur && !closed) ? 'm.' + i + '.' + kinds[k] + '.' + j : '' });
           continue;
@@ -2144,7 +2153,7 @@ function lineDate(path, l, inner, locked, showCheck){
       '<button class="btn ghost" data-act="pedit" data-key="">Close</button></div>';
   }
   if (ui.dedit === path){
-    return '<div class="dle' + ind + '"><div class="dlr"><input class="f dtf" type="date" value="' + esc(l.on || '') + '" data-f="' + path + '.on" aria-label="Date for this line">' +
+    return '<div class="dle' + ind + '"><div class="dlr"><input class="f dtf" type="date" value="' + esc(l.on || '') + '"' + monthMinMax(+path.split('.')[1]) + ' data-f="' + path + '.on" aria-label="Date for this line">' +
       '<button class="btn" data-act="ldate" data-key="">Done</button></div><p class="xnote">For this one line only. Clear it to go back to the usual date.</p></div>';
   }
   if (on != null){
@@ -2368,7 +2377,7 @@ function dueEditHTML(e, ek){
       '<button class="btn ghost" data-act="wskip" data-key="' + ek + '">Skip this one (takes ' + money(e.a) + ' off the month)</button>';
   } else {
     h += '<label class="del">Amount</label><div class="dlr"><input class="f am out" type="text" inputmode="decimal" value="' + esc(l.a) + '" data-f="' + path + '.a" aria-label="Amount" autocomplete="off"><span></span></div>' +
-      '<label class="del">Due date, this month only</label><div class="dlr"><input class="f dtf" type="date" value="' + esc(l.on || isoOf(e.dn)) + '" data-f="' + path + '.on" aria-label="Due date for this month"><span></span></div>' +
+      '<label class="del">Due date, this month only</label><div class="dlr"><input class="f dtf" type="date" value="' + esc(l.on || isoOf(e.dn)) + '"' + monthMinMax(+q[1]) + ' data-f="' + path + '.on" aria-label="Due date for this month"><span></span></div>' +
       '<p class="xnote">Changes this month only. Set the usual date in Set dates.</p>' + twoTap('del:' + q[1] + ':' + q[2] + ':' + q[3], 'Remove this bill from the month', 'ghost');
   }
   return h + '<button class="btn ghost" data-act="dopen" data-key="">Done</button></div>';
@@ -3304,7 +3313,10 @@ function onClick(e){
     var rk = ui.rl[+p[0]];
     if (rk && (S.due[rk] ? S.due[rk].t : '') !== p[1]){
       record('Date for "' + ruleName(rk) + '": ' + (p[1] === 'd' ? 'monthly' : (p[1] === 'w' ? 'repeats' : 'turned off'))); rec = true;
-      if (p[1] === 'p') S.due[rk] = { t: 'p', parts: [{ n: '', a: 0, o: false, d: null, on: '' }], pd: {} };
+      var was = S.dueWas[rk], had = S.due[rk];
+      if (had && !(had.t === 'd' && had.d == null)) S.dueWas[rk] = clone(had);
+      if (was && was.t === p[1]) S.due[rk] = clone(was);
+      else if (p[1] === 'p') S.due[rk] = { t: 'p', parts: [{ n: '', a: 0, o: false, d: null, on: '' }], pd: {} };
       else if (p[1] === 'd') S.due[rk] = { t: 'd', d: null };
       else if (p[1] === 'w') S.due[rk] = { t: 'w', w: 1, lp: '', a: 0 };
       else delete S.due[rk];
