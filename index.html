@@ -769,6 +769,21 @@ html[data-sh] #nav button{min-height:44px}
 .dgrid button{height:42px;min-width:0;padding:0;border-radius:12px;border:1px solid var(--hair);background:rgba(255,255,255,.03);font-size:15px;font-variant-numeric:tabular-nums;color:var(--text)}
 .dgrid button.on{background:#fff;border-color:#fff;color:#000;font-weight:600}
 .dgrid button:active{transform:scale(.94)}
+.cal{margin-top:6px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.calh b{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.calnav{width:44px;height:44px;border-radius:50%;border:1px solid var(--hair);background:rgba(255,255,255,.04);color:var(--text);display:grid;place-items:center;padding:0;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.calnav svg{width:18px;height:18px}
+.calnav:active{transform:scale(.94)}
+.calnav:disabled{opacity:.3}
+.cal7 .wk{height:22px;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mute)}
+.cal7 .pad{height:42px}
+.cal7 button{position:relative}
+.cal7 button.td{color:var(--late,#ff4d5e);font-weight:600;border-color:rgba(255,255,255,.3)}
+.cal7 button.on.td{color:#000}
+.cal7 button.mk:after{content:'';position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--mute)}
+.cal7 button.on.mk:after{background:#000}
+.calw{margin:8px 2px 0;font-size:13px;color:var(--mute);line-height:1.45}
 .ptlist{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .ptl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 14px;border-radius:16px;border:1px solid var(--hair);background:rgba(255,255,255,.03);text-align:left;color:var(--text)}
 .ptl span{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -897,7 +912,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B12';
+var DATA_VERSION = 'Getby B13';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -2627,7 +2642,7 @@ function ruleBodyHTML(it, k){
   var h = typePickHTML(it, k, ty);
   if (ty === 'd'){
     var nd = new Date(), dim = new Date(nd.getFullYear(), nd.getMonth() + 1, 0).getDate(), dv = r.d ? nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + Math.min(r.d, dim)).slice(-2) : '';
-    h += '<p class="dgl">' + (it.inc ? 'Which day does it land?' : 'Which day is it due?') + '</p>' + dayGridHTML(r.d, 'rday', k) +
+    h += '<p class="dgl">' + (it.inc ? 'Which day does it land?' : 'Which day is it due?') + '</p>' + dayGridHTML(r.d, 'rday', k, { key: it.key, inc: it.inc }) +
       '<p class="xnote">' + (r.d ? (it.inc ? 'Lands' : 'Due') + ' on the ' + ordDay(r.d) + ' of every month.' + (r.d > 28 ? ' Short months use their last day.' : '') : 'Tap a day. It repeats on that day every month.') + '</p>';
   } else if (ty === 'w'){
     h += '<label class="rf"><span>Every how many weeks</span><input class="f am" type="text" inputmode="numeric" maxlength="2" value="' + esc(r.w) + '" data-f="' + f + 'w" autocomplete="off"></label>' +
@@ -3414,9 +3429,50 @@ function dateEditHTML(path, l, ind){
 /* ---------- V40: cleaner split bills ---------- */
 function ordDay(d){ return d + ((d % 10 === 1 && d !== 11) ? 'st' : (d % 10 === 2 && d !== 12) ? 'nd' : (d % 10 === 3 && d !== 13) ? 'rd' : 'th'); }
 /* A 1 to 31 grid. No calendar wheel, so a stray tap can never save today's date. */
-function dayGridHTML(sel, act, k){
-  var h = '<div class="dgrid" role="group" aria-label="Day of the month">';
-  for (var d = 1; d <= 31; d++) h += '<button class="' + (d === sel ? 'on' : '') + '" data-act="' + act + '" data-key="' + k + ':' + d + '" aria-pressed="' + (d === sel ? 'true' : 'false') + '" aria-label="Day ' + d + '">' + d + '</button>';
+/* A real calendar of the month the bill is about: the first month from now that has this line.
+   Built from the date math (dnum, dparts, dimOf), so every month and leap year matches the iPhone calendar. */
+var WEEK_ABBR = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], WEEK_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function calBase(key, inc){
+  var c = S.currentMonthIdx;
+  if (!key) return c;
+  for (var i = c; i < S.months.length; i++){
+    var a = (inc ? S.months[i].income : S.months[i].bills) || [];
+    for (var j = 0; j < a.length; j++) if (ruleKey(a[j].n, inc) === key) return i;
+  }
+  return c;
+}
+function calMarks(parts, skip, y, m){
+  var o = {}, dim = dimOf(y, m);
+  for (var q = 0; parts && q < parts.length; q++){
+    if (q === skip) continue;
+    var x = parts[q];
+    if (!x.o && x.d) o[Math.min(x.d, dim)] = 1;
+    else if (x.o){ var dn = dnOfIso(x.on); if (dn != null){ var pp = dparts(dn); if (pp.y === y && pp.m === m) o[pp.d] = 1; } }
+  }
+  return o;
+}
+function dayGridHTML(sel, act, k, cx){
+  cx = cx || {};
+  var c = S.currentMonthIdx, rk = String(k).split(':')[0], base = calBase(cx.key, cx.inc);
+  var one = cx.on !== undefined, odn = one ? dnOfIso(cx.on) : null, op = odn != null ? dparts(odn) : null;
+  if (op) base = (op.y - START_YEAR) * MONTH_NAMES.length + op.m - START_MONTH;
+  var i = ui.gm && ui.gm[rk] != null ? ui.gm[rk] : base;
+  i = Math.max(c, Math.min(S.months.length - 1, i));
+  var mt = meta(i), y = mt.y, m = mt.m, dim = dimOf(y, m), first = dparts(dnum(y, m, 1)).w, today = todayDn(),
+      eff = one ? (op && op.y === y && op.m === m ? op.d : 0) : sel ? Math.min(sel, dim) : 0, mk = calMarks(cx.parts, cx.skip, y, m), d, w;
+  var nav = function(to, lab, dir){ return '<button class="calnav" data-act="gmon" data-key="' + rk + ':' + to + '"' + (to < c || to >= S.months.length ? ' disabled' : '') + ' aria-label="' + lab + '">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') + '"/></svg></button>'; };
+  var h = '<div class="cal"><div class="calh">' + nav(i - 1, 'Previous month', -1) + '<b aria-live="polite">' + mt.label + '</b>' + nav(i + 1, 'Next month', 1) + '</div>' +
+    '<div class="dgrid cal7" role="group" aria-label="Days in ' + mt.label + '">';
+  for (w = 0; w < 7; w++) h += '<span class="wk" aria-hidden="true">' + WEEK_ABBR[w] + '</span>';
+  for (w = 0; w < first; w++) h += '<span class="pad" aria-hidden="true"></span>';
+  for (d = 1; d <= dim; d++){
+    var dn = dnum(y, m, d), cls = (d === eff ? 'on' : '') + (dn === today ? ' td' : '') + (mk[d] ? ' mk' : '');
+    h += '<button class="' + cls.trim() + '" data-act="' + act + '" data-key="' + k + ':' + (one ? i + ':' : '') + d + '" aria-pressed="' + (d === eff ? 'true' : 'false') + '" aria-label="' + WEEK_NAMES[(first + d - 1) % 7] + ', ' + mt.name + ' ' + d + '">' + d + '</button>';
+  }
+  h += '</div>';
+  if (eff) h += '<p class="calw">' + mt.name + ' ' + eff + ' is a ' + WEEK_NAMES[(first + eff - 1) % 7] + (one ? ', just this once' : '') + (!one && sel > dim ? '. ' + mt.name + ' has ' + dim + ' days, so it moves to the ' + ordDay(dim) : '') + '.' +
+    (cx.parts ? ' Dots are the other parts.' : '') + '</p>';
   return h + '</div>';
 }
 var TYPES = [
@@ -3453,8 +3509,8 @@ function partsListHTML(it, k, r){
       h += '<div class="pted"><div class="ptr2"><label><span>Name</span><input class="f" type="text" value="' + esc(x.n) + '" data-f="' + pf + 'n" placeholder="What is it" autocomplete="off" autocorrect="off"></label>' +
         '<label class="amt"><span>Amount</span><input class="f out" type="text" inputmode="decimal" value="' + esc(x.a || '') + '" data-f="' + pf + 'a" placeholder="0" autocomplete="off"></label></div>' +
         '<div class="two2"><button class="' + (x.o ? '' : 'on') + '" data-act="pmode" data-key="' + id + ':m">Every month</button><button class="' + (x.o ? 'on' : '') + '" data-act="pmode" data-key="' + id + ':o">Just once</button></div>' +
-        (x.o ? '<label class="rf"><span>Date</span><input class="f dtf" type="date" value="' + esc(x.on) + '" data-f="' + pf + 'on" aria-label="Date"></label>'
-             : '<p class="dgl">Which day is it due?</p>' + dayGridHTML(x.d, 'pday', id) + (x.d > 28 ? '<p class="xnote">Short months use their last day.</p>' : '')) +
+        (x.o ? '<p class="dgl">Which date?</p>' + dayGridHTML(0, 'pon', id, { key: it.key, inc: it.inc, parts: r.parts, skip: q, on: x.on || '' })
+             : '<p class="dgl">Which day is it due?</p>' + dayGridHTML(x.d, 'pday', id, { key: it.key, inc: it.inc, parts: r.parts, skip: q })) +
         '<div class="ptbtn"><button class="btn ghost" data-act="pdel" data-key="' + id + '">Remove</button><button class="btn pri" data-act="pe" data-key="' + id + '">Done</button></div></div>';
     } else {
       h += '<button class="ptl' + (paid ? ' paid' : '') + '" data-act="pe" data-key="' + id + '"><span><b>' + esc(x.n || 'New part') + '</b><i>' + partWhen(x) + (paid ? ' &middot; paid' : '') + '</i></span><em>' + money(x.a) + '</em></button>';
@@ -3531,6 +3587,14 @@ function v39Act(act, key){
     if (!dr || dd == null) return true;
     if (act === 'rday' && dr.t === 'd'){ record('"' + ruleName(dk) + '" is due on the ' + ordDay(dd), 'rday:' + dk); dr.d = dd; }
     else if (act === 'pday' && dr.t === 'p' && dr.parts[+dq[1]]){ var px = dr.parts[+dq[1]]; record('"' + (px.n || 'Part') + '" is due on the ' + ordDay(dd), 'pday:' + dk + ':' + dq[1]); px.d = dd; px.o = false; splitSync(dk); }
+    save(); settle(); render(); return true;
+  }
+  if (act === 'pon'){
+    var oq = key.split(':'), ok2 = ui.rl[+oq[0]], orr = ok2 && S.due[ok2], ox = orr && orr.t === 'p' ? orr.parts[+oq[1]] : null, oi = clampInt(oq[2], 0, S.months.length - 1, null);
+    if (!ox || oi == null) return true;
+    var om = meta(oi), od = clampInt(oq[3], 1, dimOf(om.y, om.m), null);
+    if (od == null) return true;
+    ox.o = true; ox.on = isoOf(dnum(om.y, om.m, od)); record('"' + (ox.n || 'Part') + '" is due ' + om.name + ' ' + od + ', once', 'pon:' + ok2 + ':' + oq[1]); splitSync(ok2);
     save(); settle(); render(); return true;
   }
   if (act === 'rpaid'){ ui.rpaid = !ui.rpaid; render(); return true; }
@@ -3819,7 +3883,8 @@ function onClick(e){
   if (act === 'aaon'){ record((S.autoAlloc.on ? 'Turned off' : 'Turned on') + ' moving leftover money'); S.autoAlloc.on = !S.autoAlloc.on; if (S.autoAlloc.on && allocIdx() < 0) S.autoAlloc.to = 'bank'; save(); settle(); render(); return; }
   if (act === 'uwin'){ ui.uwin = ui.uwin === key ? null : key; render(); return; }
   if (act === 'rlater'){ ui.rlater = !ui.rlater; render(); return; }
-  if (act === 'ropen'){ ui.ropen = ui.ropen === +key ? null : +key; render(); return; }
+  if (act === 'ropen'){ ui.ropen = ui.ropen === +key ? null : +key; ui.gm = {}; render(); return; }
+  if (act === 'gmon'){ var gq = key.split(':'); if (!ui.gm) ui.gm = {}; ui.gm[gq[0]] = clampInt(gq[1], S.currentMonthIdx, S.months.length - 1, S.currentMonthIdx); render(); return; }
   if (act === 'kpopen'){ ui.kp = true; ui.kdir = 'out'; ui.quick = ''; ui.cat = ''; render(); return; }
   if (act === 'kpdir'){ ui.kdir = key === 'in' ? 'in' : 'out'; ui.cat = ''; render(); return; }
   if (act === 'kpclose'){ ui.kp = false; ui.quick = ''; render(); return; }
