@@ -788,7 +788,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B7';
+var DATA_VERSION = 'Getby B8';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1084,6 +1084,14 @@ function normalize(src){
   if (aa.done && typeof aa.done === 'object') for (var ak in aa.done) if (/^\d{4}-\d{2}$/.test(ak) && isFinite(+aa.done[ak])) aad[ak] = cents(Math.abs(+aa.done[ak]));
   o.autoAlloc = { on: !!aa.on, amt: cents(Math.abs(num(aa.amt))), to: String(aa.to == null ? 'bank' : aa.to).slice(0, 40) || 'bank', done: aad };
   o.alloc1 = 1;
+  /* One time (V38): a bill split into parts uses the parts' dates. A one-line date on that bill in this month or later is dropped. */
+  if (!src.fix15){
+    for (var m15 = o.currentMonthIdx; m15 < o.months.length; m15++){
+      var b15 = o.months[m15].bills;
+      for (var j15 = 0; j15 < b15.length; j15++){ var r15 = o.due[ruleKey(b15[j15].n, false)]; if (r15 && r15.t === 'p' && b15[j15].on) delete b15[j15].on; }
+    }
+  }
+  o.fix15 = 1;
   o.roll = (src.roll && typeof src.roll === 'object' && isFinite(+src.roll.i)) ? { i: Math.round(+src.roll.i) } : null;
   if (o.roll && src.roll.al && isFinite(+src.roll.al.a) && +src.roll.al.a > 0) o.roll.al = { a: cents(+src.roll.al.a), n: String(src.roll.al.n || '').slice(0, 40) };
   o.rollHold = /^\d{4}-\d{2}$/.test(String(src.rollHold || '')) ? String(src.rollHold) : '';
@@ -1516,7 +1524,7 @@ function setField(f, val){
     l = S.months[+p[1]][p[2]][+p[3]];
     if (!l) return;
     if (p[4] === 'n') l.n = val;
-    else if (p[4] === 'on'){ var od = dnOfIso(val), om = meta(+p[1]), o0 = dnum(om.y, om.m, 1); if (od != null && od >= o0 && od < o0 + dimOf(om.y, om.m)) l.on = String(val); else delete l.on; }
+    else if (p[4] === 'on'){ var rp = p[2] === 'bills' && S.due[ruleKey(l.n, false)]; if (rp && rp.t === 'p'){ delete l.on; return; } var od = dnOfIso(val), om = meta(+p[1]), o0 = dnum(om.y, om.m, 1); if (od != null && od >= o0 && od < o0 + dimOf(om.y, om.m)) l.on = String(val); else delete l.on; }
     else l.a = num(val);
   } else if (p[0] === 'd'){ setExtraAbs(f, val);
   } else if (p[0] === 'o'){ S.monthOverrides[+p[1]] = num(val);
@@ -1666,6 +1674,7 @@ function lineOn(l, i){
   if (i > S.currentMonthIdx){ var mt = meta(i), f0 = dnum(mt.y, mt.m, 1); if (dn < f0 || dn > f0 + dimOf(mt.y, mt.m) - 1) return null; }
   return dn;
 }
+function billOn(l, i){ var r = S.due[ruleKey(l && l.n, false)]; return (r && r.t === 'p') ? null : lineOn(l, i); }
 function monthMinMax(i){ var mt = meta(i); return ' min="' + isoOf(dnum(mt.y, mt.m, 1)) + '" max="' + isoOf(dnum(mt.y, mt.m, dimOf(mt.y, mt.m))) + '"'; }
 function landDates(i, t){
   var mt = meta(i), first = dnum(mt.y, mt.m, 1), end = first + dimOf(mt.y, mt.m) - 1, cur = S.currentMonthIdx, arr = S.months[i].income, g = {}, out = {}, j, key;
@@ -1698,7 +1707,7 @@ function dueEvents(toDn, names){
     for (var k = 0; k < kinds.length; k++){
       var arr = S.months[i][kinds[k]], isInc = kinds[k] === 'income';
       for (var j = 0; j < arr.length; j++){
-        var key = ruleKey(arr[j].n, isInc), r = S.due[key], onDn = lineOn(arr[j], i);
+        var key = ruleKey(arr[j].n, isInc), r = S.due[key], onDn = isInc ? lineOn(arr[j], i) : billOn(arr[j], i);
         if (onDn != null){
           ev.push({ dn: onDn, inc: isInc, n: String(arr[j].n).trim(), a: num(arr[j].a), paid: closed || !!arr[j].done, path: (i <= cur && !closed) ? 'm.' + i + '.' + kinds[k] + '.' + j : '' });
           continue;
@@ -1791,7 +1800,7 @@ function dueModel(){
   if (!S.closedMonths[cur]){
     var arr = S.months[cur].bills;
     for (i = 0; i < arr.length; i++){
-      if (arr[i].done || dnOfIso(arr[i].on) != null || pubLoose(arr[i])) continue;
+      if (arr[i].done || billOn(arr[i], cur) != null || pubLoose(arr[i])) continue;
       var r = S.due[ruleKey(arr[i].n, false)];
       if (r && r.t === 'd' && r.d) continue;
       if (r && r.t === 'w' && r.a > 0) continue;
