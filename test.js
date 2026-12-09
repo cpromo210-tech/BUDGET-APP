@@ -106,7 +106,7 @@ const p1=S.life.income.findIndex(b=>b.n==='Paycheck 1'); A.type('l.income.'+p1+'
 ok(S.months[1].income.length===0&&S.months[2].income.length===2,'income that starts in February is not counted in January');
 A.type('l.income.'+p1+'.from',''); A.type('l.income.'+(p1+1)+'.from',''); S=A.getS(); ok(S.months[1].income.length===2,'cleared: January has its paychecks again');
 A.ui.tab='due';A.ui.dseg='set';A.ui.rlater=false;let sh=A.buildHTML();
-ok(/Bills this month/.test(sh)&&/Not due this month/.test(sh)&&!/<b>Rent<\/b>/.test(sh)&&/<b>Phone<\/b>/.test(sh),'Set dates lists this month only; Rent (next due Jan 1) is folded under Not due this month');
+ok(/Bills due this month/.test(sh)&&/Starts later/.test(sh)&&!/<b>Rent<\/b>/.test(sh)&&/<b>Phone<\/b>/.test(sh),'Set dates lists this month only; Rent (next due Jan 1) is folded under Starts later');
 A.click('rlater');sh=A.buildHTML();ok(/<b>Rent<\/b>/.test(sh)&&/Comes up in Jan 2027/.test(sh),'open it: Rent, comes up in Jan 2027');
 A.click('rlater');A.ui.tab='home';
 

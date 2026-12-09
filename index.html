@@ -747,6 +747,49 @@ html[data-sh] #nav button{min-height:44px}
   #hero,main,#nav,#kp,#drw,#nav .wrap,.fab{transition:none}
   #nav button.pop svg,.pmenu{animation:none}
 }
+/* V40: cleaner date and split editors */
+.rc.openc{padding-bottom:16px}
+.dgl{margin:16px 0 8px;font-size:14px;color:var(--mute)}
+.tys{display:flex;flex-direction:column;gap:8px}
+.tyo{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 14px;border-radius:16px;border:1px solid var(--hair);background:rgba(255,255,255,.03);text-align:left;color:var(--text)}
+.tyo u{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--dim);display:flex;align-items:center;justify-content:center}
+.tyo.on{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.07)}
+.tyo.on u{border-color:#fff}
+.tyo.on u:after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.tyo span{display:flex;flex-direction:column;gap:2px}
+.tyo b{font-size:15.5px;font-weight:600}
+.tyo i{font-style:normal;font-size:13px;color:var(--mute)}
+.tyo:active{transform:scale(.98)}
+.tyc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--hair)}
+.tyc span{display:flex;flex-direction:column;gap:2px}
+.tyc i{font-style:normal;font-size:12.5px;color:var(--mute)}
+.tyc b{font-size:15.5px;font-weight:600;color:var(--text)}
+.lnk{min-height:44px;padding:0 6px;border:0;background:none;font-size:15px;font-weight:600;color:var(--ice)}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dgrid button{height:42px;min-width:0;padding:0;border-radius:12px;border:1px solid var(--hair);background:rgba(255,255,255,.03);font-size:15px;font-variant-numeric:tabular-nums;color:var(--text)}
+.dgrid button.on{background:#fff;border-color:#fff;color:#000;font-weight:600}
+.dgrid button:active{transform:scale(.94)}
+.ptlist{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.ptl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:10px 14px;border-radius:16px;border:1px solid var(--hair);background:rgba(255,255,255,.03);text-align:left;color:var(--text)}
+.ptl span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ptl b{font-size:15.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptl i{font-style:normal;font-size:13px;color:var(--mute)}
+.ptl em{flex:none;font-style:normal;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:16px;color:var(--out)}
+.ptl.paid{opacity:.55}
+.ptl:active{transform:scale(.98)}
+.pted{padding:14px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05)}
+.ptr2{display:grid;grid-template-columns:1fr 112px;gap:10px}
+.ptr2 label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mute)}
+.ptr2 .f{width:100%}
+.ptr2 .amt .f{text-align:right}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--hair)}
+.two2 button{min-height:42px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--mute)}
+.two2 button.on{background:#fff;color:#000}
+.ptbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ptbtn .btn{margin:0}
+.ptot{margin-top:6px;border-top:1px solid var(--hair)}
+.f.fromp{opacity:.75}
+.fold .rcc i{color:var(--mute)}
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
 html[data-setup] body:before{display:none}
@@ -854,7 +897,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B9';
+var DATA_VERSION = 'Getby B10';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1632,6 +1675,7 @@ function setField(f, val){
       else if (p[4] === 'd') pt.d = clampInt(val, 1, MAX_DOM, null);
       else if (p[4] === 'dp'){ if (dnOfIso(String(val)) != null) pt.d = clampInt(+String(val).slice(8, 10), 1, MAX_DOM, null); }
       else if (p[4] === 'on') pt.on = dnOfIso(val) != null ? String(val) : '';
+      splitSync(ui.rl[+p[1]]);
     }
     else if (p[2] === 'd') rr.d = clampInt(val, 1, MAX_DOM, null);
     else if (p[2] === 'dp'){ if (dnOfIso(String(val)) != null) rr.d = clampInt(+String(val).slice(8, 10), 1, MAX_DOM, null); }
@@ -1797,7 +1841,7 @@ function dueEvents(toDn, names){
             var pdn = partDn(r.parts[q], i);
             if (pdn == null) continue;
             var pp = closed || !!arr[j].done || !!(r.pd[ym] && r.pd[ym][q]);
-            ev.push({ dn: pdn, inc: false, n: r.parts[q].n || String(arr[j].n).trim(), sub: String(arr[j].n).trim(), a: r.parts[q].a, paid: pp, path: '',
+            ev.push({ dn: pdn, inc: false, n: r.parts[q].n || String(arr[j].n).trim(), sub: String(arr[j].n).trim(), prog: partProg(r, i, ym, arr[j]), a: r.parts[q].a, paid: pp, path: '',
               part: (open && !arr[j].done) ? key + '|' + ym + '|' + q : '' });
           }
         } else if (r.t === 'w' && isInc && land[j] !== undefined){
@@ -2209,7 +2253,7 @@ function lineHTML(path, l, kind, showCheck, locked, delKey, tag){
       '" aria-label="' + (kind === 'in' ? 'Received' : 'Paid') + '"' + dis + '><i>&#10003;</i></button>';
   }
   h += '<input class="f nm" type="text" value="' + esc(l.n) + '" data-f="' + path + '.n" placeholder="Label" autocomplete="off" autocorrect="off"' + dis + '>' +
-    '<input class="f am ' + kind + '" type="text" inputmode="decimal" value="' + esc(l.a) + '" data-f="' + path + '.a" autocomplete="off"' + dis + '>' +
+    '<input class="f am ' + kind + (fromParts(path, l) ? ' fromp" readonly aria-label="Total of the parts"' : '"') + ' type="text" inputmode="decimal" value="' + esc(l.a) + '" data-f="' + path + '.a" autocomplete="off"' + dis + '>' +
     '<button class="x" data-act="arm" data-key="' + delKey + '" aria-label="Delete line"' + dis + '>&times;</button></div>';
   return h + (tag || '');
 }
@@ -2416,7 +2460,7 @@ function evRowHTML(e, t, left){
   var ek = e.wk ? 'w|' + e.wk + '|' + e.dn : ((e.path && !e.paid && !e.inc) ? 'l|' + e.path + '|' + e.dn : '');
   var h = '<div class="ev ' + st + '"><div class="dt"><i>' + MON3[p.m] + '</i><b>' + p.d + '</b></div>' +
     '<div class="hd">' + (ek ? '<button class="nm2 nmb" data-act="dopen" data-key="' + ek + '" aria-expanded="' + (ui.dopen === ek ? 'true' : 'false') + '">' + esc(e.n) + '<i aria-hidden="true">Edit</i></button>' : '<span class="nm2">' + esc(e.n) + '</span>') + '<span><span class="stt">' + esc(e.words || evWords(e, t)) + (e.rep ? ' &middot; repeats' : '') + (e.words2 ? ' &middot; ' + e.words2 : '') +
-    (e.sub && e.sub !== e.n ? ' &middot; ' + esc(e.sub) : '') + '</span></span></div>' +
+    (e.sub && e.sub !== e.n ? ' &middot; ' + esc(e.sub) : '') + (e.prog || '') + '</span></span></div>' +
     '<div class="rt"><b class="' + (e.inc ? 'in' : 'out') + '">' + (e.a ? (e.inc ? '+' : '\u2212') + money(e.a) : '') + '</b>' +
     (left === null || left === undefined ? '' : '<span class="' + (left < 0 ? 'neg' : '') + '">Left ' + money(left) + '</span>') + '</div>';
   if (e.path){
@@ -2527,7 +2571,7 @@ function ruleShort(r, inc){
 function ruleCardHTML(it, k){
   var r = S.due[it.key], ty = r ? r.t : '', f = 'r.' + k + '.', open = ui.ropen === k;
   function sg(v, label){ return '<button class="' + (ty === v ? 'on' : '') + '" data-act="rtype" data-key="' + k + ':' + v + '">' + label + '</button>'; }
-  var head = '<button class="rcc' + (open ? ' open' : '') + '" data-act="ropen" data-key="' + k + '" aria-expanded="' + open + '"><span class="rn"><b>' + esc(it.name) + '</b><i>' + (it.first > S.currentMonthIdx ? 'Comes up in ' + MON3[meta(it.first).m] + ' ' + meta(it.first).y + ' &middot; ' : '') + ruleShort(r, it.inc) + '</i></span><span class="ra ' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span>' +
+  var head = '<button class="rcc' + (open ? ' open' : '') + '" data-act="ropen" data-key="' + k + '" aria-expanded="' + open + '"><span class="rn"><b>' + esc(it.name) + '</b><i>' + (it.nx && it.nxShow ? 'Next ' + shortDate(it.nx) + ' &middot; ' : '') + (it.first > S.currentMonthIdx ? 'Comes up in ' + MON3[meta(it.first).m] + ' ' + meta(it.first).y + ' &middot; ' : '') + ruleShort(r, it.inc) + '</i></span><span class="ra ' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span>' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
   if (!open) return '<div class="pn rc shut">' + head + '</div>';
   return '<div class="pn card rc openc">' + head + ruleBodyHTML(it, k) + '</div>';
@@ -2535,11 +2579,11 @@ function ruleCardHTML(it, k){
 function ruleBodyHTML(it, k){
   var r = S.due[it.key], ty = r ? r.t : '', f = 'r.' + k + '.';
   function sg(v, label){ return '<button class="' + (ty === v ? 'on' : '') + '" data-act="rtype" data-key="' + k + ':' + v + '">' + label + '</button>'; }
-  var h = '<div class="seg3 opt">' + sg('', 'No date') + sg('d', 'Same day every month') + sg('w', 'Every week or few weeks') + (it.inc ? '' : sg('p', 'Split into parts')) + '</div>';
+  var h = typePickHTML(it, k, ty);
   if (ty === 'd'){
     var nd = new Date(), dim = new Date(nd.getFullYear(), nd.getMonth() + 1, 0).getDate(), dv = r.d ? nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + Math.min(r.d, dim)).slice(-2) : '';
-    h += '<label class="rf"><span>' + (it.inc ? 'Pick the day it lands' : 'Pick the day it is due') + '</span><input class="f dtf" type="date" value="' + dv + '" data-f="' + f + 'dp"></label>' +
-      '<p class="xnote">' + (r.d ? (it.inc ? 'Lands' : 'Due') + ' on day ' + r.d + ' of every month. Short months use their last day.' : 'Pick any date on the calendar. It repeats on that day every month.') + '</p>';
+    h += '<p class="dgl">' + (it.inc ? 'Which day does it land?' : 'Which day is it due?') + '</p>' + dayGridHTML(r.d, 'rday', k) +
+      '<p class="xnote">' + (r.d ? (it.inc ? 'Lands' : 'Due') + ' on the ' + ordDay(r.d) + ' of every month.' + (r.d > 28 ? ' Short months use their last day.' : '') : 'Tap a day. It repeats on that day every month.') + '</p>';
   } else if (ty === 'w'){
     h += '<label class="rf"><span>Every how many weeks</span><input class="f am" type="text" inputmode="numeric" maxlength="2" value="' + esc(r.w) + '" data-f="' + f + 'w" autocomplete="off"></label>' +
       '<label class="rf"><span>' + (it.inc ? 'Next payday' : 'Last paid') + '</span><input class="f dtf" type="date" value="' + esc(r.lp) + '" data-f="' + f + 'lp"></label>' +
@@ -2547,40 +2591,43 @@ function ruleBodyHTML(it, k){
       '" data-f="' + f + 'a" placeholder="optional" autocomplete="off"></label>') +
       '<p class="xnote">' + (it.inc ? 'Paydays are counted forward from this date and matched to the unchecked lines in each month.' : 'Tap the check on the Upcoming list each time you pay. The next date moves on its own.') + '</p>';
   } else if (ty === 'p'){
-    var cov = 0;
-    for (var q = 0; q < r.parts.length; q++){
-      var x = r.parts[q], pf = f + 'p.' + q + '.';
-      cov += x.a;
-      h += '<div class="pt"><div class="ln"><input class="f nm" type="text" value="' + esc(x.n) + '" data-f="' + pf + 'n" placeholder="What is it" autocomplete="off" autocorrect="off">' +
-        '<input class="f am out" type="text" inputmode="decimal" value="' + esc(x.a || '') + '" data-f="' + pf + 'a" placeholder="0" autocomplete="off">' +
-        '<button class="x" data-act="pdel" data-key="' + k + ':' + q + '" aria-label="Remove part">&times;</button></div>' +
-        '<div class="ptw"><span class="seg"><button class="' + (x.o ? '' : 'on out') + '" data-act="pmode" data-key="' + k + ':' + q + ':m">Monthly</button>' +
-        '<button class="' + (x.o ? 'on out' : '') + '" data-act="pmode" data-key="' + k + ':' + q + ':o">Once</button></span>' +
-        (x.o ? '<input class="f dtf" type="date" value="' + esc(x.on) + '" data-f="' + pf + 'on" aria-label="Date">'
-             : '<input class="f dtf" type="date" value="' + (x.d ? pdv(x.d) : '') + '" data-f="' + pf + 'dp" aria-label="Pick the day it is due each month">') +
-        (x.o ? '' : '<p class="xnote" style="margin:6px 0 0">' + (x.d ? 'Day ' + x.d + ' of every month.' : 'Pick any date. It repeats on that day every month.') + '</p>') +
-        '</div></div>';
-    }
-    h += '<button class="addl" data-act="padd" data-key="' + k + '">+ Add a part</button>' + partsNoteHTML(it, k);
+    h += partsListHTML(it, k, r);
   }
   return h;
 }
+/* Set dates in groups: due this month (soonest first), paydays, paid this month, starts later. */
 function dueSetHTML(M){
-  var nm = M.names, cur = S.currentMonthIdx, all = nm.bills.concat(nm.inc), h = '', later = '', nl = 0, secB = false, secI = false, i;
-  h += '<div class="pn card"><h3>How this works</h3><p>Tap a bill or a payday to give it a date. Set it once and it follows that name through every month.</p>' +
-    (nm.loose ? '<p class="xnote warn">' + nm.loose + (nm.loose === 1 ? ' bill this month is' : ' bills this month are') + ' still called New item. Name them in the month to give them a date.</p>' : '') + '</div>';
+  var nm = M.names, cur = S.currentMonthIdx, mt = meta(cur), end = dnum(mt.y, mt.m, dimOf(mt.y, mt.m)), nxt = {}, i, e, key;
+  var evs = M.ev.concat(M.loose || []);
+  for (i = 0; i < evs.length; i++){
+    e = evs[i];
+    if (e.paid || e.dn > end) continue;
+    key = ruleKey(e.sub || e.n, e.inc);
+    if (key && (nxt[key] == null || e.dn < nxt[key])) nxt[key] = e.dn;
+  }
+  var all = nm.bills.concat(nm.inc), due = [], pays = [], done = [], later = [];
   for (i = 0; i < all.length; i++){
-    var it = all[i], k = ui.rl.indexOf(it.key);
-    if (it.first > cur){ later += ruleCardHTML(it, k); nl++; continue; }
-    if (!it.inc && !secB){ h += '<div class="sec"><span class="lbl out">Bills this month</span></div>'; secB = true; }
-    if (it.inc && !secI){ h += '<div class="sec"><span class="lbl in">Paydays this month</span></div>'; secI = true; }
-    h += ruleCardHTML(it, k);
+    var it = all[i];
+    it.nx = null;
+    if (it.first > cur){ later.push(it); continue; }
+    if (nxt[it.key] != null){ it.nx = nxt[it.key]; it.nxShow = !!S.due[it.key]; (it.inc ? pays : due).push(it); continue; }
+    var arr = S.months[cur][it.inc ? 'income' : 'bills'], open = false;
+    for (var j = 0; j < arr.length; j++) if (ruleKey(arr[j].n, it.inc) === it.key && !arr[j].done) open = true;
+    if (open) (it.inc ? pays : due).push(it); else done.push(it);
   }
-  if (nl){
-    h += '<div class="sec"><span class="lbl">Later</span></div><div class="pn rc shut"><button class="rcc' + (ui.rlater ? ' open' : '') + '" data-act="rlater" aria-expanded="' + (ui.rlater ? 'true' : 'false') + '"><span class="rn"><b>Not due this month</b><i>' + nl + (nl === 1 ? ' that comes up later' : ' that come up later') + '</i></span>' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
-    if (ui.rlater) h += later;
+  function bySoon(a, b){ return ((a.nx == null ? 1e9 : a.nx) - (b.nx == null ? 1e9 : b.nx)) || String(a.name).localeCompare(String(b.name)); }
+  due.sort(bySoon); pays.sort(bySoon); later.sort(function(a, b){ return a.first - b.first; });
+  function cards(list){ var o = ''; for (var q = 0; q < list.length; q++) o += ruleCardHTML(list[q], ui.rl.indexOf(list[q].key)); return o; }
+  function fold(act, flag, title, n, words){
+    return '<div class="pn rc shut fold"><button class="rcc' + (flag ? ' open' : '') + '" data-act="' + act + '" aria-expanded="' + (flag ? 'true' : 'false') + '"><span class="rn"><b>' + title + '</b><i>' + n + ' ' + words + '</i></span>' + CHEV + '</button></div>';
   }
+  var h = '<div class="pn card"><h3>How this works</h3><p>Tap a bill to set when it is due. Set it once and it repeats.</p>' +
+    (nm.loose ? '<p class="xnote warn">' + nm.loose + (nm.loose === 1 ? ' bill this month is' : ' bills this month are') + ' still called New item. Name them in the month to give them a date.</p>' : '') + '</div>';
+  if (due.length) h += '<div class="sec"><span class="lbl out">Bills due this month</span></div>' + cards(due);
+  if (pays.length) h += '<div class="sec"><span class="lbl in">Paydays this month</span></div>' + cards(pays);
+  if (done.length || later.length) h += '<div class="sec"><span class="lbl">The rest</span></div>';
+  if (done.length){ h += fold('rpaid', ui.rpaid, 'Paid this month', done.length, done.length === 1 ? 'bill or payday is done' : 'bills and paydays are done'); if (ui.rpaid) h += cards(done); }
+  if (later.length){ h += fold('rlater', ui.rlater, 'Starts later', later.length, later.length === 1 ? 'comes up in a later month' : 'come up in later months'); if (ui.rlater) h += cards(later); }
   return h;
 }
 function dueHTML(){
@@ -3288,7 +3335,7 @@ function splitGo(key){
     record('Split "' + ruleName(key) + '" into parts');
     if (r && !(r.t === 'd' && r.d == null)) S.dueWas[key] = clone(r);
     var was = S.dueWas[key];
-    S.due[key] = (was && was.t === 'p') ? clone(was) : { t: 'p', parts: [{ n: '', a: 0, o: false, d: null, on: '' }], pd: {} };
+    S.due[key] = (was && was.t === 'p') ? clone(was) : newSplit(key, r);
     save(); settle();
   }
   ui.tab = 'due'; ui.dseg = 'set'; ui.dedit = null; ui.drw = false;
@@ -3301,11 +3348,6 @@ function partsCov(r){
   var c = S.currentMonthIdx, cov = 0;
   for (var q = 0; q < r.parts.length; q++){ var x = r.parts[q]; if (!x.o || partDn(x, c) != null) cov += num(x.a); }
   return cents(cov);
-}
-function partsNoteHTML(it, k){
-  var r = S.due[it.key], cov = partsCov(r), h = '<p class="xnote">One bill, several due dates. Checking a part on the Upcoming list takes it off your balance.</p>';
-  if (cov > 0 && Math.abs(cov - num(it.amt)) > 0.004) h += '<div class="pfit"><p>The parts add up to <b>' + money(cov) + '</b>. This month the bill is <b>' + money(it.amt) + '</b>.</p><button class="btn" data-act="partsfit" data-key="' + k + '">Make the bill ' + money(cov) + '</button></div>';
-  return h;
 }
 function partsFit(k){
   var key = ui.rl[k], r = key ? S.due[key] : null;
@@ -3323,6 +3365,84 @@ function dateEditHTML(path, l, ind){
   return '<div class="dle' + ind + '"><div class="dlr"><input class="f dtf" type="date" value="' + esc(l.on || '') + '"' + monthMinMax(+path.split('.')[1]) + ' data-f="' + path + '.on" aria-label="Date for this line">' +
     '<button class="btn" data-act="ldate" data-key="">Done</button></div><p class="xnote">For this one line only. Clear it to go back to the usual date.</p>' +
     (key ? '<button class="addl" data-act="splitgo" data-key="' + esc(key) + '">Several due dates? Split into parts</button>' : '') + '</div>';
+}
+/* ---------- V40: cleaner split bills ---------- */
+function ordDay(d){ return d + ((d % 10 === 1 && d !== 11) ? 'st' : (d % 10 === 2 && d !== 12) ? 'nd' : (d % 10 === 3 && d !== 13) ? 'rd' : 'th'); }
+/* A 1 to 31 grid. No calendar wheel, so a stray tap can never save today's date. */
+function dayGridHTML(sel, act, k){
+  var h = '<div class="dgrid" role="group" aria-label="Day of the month">';
+  for (var d = 1; d <= 31; d++) h += '<button class="' + (d === sel ? 'on' : '') + '" data-act="' + act + '" data-key="' + k + ':' + d + '" aria-pressed="' + (d === sel ? 'true' : 'false') + '" aria-label="Day ' + d + '">' + d + '</button>';
+  return h + '</div>';
+}
+var TYPES = [
+  ['', 'No date', 'Counted by the end of the month'],
+  ['d', 'Same day every month', 'Like rent on the 1st'],
+  ['w', 'Every week or few weeks', 'Like gas, or pay every 2 weeks'],
+  ['p', 'Several dates', 'One bill in parts, like subscriptions']
+];
+/* Shows the chosen kind as one row with Change. The four choices open only when asked, or when nothing is picked yet. */
+function typePickHTML(it, k, ty){
+  var open = ui.tyk === k || !ty, h = '', i;
+  if (!open){
+    for (i = 0; i < TYPES.length; i++) if (TYPES[i][0] === ty) break;
+    var t = TYPES[i] || TYPES[0];
+    return '<div class="tyc"><span><i>When it is due</i><b>' + t[1] + '</b></span><button class="lnk" data-act="tyk" data-key="' + k + '">Change</button></div>';
+  }
+  h += '<p class="dgl">When is it due?</p><div class="tys" role="radiogroup">';
+  for (i = 0; i < TYPES.length; i++){
+    if (TYPES[i][0] === 'p' && it.inc) continue;
+    var on = TYPES[i][0] === ty, lab = it.inc && TYPES[i][0] === '' ? 'Not dated' : TYPES[i][1];
+    h += '<button class="tyo' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" data-act="rtype" data-key="' + k + ':' + TYPES[i][0] + '"><u></u><span><b>' + lab + '</b><i>' + TYPES[i][2] + '</i></span></button>';
+  }
+  return h + '</div>';
+}
+function partWhen(x){
+  if (x.o){ var dn = dnOfIso(x.on); return dn != null ? shortDate(dn) + ', once' : 'Pick a date'; }
+  return x.d ? 'The ' + ordDay(x.d) + ' of each month' : 'Pick a day';
+}
+function partsListHTML(it, k, r){
+  var c = S.currentMonthIdx, ym = ymOf(c), h = '<div class="ptlist">', q;
+  for (q = 0; q < r.parts.length; q++){
+    var x = r.parts[q], id = k + ':' + q, pf = 'r.' + k + '.p.' + q + '.', paid = !!(r.pd[ym] && r.pd[ym][q]);
+    if (ui.pe === id){
+      h += '<div class="pted"><div class="ptr2"><label><span>Name</span><input class="f" type="text" value="' + esc(x.n) + '" data-f="' + pf + 'n" placeholder="What is it" autocomplete="off" autocorrect="off"></label>' +
+        '<label class="amt"><span>Amount</span><input class="f out" type="text" inputmode="decimal" value="' + esc(x.a || '') + '" data-f="' + pf + 'a" placeholder="0" autocomplete="off"></label></div>' +
+        '<div class="two2"><button class="' + (x.o ? '' : 'on') + '" data-act="pmode" data-key="' + id + ':m">Every month</button><button class="' + (x.o ? 'on' : '') + '" data-act="pmode" data-key="' + id + ':o">Just once</button></div>' +
+        (x.o ? '<label class="rf"><span>Date</span><input class="f dtf" type="date" value="' + esc(x.on) + '" data-f="' + pf + 'on" aria-label="Date"></label>'
+             : '<p class="dgl">Which day is it due?</p>' + dayGridHTML(x.d, 'pday', id) + (x.d > 28 ? '<p class="xnote">Short months use their last day.</p>' : '')) +
+        '<div class="ptbtn"><button class="btn ghost" data-act="pdel" data-key="' + id + '">Remove</button><button class="btn pri" data-act="pe" data-key="' + id + '">Done</button></div></div>';
+    } else {
+      h += '<button class="ptl' + (paid ? ' paid' : '') + '" data-act="pe" data-key="' + id + '"><span><b>' + esc(x.n || 'New part') + '</b><i>' + partWhen(x) + (paid ? ' &middot; paid' : '') + '</i></span><em>' + money(x.a) + '</em></button>';
+    }
+  }
+  return h + '</div><button class="addl" data-act="padd" data-key="' + k + '">+ Add a part</button>' +
+    '<div class="kv ptot"><span>Total this month</span><b class="out">' + money(partsCov(r)) + '</b></div>' +
+    '<p class="xnote">The bill is the total of its parts. Check off each part on Upcoming when you pay it.</p>';
+}
+/* A new split starts with the bill itself as part one, on the day it already had. */
+function newSplit(key, had){
+  var c = S.currentMonthIdx, amt = 0, i, j;
+  for (i = c; i < S.months.length && !amt; i++){ var b = S.months[i].bills; for (j = 0; j < b.length; j++) if (ruleKey(b[j].n, false) === key){ amt = num(b[j].a); break; } }
+  return { t: 'p', parts: [{ n: '', a: cents(amt), o: false, d: had && had.t === 'd' && had.d ? had.d : null, on: '' }], pd: {} };
+}
+/* The bill this month is always the total of its parts. Months ahead keep their own numbers. */
+function splitSync(key){
+  var r = key && S.due[key];
+  if (!r || r.t !== 'p') return;
+  var cov = partsCov(r), b = S.months[S.currentMonthIdx].bills;
+  if (!(cov > 0)) return;
+  for (var j = 0; j < b.length; j++) if (ruleKey(b[j].n, false) === key && !b[j].done){ b[j].a = cov; return; }
+}
+function fromParts(path, l){
+  var q = String(path).split('.');
+  if (q[0] !== 'm' || q[2] !== 'bills' || +q[1] !== S.currentMonthIdx || l.done) return false;
+  var r = S.due[ruleKey(l.n, false)];
+  return !!(r && r.t === 'p');
+}
+function partProg(r, i, ym, l){
+  var tot = 0, pd = 0;
+  for (var q = 0; q < r.parts.length; q++){ if (partDn(r.parts[q], i) == null) continue; tot++; if (l.done || (r.pd[ym] && r.pd[ym][q])) pd++; }
+  return (tot > 1 && pd > 0 && pd < tot) ? ' &middot; ' + pd + ' of ' + tot + ' paid' : '';
 }
 /* ---------- actions ---------- */
 function v39Act(act, key){
@@ -3351,6 +3471,16 @@ function v39Act(act, key){
     return true;
   }
   if (act === 'splitgo'){ splitGo(key); render(); return true; }
+  if (act === 'pe'){ ui.pe = ui.pe === key ? null : key; render(); return true; }
+  if (act === 'pday' || act === 'rday'){
+    var dq = key.split(':'), dk = ui.rl[+dq[0]], dr = dk && S.due[dk], dd = clampInt(dq[dq.length - 1], 1, MAX_DOM, null);
+    if (!dr || dd == null) return true;
+    if (act === 'rday' && dr.t === 'd'){ record('"' + ruleName(dk) + '" is due on the ' + ordDay(dd), 'rday:' + dk); dr.d = dd; }
+    else if (act === 'pday' && dr.t === 'p' && dr.parts[+dq[1]]){ var px = dr.parts[+dq[1]]; record('"' + (px.n || 'Part') + '" is due on the ' + ordDay(dd), 'pday:' + dk + ':' + dq[1]); px.d = dd; px.o = false; splitSync(dk); }
+    save(); settle(); render(); return true;
+  }
+  if (act === 'rpaid'){ ui.rpaid = !ui.rpaid; render(); return true; }
+  if (act === 'tyk'){ ui.tyk = ui.tyk === +key ? null : +key; render(); return true; }
   if (act === 'partsfit'){ partsFit(+key); render(); return true; }
   return false;
 }
@@ -3676,12 +3806,13 @@ function onClick(e){
   else if (act === 'ics'){ deliverIcs(); render(); return; }
   else if (act === 'rtype'){
     var rk = ui.rl[+p[0]];
+    ui.tyk = null;
     if (rk && (S.due[rk] ? S.due[rk].t : '') !== p[1]){
       record('Date for "' + ruleName(rk) + '": ' + (p[1] === 'd' ? 'monthly' : (p[1] === 'w' ? 'repeats' : 'turned off'))); rec = true;
       var was = S.dueWas[rk], had = S.due[rk];
       if (had && !(had.t === 'd' && had.d == null)) S.dueWas[rk] = clone(had);
       if (was && was.t === p[1]) S.due[rk] = clone(was);
-      else if (p[1] === 'p') S.due[rk] = { t: 'p', parts: [{ n: '', a: 0, o: false, d: null, on: '' }], pd: {} };
+      else if (p[1] === 'p'){ S.due[rk] = newSplit(rk, had); ui.pe = p[0] + ':0'; }
       else if (p[1] === 'd') S.due[rk] = { t: 'd', d: null };
       else if (p[1] === 'w') S.due[rk] = { t: 'w', w: 1, lp: '', a: 0 };
       else delete S.due[rk];
@@ -3690,11 +3821,11 @@ function onClick(e){
   else if (act === 'padd' || act === 'pdel' || act === 'pmode'){
     var pk = ui.rl[+p[0]], pr = pk && S.due[pk];
     if (pr && pr.t === 'p'){
-      if (act === 'padd'){ record('Added a part to "' + ruleName(pk) + '"'); rec = true; pr.parts.push({ n: '', a: 0, o: false, d: null, on: '' }); }
+      if (act === 'padd'){ record('Added a part to "' + ruleName(pk) + '"'); rec = true; pr.parts.push({ n: '', a: 0, o: false, d: null, on: '' }); ui.pe = p[0] + ':' + (pr.parts.length - 1); }
       else if (act === 'pmode' && pr.parts[+p[1]]){ pr.parts[+p[1]].o = (p[2] === 'o'); }
       else if (act === 'pdel' && pr.parts[+p[1]]){
         record('Removed "' + (pr.parts[+p[1]].n || 'part') + '" from "' + ruleName(pk) + '"'); rec = true;
-        pr.parts.splice(+p[1], 1);
+        pr.parts.splice(+p[1], 1); ui.pe = null;
         for (var ymk in pr.pd){
           var nw = {};
           for (var ix in pr.pd[ymk]){ if (+ix < +p[1]) nw[+ix] = 1; else if (+ix > +p[1]) nw[+ix - 1] = 1; }
@@ -3702,6 +3833,7 @@ function onClick(e){
         }
       }
     }
+      splitSync(pk);
   }
   else if (act === 'ppaid'){
     var pq = key.split('|'), qr = S.due[pq[0]], qi = +pq[2];
@@ -4312,7 +4444,7 @@ if (typeof module !== 'undefined' && module){
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
     THEMES: THEMES, prefs: prefs, onClick: onClick, onInput: onInput, histHTML: histHTML,
-    autoRoll: autoRoll, rollHTML: rollHTML, wiDelta: wiDelta, wiKeep: wiKeep, wiState: wiState, wiResHTML: wiResHTML, lastData: lastData, lastCardHTML: lastCardHTML, splitGo: splitGo, partsFit: partsFit, partsCov: partsCov, drwItems: drwItems, fabHTML: fabHTML, autoAllocate: autoAllocate, allocIdx: allocIdx, cents: cents, ymOf: ymOf, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
+    autoRoll: autoRoll, rollHTML: rollHTML, wiDelta: wiDelta, wiKeep: wiKeep, wiState: wiState, wiResHTML: wiResHTML, lastData: lastData, lastCardHTML: lastCardHTML, splitGo: splitGo, partsFit: partsFit, partsCov: partsCov, splitSync: splitSync, newSplit: newSplit, dueSetHTML: dueSetHTML, drwItems: drwItems, fabHTML: fabHTML, autoAllocate: autoAllocate, allocIdx: allocIdx, cents: cents, ymOf: ymOf, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
 </script>
