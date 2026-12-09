@@ -65,4 +65,30 @@ S.stage=2;vals.in='Roth IRA';vals.ia='1000';vals.im='100';A.act('addinv');ok(A.g
 const b5=A.project().marks[1].bal;A.getS().inv[0].add=0;ok(A.project().marks[1].bal-b5===1200,'monthly investing is counted as money out in the plan');
 const rt2=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt2.inv[0].n==='Roth IRA'&&rt2.streak===2&&rt2.debts[0].pay===150,'A4 fields survive save and reload');
 ok(!/NaN|undefined/.test((A.act('tab','plan'),A.build().html)),'plan renders clean at Build');
+// A5: month by month
+A.setS(A.blank());S=A.getS();S.step='app';S.stage=1;S.bal=500;S.daily=10;S.pay={amt:1000,every:'2w',next:'2026-12-18'};A.ui.now='2026-12-12T12:00:00';
+S.bills.push({id:1,sid:1,n:'Rent',a:600,d:'2027-01-01',paid:false,rep:'m',debt:0});S.seq=5;
+let Ms=A.months();ok(A.horizon().length===13&&Ms[0].k==='2026-12'&&Ms[12].k==='2027-12','Get ahead: rest of this year plus all of next year, month by month');
+ok(Ms[0].inc===1000&&Ms[0].out===0&&Ms[0].spend===190&&Ms[0].end===1310,'rest of December: one paycheck, 19 days of spending, ends at $1,310');
+ok(Ms[1].inc===3000&&Ms[1].out===600&&Ms[1].spend===310&&Ms[1].end===1310+3000-600-310,'January: three paychecks, rent, 31 days of spending');
+ok(Ms[12].end===A.project().marks.length&&false||Math.abs(Ms[12].end-(500+28*1000-12*600-10*384))<0.01,'December 2027 ends where the math says: 28 paychecks, 12 rents, 384 days of spending');
+vals.oa='400';A.act('tab','plan');A.act('mopen','2027-01');A.act('oeopen','p:2027-01-15');ok(/id="oa"/.test(A.build().html),'tapping a paycheck in a month opens its editor');A.act('oesave','p:2027-01-15');
+Ms=A.months();ok(Ms[1].inc===2400&&Ms[2].inc===2000&&/Changed for this month/.test(A.build().html),'changing one paycheck changes only that month');
+A.act('oeskip','b1:2027-03-01');ok(A.months()[3].out===0&&A.months()[4].out===600,'skipping one rent leaves the others alone');A.act('oeclear','b1:2027-03-01');ok(A.months()[3].out===600,'back to usual restores it');
+vals.mn='Bonus';vals.mam='250';vals.mdd='2027-02-10';A.act('maopen','2027-02');A.act('maddin');ok(A.getS().extra.length===1&&A.months()[2].inc===2250,'one-time money in lands in its month');
+vals.mn='Car repair';vals.mam='300';vals.mdd='2027-02-20';A.act('maopen','2027-02');A.act('maddout');ok(A.months()[2].out===900&&A.getS().bills.some(b=>b.n==='Car repair'&&!b.rep),'one-time money out lands in its month and shows in Bills');
+vals.mam='';A.act('maopen','2027-02');A.act('maddin');ok(/how much/.test(A.ui.msg),'empty month item refused');
+const eb=A.getS().bal;A.act('gotextra',String(A.getS().extra[0].id));ok(A.getS().bal===eb+250&&A.getS().extra.length===0,'checking off money in adds it to the balance');
+A.getS().ov['p:2026-12-18']=700;A.ui.now='2026-12-18T09:00:00';ok(/Did your \$700 land/.test((A.act('tab','home'),A.build().html)),'a changed paycheck shows its changed amount on payday');const pb=A.getS().bal;A.act('gotpaid');ok(A.getS().bal===pb+700&&A.getS().ov['p:2026-12-18']==null,'and that amount is what gets added');
+A.getS().ov['b1:2027-01-01']=550;ok(A.model().later.concat(A.model().due).find(b=>b.id===1).a===550,'a changed bill shows its changed amount in Bills');A.act('paid','1');ok(A.getS().bal===pb+700-550&&A.getS().bills.find(b=>b.n==='Rent').a===600&&A.getS().bills.find(b=>b.n==='Rent').sid===1,'paying it uses the changed amount, next month is back to usual');
+A.getS().stage=0;ok(A.horizon().length===6,'Stay afloat: six months');A.getS().stage=2;ok(A.horizon().length===13&&A.project().marks[3].label==='In 5 years','Build: same months plus the 5 year estimate');
+const rt3=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt3.ov['p:2027-01-15']===400&&rt3.bills.every(b=>b.sid>0),'month changes survive save and reload');
+ok(!/NaN|undefined/.test((A.act('tab','plan'),A.act('mopen','2027-01'),A.build().html)),'month view renders clean');
+// A6: from here on, five years
+A.setS(A.blank());S=A.getS();S.step='app';S.stage=2;S.bal=0;S.pay={amt:1000,every:'m',next:'2026-12-15'};A.ui.now='2026-12-12T12:00:00';S.bills.push({id:1,sid:1,n:'Rent',a:600,d:'2027-01-01',paid:false,rep:'m',debt:0});S.seq=5;
+vals.oa='1200';A.act('oefrom','p:2027-03-15');Ms=A.months();ok(Ms[2].inc===1000&&Ms[3].inc===1200&&Ms[12].inc===1200,'a raise from March on changes March and every month after, not before');
+vals.oa='700';A.act('oefrom','b1:2027-06-01');Ms=A.months();ok(Ms[5].out===600&&Ms[6].out===700&&Ms[12].out===700,'rent going up in June changes June onward');
+vals.oa='900';A.act('oesave','p:2027-04-15');ok(A.months()[4].inc===900&&A.months()[5].inc===1200,'a one-month change still works on top');
+ok(A.horizon().length===13,'Build shows 2 years to start');A.act('far');ok(A.horizon().length===60&&A.months()[59].k==='2031-11'&&/2031/.test((A.act('tab','plan'),A.ui.far=true,A.build().html)),'Show all 5 years gives 60 months');A.ui.far=false;
+const rt4=A.clean(JSON.parse(JSON.stringify(A.getS())));ok(rt4.st.p[0].a===1200&&rt4.st.b1[0].d==='2027-06-01','from-here-on changes survive save and reload');
 console.log(bad?'FAILED '+bad:'ALL PASS');
