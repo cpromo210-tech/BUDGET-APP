@@ -912,7 +912,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B13';
+var DATA_VERSION = 'Getby B13.1';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -3029,9 +3029,8 @@ function lifeHTML(){
   return h;
 }
 function backupHTML(){
-  return subHead('Backup') + '<div class="pn card"><h3>Copy out</h3><p>Your data saves on this phone by itself. This code is a spare copy to keep somewhere else. It is not locked, so anyone who has it can read your numbers.</p>' +
-    '<textarea class="f" id="exp" readonly autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>' +
-    '<div class="gap"></div><button class="btn" data-act="sel">Select all, then tap Copy</button></div>' +
+  return subHead('Backup') + '<div class="pn card"><h3>Copy out</h3><p>Your data saves on this phone by itself. One tap copies a spare copy of everything. Paste it somewhere safe, like Notes. Anyone who has it can read your numbers.</p>' +
+    '<button class="btn pri" data-act="copycode">Copy my backup code</button>' + msgHTML('copycode') + codeBoxHTML() + '</div>' +
     '<div class="pn card"><h3>Bring back</h3><p>Paste a backup code. It replaces everything in the app.</p>' +
     '<textarea class="f" data-f="ui.imp" placeholder="Paste backup code here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">' + esc(ui.imp) + '</textarea>' +
     '<div class="gap"></div>' + twoTap('import', 'Restore from this code', 'pri') + msgHTML('import') + '</div>';
@@ -3376,9 +3375,20 @@ function lastHTML(){
 function helpHTML(){
   return menuHead('Something looks wrong?') + '<div class="pn card"><h3>Get it checked</h3><p>Copy your backup code. ' + HELP_WHO + '</p>' +
     '<p class="xnote warn">This code holds all your numbers. Only send it to someone you trust.</p>' +
-    '<button class="btn pri" data-act="copycode">Copy my code</button>' + msgHTML('copycode') +
-    '<div class="gap"></div><textarea class="f" id="exp" readonly autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Backup code"></textarea></div>' +
+    '<button class="btn pri" data-act="copycode">Copy my backup code</button>' + msgHTML('copycode') + codeBoxHTML() + '</div>' +
     '<div class="pn card"><h3>Undo a change</h3><p>Every change is saved in Activity with an undo button.</p><button class="btn" data-act="drwgo" data-key="more:log">Open Activity</button></div>';
+}
+/* The code box shows only if the phone would not copy by itself. */
+function codeBoxHTML(){ return ui.codeShow ? '<div class="gap"></div><textarea class="f" id="exp" readonly autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Backup code"></textarea>' : ''; }
+function copyLegacy(text){
+  try {
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.opacity = '0';
+    document.body.appendChild(t); t.focus(); t.setSelectionRange(0, text.length);
+    var ok = !!(document.execCommand && document.execCommand('copy'));
+    document.body.removeChild(t);
+    return ok;
+  } catch (e) { return false; }
 }
 function menuHead(title){ return subHead(title).replace('data-act="more" data-key=""', 'data-act="drw" data-key="1"').replace('</svg>Settings</button>', '</svg>More</button>'); }
 function moreExtraHTML(){
@@ -3576,8 +3586,16 @@ function v39Act(act, key){
   if (act === 'wikeep'){ var said = wiKeep(); ui.msg = said ? { where: 'wikeep', ok: true, text: said } : { where: 'wikeep', ok: false, text: 'Type a change first.' }; render(); return true; }
   if (act === 'lasthide'){ var lp = S.currentMonthIdx - 1; if (lp >= 0){ S.sumSeen = ymOf(lp); save(); } render(); return true; }
   if (act === 'copycode'){
-    var code = exportCode(S), done = function(ok){ ui.msg = { where: 'copycode', ok: ok, text: ok ? 'Copied. Paste it where you need it.' : 'Press and hold the code below, then Copy.' }; render(); };
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function(){ done(true); }, function(){ done(false); }); else done(false); } catch (e) { done(false); }
+    var code = exportCode(S), done = function(ok){
+      ui.codeShow = !ok;
+      ui.msg = { where: 'copycode', ok: ok, text: ok ? 'Copied. Paste it somewhere safe, like Notes.' : 'Your phone would not copy it by itself. Press and hold the code below, then tap Copy.' };
+      render();
+      if (!ok) setTimeout(function(){ try { var ex = document.getElementById('exp'); if (ex){ ex.focus(); ex.setSelectionRange(0, ex.value.length); } } catch (err) {} }, 0);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function(){ done(true); }, function(){ done(copyLegacy(code)); });
+      else done(copyLegacy(code));
+    } catch (e) { done(copyLegacy(code)); }
     return true;
   }
   if (act === 'splitgo'){ splitGo(key); render(); return true; }
