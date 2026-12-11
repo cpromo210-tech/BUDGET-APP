@@ -941,6 +941,10 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .hsc .hsdev{margin-top:12px}
 .hsc .hsdev button{color:var(--text)}
 .hsc .hsdev button.on{color:#000}
+
+/* Moved card on the old address */
+.mvc a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px}
+.gs a.gb{text-decoration:none}
 </style>
 </head>
 <body>
@@ -960,7 +964,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B16';
+var DATA_VERSION = 'Getby B17';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -4312,6 +4316,12 @@ function gsNav(next, label, back, off){
 }
 function gsHTML(){
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
+  if (st === 'hi' && gbOld()){
+    return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
+      '<p class="lead ctr">Same app, its own address: getbymoney.com. Start there so your numbers live in the right place.</p>' +
+      '<div class="sp"></div><a class="gb" href="' + NEW_HOME + '">Open getbymoney.com</a>' +
+      '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
+  }
   if (st === 'hi'){
     return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
       '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
@@ -4402,6 +4412,7 @@ function gsHTML(){
 /* iOS 26: a Home Screen icon opens its own web app with its own saved numbers, apart from the Safari tab. Older icons share Safari's. */
 var HSDEV = [['ios26', 'iOS 26+'], ['ios', 'Older iPhone'], ['and', 'Android'], ['pc', 'Computer']];
 var HSICON = {
+  menu: '<path d="M5 7.5h14M5 12h14M5 16.5h14"/>',
   dots: '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><circle cx="16" cy="12" r=".9" fill="currentColor"/>',
   share: '<path d="M8.5 9.5H7a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8.5a1 1 0 0 0-1-1h-1.5M12 3.5v11M8.5 7 12 3.5 15.5 7"/>',
   plus: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>',
@@ -4414,7 +4425,7 @@ var HSICON = {
   paste: '<path d="M9 4h6v3H9zM9 5.5H7a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-2"/>'
 };
 var HSSTEPS = {
-  ios26: [['dots', 'Tap the three dots in Safari, then Share.'], ['plus', 'Tap Add to Home Screen.'], ['tog', 'Keep Open as Web App on. Tap Add.'], ['app', 'Open Getby from the new icon.']],
+  ios26: [['menu', 'Tap the menu button in Safari (three lines or three dots), then Share.'], ['plus', 'Tap Add to Home Screen.'], ['tog', 'Keep Open as Web App on. Tap Add.'], ['app', 'Open Getby from the new icon.']],
   ios: [['share', 'Tap Share in Safari.'], ['plus', 'Tap Add to Home Screen, then Add.'], ['app', 'Open Getby from the new icon.']],
   and: [['vdots', 'Tap the three dots in Chrome.'], ['plus', 'Tap Add to Home screen.'], ['app', 'Open Getby from the new icon.']],
   pc: [['star', 'Bookmark this page.'], ['same', 'Always open Getby in this browser.']]
@@ -4426,6 +4437,18 @@ var HSLEAD = {
   pc: 'Bookmark it and always open it here.'
 };
 var HSNOTE = { ios26: 'Set up in the new app. It keeps its own numbers, apart from this tab.' };
+/* Getby moved to its own address in December 2026. The old github.io copy points people there. */
+var NEW_HOME = 'https://getbymoney.com/';
+function gbOld(){ try { return typeof location !== 'undefined' && /(^|\.)github\.io$/.test(String(location.hostname || '')); } catch (e) { return false; } }
+function movedHTML(){
+  if (!S || !S.setupDone) return '';
+  return '<div class="pn card goalc hsc mvc"><div class="goh"><span>Getby has moved</span></div><h3>Getby now lives at getbymoney.com</h3>' +
+    '<p>Bring your numbers with you. It takes a minute.</p>' +
+    '<ol class="hss"><li>' + hsIcon('copy') + '<span>Copy your backup code.</span></li></ol>' +
+    '<button class="btn pri" data-act="copycode">Copy my backup code</button>' + msgHTML('copycode') + codeBoxHTML() +
+    hsStepsHTML([['same', 'Open getbymoney.com.'], ['paste', 'Tap I have a backup code, paste it and tap Restore.'], ['plus', 'Add the new Getby to your Home Screen. You can delete the old icon after.']]) +
+    '<a class="btn ghost" href="' + NEW_HOME + '">Open getbymoney.com</a></div>';
+}
 function hsApp(){
   try { return !!((window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)); } catch (e) { return false; }
 }
@@ -4760,7 +4783,7 @@ function levelHTML(){
   return h + '</div></div>';
 }
 /* The old tip card is replaced by the tour. */
-function tipHTML(){ return hsCardHTML() + goalHTML(); }
+function tipHTML(){ return (gbOld() ? movedHTML() : hsCardHTML()) + goalHTML(); }
 function goalDebtLeft(){ var l = 0; for (var i = 0; i < S.debts.length; i++) l += Math.max(0, num(S.debts[i].bal)); return cents(l); }
 function goalHTML(){
   if (!S || !S.setupDone || S.lifeActive) return '';
