@@ -1,0 +1,11 @@
+// Cloudflare serves Getby (index.html) at getbymoney.com.
+// The rebuild workflow updates index.html; Cloudflare Workers Builds deploys each push to main.
+{
+  "name": "getby",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./" },
+  "routes": [
+    { "pattern": "getbymoney.com", "custom_domain": true },
+    { "pattern": "www.getbymoney.com", "custom_domain": true }
+  ]
+}

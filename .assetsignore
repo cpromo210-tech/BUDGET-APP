@@ -1,0 +1,8 @@
+.git
+.github
+.assetsignore
+wrangler.jsonc
+CLAUDE.md
+README.md
+test.js
+node_modules
