@@ -967,7 +967,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B18.1';
+var DATA_VERSION = 'Getby B18.2';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1362,6 +1362,7 @@ function save(){
   splitAll();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); saveOk = true; }
   catch (e) { saveOk = false; }
+  pubMirror();
 }
 function exportCode(s){ return btoa(unescape(encodeURIComponent(JSON.stringify(s)))); }
 function decodeCode(code){
@@ -4298,7 +4299,36 @@ function gsLoad(){
   } catch (e) {}
   return gsFromOld() || gsBlank();
 }
-function gsSave(){ try { localStorage.setItem(SETUP_KEY, JSON.stringify(ui.w)); } catch (e) {} }
+function gsSave(){ try { localStorage.setItem(SETUP_KEY, JSON.stringify(ui.w)); } catch (e) {} idbPut('setup', JSON.stringify(ui.w)); }
+/* A second copy in IndexedDB. Phones keep it more reliably than localStorage, so if localStorage comes back empty, Getby restores from here. */
+function idbOpen(cb){
+  try {
+    if (typeof indexedDB === 'undefined' || !indexedDB) return cb(null);
+    var r = indexedDB.open('getby', 1);
+    r.onupgradeneeded = function(){ try { r.result.createObjectStore('kv'); } catch (e) {} };
+    r.onsuccess = function(){ cb(r.result); };
+    r.onerror = function(){ cb(null); };
+  } catch (e) { cb(null); }
+}
+function idbPut(k, v){ idbOpen(function(db){ if (!db) return; try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }); }
+function idbGet(k, cb){ idbOpen(function(db){ if (!db) return cb(null); try { var q = db.transaction('kv', 'readonly').objectStore('kv').get(k); q.onsuccess = function(){ cb(q.result || null); }; q.onerror = function(){ cb(null); }; } catch (e) { cb(null); } }); }
+function pubMirror(){ if (S && S.setupDone) idbPut('data', JSON.stringify(S)); }
+function pubRestore(){
+  if (S && S.setupDone) return;
+  idbGet('data', function(raw){
+    if (S && S.setupDone) return;
+    try {
+      var got = raw ? JSON.parse(raw) : null;
+      if (got && got.setupDone && Array.isArray(got.months) && got.months.length){ S = normalize(got); ui.w = null; ui.tab = 'home'; save(); render(); return; }
+    } catch (e) {}
+    var had = null; try { had = localStorage.getItem(SETUP_KEY); } catch (e) {}
+    if (had) return;
+    idbGet('setup', function(sraw){
+      if (S && S.setupDone || !sraw) return;
+      try { var w = gsClean(JSON.parse(sraw)); if (w.step !== 'hi' && (!ui.w || ui.w.step === 'hi')){ ui.w = w; gsSave(); render(); } } catch (e) {}
+    });
+  });
+}
 function gsPlace(a){
   var s = Math.max(a[0], 0), w = Math.max(a[2], 0);
   if (s <= 1 || w === 0) return 0;
@@ -4933,6 +4963,8 @@ function pubAct(act, key){
 }
 document.body.addEventListener('click', pubClick);
 bkPersist();
+setTimeout(pubRestore, 0);
+try { document.addEventListener('visibilitychange', function(){ if (document.hidden && S && S.setupDone) save(); }); } catch (e) {}
 document.body.addEventListener('input', pubInput);
 document.body.addEventListener('change', pubInput);
 
@@ -4940,7 +4972,7 @@ boot();
 
 if (typeof module !== 'undefined' && module){
   module.exports = {
-    gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
+    pubRestore: pubRestore, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
     STORAGE_KEY: STORAGE_KEY, DATA_VERSION: DATA_VERSION, DEFAULTS: DEFAULTS, RAW_DEFAULTS: RAW_DEFAULTS,
     getS: function(){ return S; }, setS: function(s){ S = s; }, ui: ui,
     load: load, save: save, normalize: normalize, calc: calc, liveBalance: liveBalance, vals: vals,
