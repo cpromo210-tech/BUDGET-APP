@@ -948,6 +948,46 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .gs a.gb{text-decoration:none}
 .gs .gq{margin:-2px 0 8px}
 .bkc .lk{display:block;margin:10px auto 0}
+.hsopt{margin-top:14px}
+.hsopt .hsoh{display:block;font-size:18px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.hsopt>.xs{margin:6px 0 4px}
+.hsopt .acb{margin-top:12px}
+.hsor{display:flex;align-items:center;gap:12px;margin:14px 0 0;color:var(--mute);font-size:13px}
+.hsor:before,.hsor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.akg{display:flex;justify-content:center;min-height:48px;margin-top:6px}
+/* Getby accounts: sign-in card, Account page and the five sign-in screens. */
+.acc{text-align:left}
+.acc .acm{width:34px;height:34px;border-radius:50%;margin-bottom:12px;background:conic-gradient(from 210deg at 46% 42%,#fff,#cfd6ff,#f3d6ff,#ffe6cf,#fff);filter:saturate(1.1);box-shadow:0 0 22px rgba(var(--iceA),.35)}
+.acc h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.015em;color:var(--text);text-transform:none;line-height:1.25}
+.acc p{margin:6px 0 14px;color:var(--mute);line-height:1.45}
+.acb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;margin-top:8px;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.acb:active,.acn:active,.acp button:active{transform:scale(.97)}
+.acb.ap{background:#fff;color:#000;border:0}
+.acb.gg{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.acb:focus-visible,.acn:focus-visible,.acp button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.acn{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;background:none;border:0;color:var(--mute);font:inherit;font-size:15px}
+.gs .acb{min-height:58px;font-size:17px;margin-top:10px}
+.acp{margin:14px 0 4px;padding:14px;border-radius:18px;border:1px dashed rgba(255,255,255,.22);font-size:13px;color:var(--mute);line-height:1.45}
+.acp b{display:block;color:#fff;font-size:13px;margin-bottom:2px}
+.acp>span{display:block;margin-top:4px}
+.acpc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acp button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:13px;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.acp button.on{background:#fff;color:#000;border-color:#fff}
+.acp .btn{margin-top:10px;width:100%}
+.acp .tt{margin-top:10px}
+.acq{margin:10px 0 0;color:#fff}
+.acs .acl{list-style:none;padding:0;margin:26px auto 0;display:grid;gap:12px;font-size:17px;max-width:300px}
+.acs .acl li{display:flex;gap:12px;align-items:center}
+.acs .acl li:before{content:"\2713";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);font-size:13px;flex:none}
+.acs .acsheet{margin-top:56px;padding:22px;border-radius:24px;border:1px dashed rgba(255,255,255,.24);text-align:center}
+.acs .acsheet b{display:block;font-size:19px;font-weight:600}
+.acs .acsheet p{margin:8px 0 0;color:#a1a1a6;line-height:1.5}
+.acs .acmv .br em{color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08);transition:background .2s ease}
+.acs .acmv .br.done em{background:var(--in);color:#000}
+.acs .acmv .br.done em{animation:acpop .24s cubic-bezier(.23,1,.32,1)}
+@keyframes acpop{from{transform:scale(.8);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.acs .acmv .br.done em{animation:none}}
+.acs a,.acc a{color:#fff}
 </style>
 </head>
 <body>
@@ -967,7 +1007,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B18.2';
+var DATA_VERSION = 'Getby B19';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1290,7 +1330,7 @@ function normalize(src){
   o.sy = START_YEAR; o.sm = START_MONTH; o.setupDone = !!src.setupDone; o.level = clampInt(src.level, 0, 2, 0); o.tipOff = !!src.tipOff; o.goal = gsGoalClean(src.goal);
   o.tourOff = src.tour1 ? !!src.tourOff : true; o.tour1 = 1;
   o.hsOff = !!src.hsOff;
-  o.bkAt = dnOfIso(src.bkAt) != null ? String(src.bkAt) : ''; o.bkLater = dnOfIso(src.bkLater) != null ? String(src.bkLater) : ''; o.startAt = dnOfIso(src.startAt) != null ? String(src.startAt) : '';
+  o.bkAt = dnOfIso(src.bkAt) != null ? String(src.bkAt) : ''; o.bkLater = dnOfIso(src.bkLater) != null ? String(src.bkLater) : ''; o.startAt = dnOfIso(src.startAt) != null ? String(src.startAt) : ''; o.akNo = clampInt(src.akNo, 0, 9, 0); o.akNoAt = dnOfIso(src.akNoAt) != null ? String(src.akNoAt) : '';
   o.once = [];
   if (Array.isArray(src.once)) for (var oi = 0; oi < src.once.length && oi < 200; oi++){ var ox = src.once[oi]; if (ox && typeof ox === 'object' && dnOfIso(ox.on) != null) o.once.push({ n: String(ox.n == null ? '' : ox.n).slice(0, 40), a: Math.abs(num(ox.a)), on: String(ox.on) }); }
   o.autoM = Array.isArray(src.autoM) ? src.autoM.map(Boolean) : [];
@@ -3757,6 +3797,7 @@ function navMotion(){
 function render(){
   var app = document.getElementById('app');
   if (!app) return;
+  if (akTake(app)) return;
   if (pubSetup(app)) return;
   app.innerHTML = buildHTML() + tourHTML();
   ui.anim = false;
@@ -4349,6 +4390,8 @@ function gsNav(next, label, back, off){
     (back ? '<button class="gb gh" data-sa="go" data-sk="' + back + '">Back</button>' : '');
 }
 function gsHTML(){
+  /* Opened from the Home Screen icon, or signed in: the safe-keeping step is done, so never hold them on it. */
+  if (ui.w.step === 'home' && (hsApp() || (typeof akGet === 'function' && akGet()))){ ui.w.step = 'q0'; gsSave(); }
   var w = ui.w, st = w.step, h = '<div class="gs">', i;
   if (st === 'hi' && gbOld()){
     return h + '<div class="sp"></div>' + gsOrb(120, true) + '<h1 class="ctr" style="margin-top:40px">Getby has a new home</h1>' +
@@ -4510,24 +4553,30 @@ function hsStepsHTML(steps){
 }
 function hsChipsHTML(dev, attr){
   var h = '<div class="hsdev" role="radiogroup" aria-label="Your device">';
-  for (var i = 0; i < HSDEV.length; i++){ var on = dev === HSDEV[i][0]; h += '<button class="' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" ' + attr + '="hsdev" ' + (attr === 'data-sa' ? 'data-sk' : 'data-key') + '="' + HSDEV[i][0] + '">' + HSDEV[i][1] + '</button>'; }
+  for (var i = 0; i < HSDEV.length; i++){ if (HSDEV[i][0] === 'pc' && attr === 'data-sa' && hsGuess() !== 'pc') continue; var on = dev === HSDEV[i][0]; h += '<button class="' + (on ? 'on' : '') + '" role="radio" aria-checked="' + on + '" ' + attr + '="hsdev" ' + (attr === 'data-sa' ? 'data-sk' : 'data-key') + '="' + HSDEV[i][0] + '">' + HSDEV[i][1] + '</button>'; }
   return h + '</div>';
 }
 var HSSAFE = 'They stay on this device only. Now and then, copy your backup code: More, then Backup. One tap.';
 function hsPageHTML(w){
-  var dev = w.dev || hsGuess(), pc = dev === 'pc';
+  var guess = hsGuess(), dev = w.dev && !(w.dev === 'pc' && guess !== 'pc') ? w.dev : guess, pc = dev === 'pc', acct = typeof akOn === 'function' && akOn();
+  var gBtn = acct ? '<button class="acb gg" data-sa="akstart">Sign in with Google</button>' : '';
   if (w.hsNow && !pc){
     return '<div class="sp"></div>' + gsOrb(96, true) + '<h1 class="ctr" style="margin-top:34px">Now open Getby from your Home Screen</h1>' +
       '<p class="lead ctr">' + (dev === 'ios26' ? 'Set up there. You can close this tab.' : 'Pick up where you left off.') + '</p>' +
-      '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button><button class="lk" data-sa="go" data-sk="q0">Keep going here instead</button>';
+      '<div class="sp"></div><button class="gb gh" data-sa="hsnow" data-sk="0">Show the steps again</button>' +
+      (acct ? '<p class="xs ctr" style="margin-top:14px">Rather use an account?</p>' + gBtn : '');
   }
-  var h = '<p class="xs" style="margin-top:22px">Before your numbers</p><h1 style="margin-top:6px">' + (pc ? 'Keep Getby in this browser' : 'First, put Getby on your Home Screen') + '</h1>' +
-    '<p class="lead">' + HSLEAD[dev] + '</p>' + hsChipsHTML(dev, 'data-sa') +
+  var h = '<p class="xs" style="margin-top:22px">Before your numbers</p><h1 style="margin-top:6px">Keep your numbers safe</h1>' +
+    '<p class="lead">' + (acct ? 'Pick one to start. You can do both later.' : (pc ? 'Bookmark it and always open it here.' : 'Put Getby on your Home Screen first.')) + '</p>';
+  if (acct) h += '<div class="gpn pad hsopt"><b class="hsoh">Make a free account</b><p class="xs">Backs up by itself and works on any device. Optional. Delete it any time.</p>' + gBtn + '</div>' +
+    '<p class="hsor" aria-hidden="true"><span>or</span></p>';
+  h += '<div class="gpn pad hsopt"><b class="hsoh">' + (pc ? 'Keep Getby in this browser' : 'Add Getby to your Home Screen') + '</b>' +
+    '<p class="xs">' + (acct ? 'No account. Your numbers stay on this ' + (pc ? 'computer.' : 'phone.') + ' ' : '') + HSLEAD[dev] + '</p>' + hsChipsHTML(dev, 'data-sa') +
     (dev === 'ios26' || dev === 'ios' ? '<p class="xs hsnot">Not sure? Settings, General, About shows your iOS version.</p>' : '') +
     hsStepsHTML(HSSTEPS[dev]) + (HSNOTE[dev] ? '<p class="xs" style="margin-top:12px">' + HSNOTE[dev] + '</p>' : '') +
-    '<div class="hssafe"><b>Keep your numbers safe</b><p>' + HSSAFE + '</p></div>';
-  if (pc) return h + gsNav('q0', 'Got it', 'hi');
-  return h + '<div class="sp"></div><button class="gb" data-sa="hsnow" data-sk="1">I\'ll do it now</button><button class="gb gh" data-sa="go" data-sk="q0">Not now, keep going here</button>';
+    (pc ? '<button class="gb gh sm" style="margin-top:14px" data-sa="go" data-sk="q0">Done, keep going</button>' : '<button class="gb gh sm" style="margin-top:14px" data-sa="hsnow" data-sk="1">I added it</button>') + '</div>' +
+    '<div class="hssafe"><b>Your backup code</b><p>' + HSSAFE + '</p></div>';
+  return h + '<div class="sp"></div><button class="gb gh" data-sa="go" data-sk="hi">Back</button>';
 }
 /* Set up in the browser on a phone? A quiet card on Home offers the Home Screen, after the tour. On iOS 26 it shows how to move the numbers over. */
 function hsCardHTML(){
@@ -4682,6 +4731,7 @@ function pubClick(e){
   else if (a === 'ans'){ w.ans[clampInt(p[0], 0, 2, 0)] = clampInt(p[1], 0, 3, 0); }
   else if (a === 'hsdev'){ w.dev = gsPick(HSDEV, k, ''); }
   else if (a === 'hsnow'){ w.hsNow = k === '1'; top = true; }
+  else if (a === 'akstart' && typeof akUi === 'function'){ var au = akUi(); au.from = 'setup'; au.msg = ''; au.err = ''; au.step = 1; render(); window.scrollTo(0, 0); return; }
   else if (a === 'level'){ w.level = clampInt(k, 0, 2, 0); }
   else if (a === 'goal'){ w.goal.t = gsPick(GOALS, k, 'pay'); }
   else if (a === 'gamt'){ w.goal.a = clampInt(k, 1, 1000000, 100); }
@@ -4967,12 +5017,311 @@ setTimeout(pubRestore, 0);
 try { document.addEventListener('visibilitychange', function(){ if (document.hidden && S && S.setupDone) save(); }); } catch (e) {}
 document.body.addEventListener('input', pubInput);
 document.body.addEventListener('change', pubInput);
+/* ---------- Getby accounts (optional). Sign in with Google, one backup copy of the plan, sync between devices. ----------
+   Signed out, Getby makes no network calls at all. Google's sign-in script loads only when someone taps to sign in.
+   The phone stays the source of truth: the account is a backup and a sync. Server: BUDGET-APP worker/index.js. */
+var AK_KEY = 'getby_account_v1', AK_CID = '929282963557-g4vne9gr0i9kpa0r1q2lueojjcfuth0c.apps.googleusercontent.com';
+var AK_GSI = 'https://accounts.google.com/gsi/client', akTimer = null, akApplying = false, akGsiState = 0;
+
+function akOn(){
+  try { var h = String(location.hostname || ''); return h === 'getbymoney.com' || h === 'localhost'; } catch (e) { return false; }
+}
+function akGet(){
+  try { var a = JSON.parse(localStorage.getItem(AK_KEY) || 'null'); if (a && /^[a-f0-9]{64}$/.test(a.token)) return a; } catch (e) {}
+  return null;
+}
+function akSet(a){ try { if (a) localStorage.setItem(AK_KEY, JSON.stringify(a)); else localStorage.removeItem(AK_KEY); } catch (e) {} }
+function akUi(){ if (!ui.ak) ui.ak = { step: 0, from: '', err: '', busy: false, moving: 0, moved: false, name: '', del: false, msg: '' }; return ui.ak; }
+function akApi(method, path, body){
+  var a = akGet(), headers = { 'content-type': 'application/json' };
+  if (a) headers.authorization = 'Bearer ' + a.token;
+  return fetch(path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+    .then(function(r){ return r.json().then(function(j){ return { status: r.status, body: j }; }, function(){ return { status: r.status, body: {} }; }); });
+}
+function akLost(){ akSet(null); var u = akUi(); u.msg = 'You were signed out. Your numbers are still on this device.'; }
+function akAgo(t){
+  if (!t) return 'not yet';
+  var m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+  var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+  var d = Math.round(h / 24); return d + (d === 1 ? ' day ago' : ' days ago');
+}
+
+/* ---- sync ---- */
+/* Whenever one copy replaces another, the replaced one is kept here and can be brought back from the Account page. */
+var AK_OTHER = 'getby_account_other_v1';
+function akStash(data){ try { localStorage.setItem(AK_OTHER, JSON.stringify({ at: Date.now(), data: data })); return true; } catch (e) { return false; } }
+function akOther(){ try { var o = JSON.parse(localStorage.getItem(AK_OTHER) || 'null'); return o && typeof o.data === 'string' ? o : null; } catch (e) { return null; } }
+function akPlan(){ return JSON.stringify(S); }
+function akPush(force){
+  var a = akGet();
+  if (!a || a.off || !S || !S.setupDone) return Promise.resolve(false);
+  return akApi('PUT', '/api/plan', { data: akPlan(), base: a.ver || 0, force: !!force }).then(function(r){
+    var b = akGet(); if (!b) return false;
+    if (r.status === 200){ b.ver = r.body.ver; b.at = r.body.updated; b.dirty = false; akSet(b); return true; }
+    if (r.status === 401){ akLost(); render(); return false; }
+    if (r.status === 409 && !force) return akApi('GET', '/api/plan').then(function(g){
+      /* Another device saved first. Keep its copy restorable, then save the change just made here. */
+      if (g.status !== 200 || !akStash(g.body.data)) return false;
+      var c = akGet(); if (!c) return false;
+      c.ver = g.body.ver; akSet(c);
+      return akPush(true);
+    });
+    return false;
+  }, function(){ return false; });
+}
+function akDirty(){
+  if (akApplying) return;
+  var a = akGet(); if (!a || a.off) return;
+  if (!a.dirty){ a.dirty = true; akSet(a); }
+  if (akTimer) clearTimeout(akTimer);
+  akTimer = setTimeout(function(){ akTimer = null; akPush(false); }, 2500);
+}
+function akAdopt(data, ver, at){
+  var got = JSON.parse(data);
+  if (!got || !Array.isArray(got.months) || !got.months.length) return false;
+  if (S && S.setupDone && akPlan() !== data && !akStash(akPlan())) return false;
+  akApplying = true;
+  try { S = normalize(got); S.setupDone = true; ui.w = null; save(); } finally { akApplying = false; }
+  var a = akGet(); if (a){ a.ver = ver; a.at = at; a.dirty = false; akSet(a); }
+  try { localStorage.removeItem(SETUP_KEY); } catch (e) {}
+  return true;
+}
+/* On open: bring in a newer copy from another device, or send ours if it changed while offline. */
+function akOpen(){
+  var a = akGet(); if (!a || a.off || !akOn()) return;
+  akApi('GET', '/api/plan').then(function(r){
+    var b = akGet(); if (!b) return;
+    if (r.status === 401){ akLost(); render(); return; }
+    if (r.status === 404){ if (S.setupDone) akPush(true); return; }
+    if (r.status !== 200) return;
+    if (r.body.ver > (b.ver || 0) && !b.dirty){ if (akAdopt(r.body.data, r.body.ver, r.body.updated)) render(); }
+    else if (b.dirty || r.body.ver < (b.ver || 0)) akPush(false);
+  }, function(){});
+}
+
+/* ---- Google's own button ---- */
+function akLoadGsi(cb){
+  if (typeof google !== 'undefined' && google.accounts && google.accounts.id){ cb(true); return; }
+  if (akGsiState === 1){ setTimeout(function(){ akLoadGsi(cb); }, 200); return; }
+  if (!document.createElement){ cb(false); return; }
+  akGsiState = 1;
+  var s = document.createElement('script');
+  s.src = AK_GSI; s.async = true;
+  s.onload = function(){ akGsiState = 2; cb(true); };
+  s.onerror = function(){ akGsiState = 0; cb(false); };
+  document.head.appendChild(s);
+}
+function akMount(){
+  var el = document.getElementById('akg'); if (!el) return;
+  akLoadGsi(function(ok){
+    var box = document.getElementById('akg'); if (!box) return;
+    if (!ok){ box.innerHTML = '<p class="xs ctr">Could not reach Google. Check your connection and try again.</p>'; return; }
+    try {
+      google.accounts.id.initialize({ client_id: AK_CID, callback: akCred, ux_mode: 'popup', auto_select: false, itp_support: true, use_fedcm_for_button: true });
+      google.accounts.id.renderButton(box, { type: 'standard', theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', width: Math.min(340, Math.max(220, box.clientWidth || 300)) });
+    } catch (e) { box.innerHTML = '<p class="xs ctr">Google sign-in did not load. Try again in a moment.</p>'; }
+  });
+}
+function akCred(resp){
+  var u = akUi(); u.busy = true; u.err = ''; render();
+  akApi('POST', '/api/signin', { credential: resp && resp.credential }).then(function(r){
+    u.busy = false;
+    if (r.status !== 200){ u.err = 'Sign-in did not work. Try again.'; render(); return; }
+    akSet({ token: r.body.token, name: r.body.name || '', email: r.body.email || '', ver: 0, at: 0, dirty: false });
+    u.name = r.body.name || '';
+    var p = r.body.plan;
+    if (p && !S.setupDone){
+      /* A new device: bring the saved plan straight in. */
+      akApi('GET', '/api/plan').then(function(g){
+        if (g.status === 200 && akAdopt(g.body.data, g.body.ver, g.body.updated)){ u.step = 5; u.moved = true; ui.tab = 'home'; }
+        else u.step = 3;
+        render();
+      }, function(){ u.err = 'Signed in, but the plan did not load. Try again.'; render(); });
+      return;
+    }
+    if (p && S.setupDone){ u.step = 6; render(); return; }
+    u.step = 3; render();
+  }, function(){ u.busy = false; u.err = 'No connection. Your numbers are safe on this device.'; render(); });
+}
+
+/* ---- the screens (dots on every one, one thing per screen) ---- */
+function akScreen(){
+  var u = akUi(), a = akGet(), st = u.step, h = '<div class="gs acs">' + gsDots(Math.min(st, 5), 5);
+  if (st === 1){
+    return h + '<div style="margin-top:34px">' + gsOrb(64) + '</div><h1 class="ctr" style="margin-top:30px">Keep your numbers on every device</h1>' +
+      '<ul class="acl"><li>Backs up by itself</li><li>Works on your phone and computer</li><li>Delete it any time</li></ul>' +
+      '<p class="xs ctr" style="margin-top:16px">Getby stays free. You never need an account to use it.</p><div class="sp"></div>' +
+      (u.busy ? '<p class="lead ctr" role="status">Signing you in&hellip;</p>' : '<div id="akg" class="akg" aria-label="Sign in with Google"></div>') +
+      (u.err ? '<p class="err ctr">' + esc(u.err) + '</p>' : '') +
+      '<p class="xs ctr" style="margin-top:10px">Google opens its own sign-in. Getby never sees your password. <a href="/privacy">Privacy</a></p>' +
+      '<button class="lk" data-act="ak" data-key="close">Not now</button></div>';
+  }
+  if (st === 3){
+    return h + '<h1>What should we call you?</h1><p class="lead">Google shared this name. Change it or skip.</p>' +
+      '<input class="gin t" type="text" autocomplete="off" maxlength="40" aria-label="Your name" value="' + esc(u.name) + '" data-akf="name">' +
+      '<div class="sp"></div><button class="gb" data-act="ak" data-key="name">Next</button><button class="lk" data-act="ak" data-key="skipname">Skip</button></div>';
+  }
+  if (st === 4){
+    var n = akCounts(), rows = [n.bills + (n.bills === 1 ? ' bill' : ' bills'), n.months + (n.months === 1 ? ' month planned' : ' months planned'), 'Balance ' + money(n.bal)];
+    h += '<h1>Bring the numbers from this phone?</h1><p class="lead">They go into your account. They stay on this phone too.</p><div class="gpn acmv">';
+    for (var i = 0; i < rows.length; i++) h += '<div class="br' + (u.moving > i ? ' done' : '') + '"><span><b>' + rows[i] + '</b></span><em aria-hidden="true">' + (u.moving > i ? '&#10003;' : '') + '</em></div>';
+    h += '</div>';
+    if (u.err) h += '<p class="err">' + esc(u.err) + '</p>';
+    if (u.moving) return h + '<p class="xs" style="margin-top:14px" role="status">Saved as it goes. If the signal drops, nothing is lost.</p><div class="sp"></div></div>';
+    return h + '<div class="sp"></div><button class="gb" data-act="ak" data-key="move">Yes, bring them</button><button class="gb gh" data-act="ak" data-key="keep">Not now</button></div>';
+  }
+  if (st === 6){
+    return h + '<h1>Your account already has a plan</h1><p class="lead">It was saved from another device. Which one should Getby use?</p><div class="sp"></div>' +
+      (u.err ? '<p class="err">' + esc(u.err) + '</p>' : '') +
+      '<button class="gb" data-act="ak" data-key="usecloud">Use my account&rsquo;s plan</button><button class="gb gh" data-act="ak" data-key="usehere">Keep this phone&rsquo;s plan</button>' +
+      '<p class="xs ctr" style="margin-top:12px">Copy your backup code first if you are not sure. More, then Backup.</p></div>';
+  }
+  var nm = a && a.name ? ', ' + esc(a.name) : '';
+  if (!S.setupDone) return h + '<div style="margin-top:44px">' + gsOrb(110, true) + '</div><h1 class="ctr" style="margin-top:36px">You are signed in' + nm + '</h1>' +
+    '<p class="lead ctr">Now a few questions to build your plan. It backs up by itself as you go.</p>' +
+    '<div class="sp"></div><button class="gb" data-act="ak" data-key="close">Set up my plan</button></div>';
+  return h + '<div style="margin-top:44px">' + gsOrb(110, true) + '</div><h1 class="ctr" style="margin-top:36px">You are signed in' + nm + '</h1>' +
+    '<p class="lead ctr">' + (u.moved ? 'Your plan backs up by itself. Last backup: just now.' : 'Your numbers stay on this phone. Turn on backup any time in More, then Account.') + '</p>' +
+    '<div class="sp"></div><button class="gb" data-act="ak" data-key="close">Back to my money</button></div>';
+}
+function akCounts(){
+  var c = S.currentMonthIdx || 0, m = S.months[c] || { bills: [] }, n = 0, seen = {};
+  for (var i = 0; i < m.bills.length; i++){ var k = String(m.bills[i].n).trim().toLowerCase(); if (k && !seen[k] && k !== EVERY.toLowerCase()){ seen[k] = 1; n++; } }
+  return { bills: n, months: S.months.length - c, bal: liveBalance(S, calc(S)) };
+}
+function akTake(app){
+  var u = akUi(), de = document.documentElement;
+  if (!u.step) return false;
+  if (de && de.setAttribute) de.setAttribute('data-setup', '1');
+  app.innerHTML = akScreen();
+  var kpEl = document.getElementById('kp'); if (kpEl) kpEl.innerHTML = '';
+  var nv = document.getElementById('nav'); if (nv) nv.innerHTML = '';
+  if (u.step === 1 && !u.busy) setTimeout(akMount, 0);
+  return true;
+}
+function akGo(st){ var u = akUi(); u.step = st; u.err = ''; if (window.scrollTo) window.scrollTo(0, 0); }
+function akMove(){
+  var u = akUi(), fast = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  u.moving = 1; u.err = ''; render();
+  akPush(false).then(function(ok){
+    if (!ok){ u.moving = 0; u.err = 'That did not save. Check your connection and try again.'; render(); return; }
+    var tick = function(){
+      if (u.step !== 4) return;
+      u.moving++;
+      if (u.moving > 3){ u.moved = true; u.moving = 0; akGo(5); }
+      render();
+      if (u.moving) setTimeout(tick, fast ? 60 : 320);
+    };
+    setTimeout(tick, fast ? 60 : 320);
+  });
+}
+
+/* ---- Account page in More ---- */
+function akPageHTML(){
+  var a = akGet(), u = akUi(), h = subHead('Account');
+  if (!a){
+    return h + '<div class="pn card acc"><div class="acm" aria-hidden="true"></div><h3>Keep your numbers on every device</h3>' +
+      '<p>Sign in with Google and Getby backs up by itself. Optional, free, and you can delete it any time.</p>' +
+      (u.msg ? '<p class="err">' + esc(u.msg) + '</p>' : '') +
+      '<button class="acb gg" data-act="ak" data-key="start">Sign in with Google</button>' +
+      '<p class="xs" style="margin-top:12px"><a href="/privacy">What is stored and why</a></p></div>';
+  }
+  h += '<div class="pn card acc"><h3>Signed in' + (a.name ? ' as ' + esc(a.name) : '') + '</h3><p>' + esc(a.email || 'Google account') + '</p>' +
+    '<p>' + (a.off ? 'Backup is off. Your numbers are only on this device.' : 'Backs up by itself. Last backup: ' + akAgo(a.at) + (a.dirty ? ' (a newer change is waiting to send)' : '') + '.') + '</p>' +
+    (u.msg ? '<div class="msg ok">' + esc(u.msg) + '</div>' : '') +
+    '<button class="btn pri" data-act="ak" data-key="' + (a.off ? 'syncon' : 'now') + '">' + (a.off ? 'Turn on backup' : 'Back up now') + '</button>' +
+    '<button class="btn ghost" data-act="ak" data-key="out" style="margin-top:8px">Sign out</button></div>';
+  if (akOther()) h += '<div class="pn card"><h3>Bring back the other copy</h3><p class="xs">Two copies of your plan were different, so Getby kept the one it replaced ' + akAgo(akOther().at) + '. Switching keeps the current one here too.</p>' +
+    '<button class="btn ghost" data-act="ak" data-key="other">Switch to the other copy</button></div>';
+  h += '<div class="pn card"><h3>Delete my account</h3><p class="xs">Removes your account and the copy stored in it, for good. Your numbers stay on this device.</p>' +
+    (u.del ? '<div class="tt"><button class="btn ghost" data-act="ak" data-key="delno">Cancel</button><button class="btn go" data-act="ak" data-key="del">Tap again to delete</button></div>'
+           : '<button class="btn ghost" data-act="ak" data-key="delarm">Delete my account and data</button>') + '</div>';
+  return h + '<p class="xs" style="margin:10px 4px"><a href="/privacy">Privacy</a></p>';
+}
+function akCardHTML(){
+  if (!akOn() || akGet() || !S || !S.setupDone || !S.tourOff) return '';
+  var no = clampInt(S.akNo, 0, 9, 0), last = dnOfIso(S.akNoAt);
+  if (last != null && todayDn() - last < (no >= 2 ? 30 : 7)) return '';
+  var st = dnOfIso(S.startAt); if (st == null || todayDn() - st < 7) return '';
+  return '<div class="pn card acc"><div class="acm" aria-hidden="true"></div><h3>Keep this plan safe.</h3><p>Sign in to back it up and use it on any device.</p>' +
+    '<button class="acb gg" data-act="ak" data-key="start">Sign in with Google</button><button class="acn" data-act="ak" data-key="no">Not now</button></div>';
+}
+
+/* ---- wiring into the app ---- */
+var akTip0 = tipHTML;
+tipHTML = function(){
+  if (!akOn()) return akTip0();
+  var base = akTip0(), card = akCardHTML();
+  return card && base.indexOf('Copy your backup code</h3>') < 0 && base.indexOf('Home Screen') < 0 ? card + base : base;
+};
+var akMore0 = moreExtraHTML;
+moreExtraHTML = function(){ if (ui.more === 'acct' && akOn()) return akPageHTML(); return akMore0(); };
+var akMirror0 = pubMirror;
+pubMirror = function(){ akMirror0(); if (S && S.setupDone) akDirty(); };
+var akAct0 = pubAct;
+pubAct = function(act, key){
+  if (act !== 'ak') return akAct0(act, key);
+  var u = akUi();
+  if (key === 'start'){ u.from = ui.tab; u.msg = ''; akGo(1); }
+  else if (key === 'close'){ u.step = 0; u.busy = false; if (!S.setupDone && ui.w && akGet() && (ui.w.step === 'hi' || ui.w.step === 'home')){ ui.w.step = 'q0'; gsSave(); } if (window.scrollTo) window.scrollTo(0, 0); }
+  else if (key === 'skipname'){ akGo(S.setupDone ? 4 : 5); }
+  else if (key === 'name'){
+    var a = akGet(), nm = String(u.name || '').trim().slice(0, 40);
+    if (a && nm !== a.name){ a.name = nm; akSet(a); akApi('POST', '/api/name', { name: nm }).then(function(){}, function(){}); }
+    akGo(S.setupDone ? 4 : 5);
+  }
+  else if (key === 'move'){ var am = akGet(); if (am){ am.off = false; akSet(am); } akMove(); return true; }
+  else if (key === 'keep'){ var ak = akGet(); if (ak){ ak.off = true; akSet(ak); } u.moved = false; akGo(5); }
+  else if (key === 'usecloud'){
+    akApi('GET', '/api/plan').then(function(g){
+      if (g.status === 200 && akAdopt(g.body.data, g.body.ver, g.body.updated)){ u.moved = true; akGo(5); }
+      else u.err = 'That did not load. Try again.';
+      render();
+    }, function(){ u.err = 'No connection. Try again.'; render(); });
+    return true;
+  }
+  else if (key === 'usehere'){ akGo(4); }
+  else if (key === 'now' || key === 'syncon'){
+    var an = akGet(); if (an){ an.off = false; akSet(an); }
+    u.msg = 'Backing up...';
+    akPush(false).then(function(ok){ u.msg = ok ? 'Backed up just now.' : 'That did not send. It will try again later.'; render(); });
+  }
+  else if (key === 'out'){
+    akApi('POST', '/api/signout').then(function(){}, function(){});
+    akSet(null); u.msg = 'Signed out. Your numbers are still on this device.';
+  }
+  else if (key === 'other'){
+    var o = akOther(), ao = akGet();
+    if (o && ao && akAdopt(o.data, ao.ver, ao.at)){ u.msg = 'Switched. The copy you had is kept here.'; akDirty(); }
+    else u.msg = 'That copy could not be opened. Nothing changed.';
+  }
+  else if (key === 'delarm'){ u.del = true; }
+  else if (key === 'delno'){ u.del = false; }
+  else if (key === 'del'){
+    u.del = false;
+    akApi('DELETE', '/api/account').then(function(r){
+      if (r.status === 200 || r.status === 401){ akSet(null); u.msg = 'Your account is deleted. Your numbers are still on this device.'; }
+      else u.msg = 'That did not work. Try again.';
+      render();
+    }, function(){ u.msg = 'No connection. Try again.'; render(); });
+  }
+  else if (key === 'no'){ S.akNo = clampInt(S.akNo, 0, 9, 0) + 1; S.akNoAt = isoOf(todayDn()); save(); }
+  render();
+  return true;
+};
+document.body.addEventListener('input', function(e){
+  var el = e.target;
+  if (el && el.getAttribute && el.getAttribute('data-akf') === 'name') akUi().name = String(el.value || '').slice(0, 40);
+});
+setTimeout(akOpen, 0);
 
 boot();
 
 if (typeof module !== 'undefined' && module){
   module.exports = {
-    pubRestore: pubRestore, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
+    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
     STORAGE_KEY: STORAGE_KEY, DATA_VERSION: DATA_VERSION, DEFAULTS: DEFAULTS, RAW_DEFAULTS: RAW_DEFAULTS,
     getS: function(){ return S; }, setS: function(s){ S = s; }, ui: ui,
     load: load, save: save, normalize: normalize, calc: calc, liveBalance: liveBalance, vals: vals,
