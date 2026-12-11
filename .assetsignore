@@ -1,9 +1,10 @@
 .git
 .github
 .assetsignore
+.wrangler
 wrangler.jsonc
+worker
 CLAUDE.md
 README.md
 test.js
 node_modules
-.wrangler
