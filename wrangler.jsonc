@@ -6,6 +6,8 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "getby-accounts", "database_id": "7ad735c1-ca91-41e1-927f-a8fa8f347853" }
   ],
+  "send_email": [{ "name": "MAIL" }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "routes": [
     { "pattern": "getbymoney.com", "custom_domain": true },
     { "pattern": "www.getbymoney.com", "custom_domain": true }
