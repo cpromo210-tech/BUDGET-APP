@@ -11,7 +11,10 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT, name TEXT, created INTEGER, seen INTEGER)'),
     db.prepare('CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created INTEGER, seen INTEGER)'),
     db.prepare('CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS plans (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL, updated INTEGER NOT NULL)')
+    db.prepare('CREATE TABLE IF NOT EXISTS plans (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL, updated INTEGER NOT NULL)'),
+    db.prepare("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, user_id TEXT, created INTEGER NOT NULL, kind TEXT, msg TEXT NOT NULL, contact TEXT, info TEXT, plan TEXT, status TEXT NOT NULL DEFAULT 'new', reply TEXT, replied INTEGER, ip TEXT)"),
+    db.prepare('CREATE INDEX IF NOT EXISTS reports_created ON reports(created)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY)')
   ]);
   ready = true;
 }
@@ -35,6 +38,83 @@ async function verifyGoogle(credential, fetcher) {
   return { id: 'g:' + t.sub, email: String(t.email || '').slice(0, 200), name: String(t.given_name || t.name || '').slice(0, 60) };
 }
 
+// ---- problem reports ----
+// Anyone may send one, signed in or not. Only people listed in the admins table can read them.
+const DAY = 86400000, KINDS = ['numbers', 'broken', 'idea', 'other'], STATUS = ['new', 'looking', 'fixed'];
+const PLAN_DAYS = 30, REPORT_DAYS = 180, PER_IP = 8, PER_DAY = 300;
+const text = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
+async function isAdmin(db, id) { return !!(await db.prepare('SELECT user_id FROM admins WHERE user_id = ?').bind(id).first()); }
+function newId() { const s = '23456789ABCDEFGHJKMNPQRSTVWXYZ'; return [...crypto.getRandomValues(new Uint8Array(6))].map(b => s[b % s.length]).join(''); }
+
+async function addReport(req, env, db, u, ctx) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
+  const msg = text(b && b.msg, 2000);
+  if (msg.length < 3) return json({ error: 'empty' }, 400);
+  const now = Date.now();
+  // A one-day fingerprint of the connection, only to stop floods. The address itself is never stored.
+  const ip = (await sha(Math.floor(now / DAY) + '|' + (req.headers.get('cf-connecting-ip') || ''))).slice(0, 24);
+  const mine = await db.prepare('SELECT COUNT(*) AS n FROM reports WHERE ip = ? AND created > ?').bind(ip, now - DAY).first();
+  const all = await db.prepare('SELECT COUNT(*) AS n FROM reports WHERE created > ?').bind(now - DAY).first();
+  if (mine.n >= PER_IP || all.n >= PER_DAY) return json({ error: 'many' }, 429);
+  let info = ''; try { info = JSON.stringify(b.info || {}).slice(0, 6000); } catch (e) {}
+  let plan = null;
+  if (typeof b.plan === 'string' && b.plan.length <= MAX_PLAN) { try { const s = JSON.parse(b.plan); if (s && Array.isArray(s.months)) plan = b.plan; } catch (e) {} }
+  const kind = KINDS.includes(b.kind) ? b.kind : 'other', id = newId(), key = hex(crypto.getRandomValues(new Uint8Array(16)));
+  await db.prepare('INSERT INTO reports (id, key_hash, user_id, created, kind, msg, contact, info, plan, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(id, await sha(key), u ? u.id : null, now, kind, msg, text(b.contact, 120), info, plan, ip).run();
+  // Keep the promise on the privacy page: numbers go after 30 days, whole reports after 180.
+  await db.prepare('UPDATE reports SET plan = NULL WHERE plan IS NOT NULL AND created < ?').bind(now - PLAN_DAYS * DAY).run();
+  await db.prepare('UPDATE reports SET ip = NULL WHERE ip IS NOT NULL AND created < ?').bind(now - DAY).run();
+  await db.prepare('DELETE FROM reports WHERE created < ?').bind(now - REPORT_DAYS * DAY).run();
+  const mail = tellOwner(env, { id, kind, msg, hasPlan: !!plan });
+  if (ctx && ctx.waitUntil) ctx.waitUntil(mail); else await mail;
+  return json({ id, key });
+}
+// An email to the owner. Both settings live in Cloudflare, never in this public file. No numbers and no contact details go in the email.
+async function tellOwner(env, r) {
+  if (!env.MAIL || !env.OWNER_EMAIL) return;
+  try {
+    const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+    const from = 'reports@getbymoney.com', names = { numbers: 'Numbers look wrong', broken: 'Something is broken', idea: 'Idea', other: 'Other' };
+    const body = r.msg + '\n\n' + (r.hasPlan ? 'They included their numbers.' : 'They did not include their numbers.') + '\nRead it and reply in Getby: More, then Reports.\nReport ' + r.id + '\n';
+    const raw = ['From: Getby <' + from + '>', 'To: <' + env.OWNER_EMAIL + '>', 'Subject: =?utf-8?B?' + b64('Getby report: ' + names[r.kind]) + '?=',
+      'Message-ID: <' + r.id + '.' + Date.now() + '@getbymoney.com>', 'Date: ' + new Date().toUTCString(), 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
+      b64(body).replace(/(.{76})/g, '$1\r\n')].join('\r\n');
+    const { EmailMessage } = await import('cloudflare:email');
+    await env.MAIL.send(new EmailMessage(from, env.OWNER_EMAIL, raw));
+  } catch (e) { console.log('mail failed', e && e.message); }
+}
+// The person who sent a report checks on it with the private key their app kept.
+async function reportStatus(req, db) {
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
+  const out = [];
+  for (const x of (Array.isArray(b && b.items) ? b.items : []).slice(0, 10)) {
+    if (!x || typeof x.id !== 'string' || typeof x.key !== 'string') continue;
+    const r = await db.prepare('SELECT id, status, reply, replied FROM reports WHERE id = ? AND key_hash = ?').bind(x.id.slice(0, 12), await sha(x.key.slice(0, 64))).first();
+    if (r) out.push({ id: r.id, status: r.status, reply: r.reply || '', replied: r.replied || 0 });
+  }
+  return json({ items: out });
+}
+async function inbox(req, db, path, method) {
+  if (path === '/api/inbox' && method === 'GET') {
+    const r = await db.prepare('SELECT id, created, kind, msg, contact, info, status, reply, replied, user_id IS NOT NULL AS signed, plan IS NOT NULL AS has_plan FROM reports ORDER BY created DESC LIMIT 100').bind().all();
+    return json({ items: r.results });
+  }
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
+  const id = String(b && b.id || '').slice(0, 12);
+  if (path === '/api/inbox/plan' && method === 'POST') {
+    const r = await db.prepare('SELECT plan FROM reports WHERE id = ?').bind(id).first();
+    return r && r.plan ? json({ plan: r.plan }) : json({ none: true }, 404);
+  }
+  if (path === '/api/inbox' && method === 'POST') {
+    if (STATUS.includes(b.status)) await db.prepare('UPDATE reports SET status = ? WHERE id = ?').bind(b.status, id).run();
+    if (typeof b.reply === 'string') await db.prepare('UPDATE reports SET reply = ?, replied = ? WHERE id = ?').bind(text(b.reply, 2000), Date.now(), id).run();
+    return json({ ok: true });
+  }
+  if (path === '/api/inbox' && method === 'DELETE') { await db.prepare('DELETE FROM reports WHERE id = ?').bind(id).run(); return json({ ok: true }); }
+  return json({ error: 'none' }, 404);
+}
+
 async function who(req, db) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get('authorization') || '');
   if (!m) return null;
@@ -45,7 +125,7 @@ async function who(req, db) {
   return { id: s.user_id, hash: await sha(m[1]) };
 }
 
-export async function api(req, env, url, fetcher = fetch) {
+export async function api(req, env, url, fetcher = fetch, ctx = null) {
   const db = env.DB;
   await schema(db);
   const path = url.pathname, method = req.method;
@@ -63,12 +143,21 @@ export async function api(req, env, url, fetcher = fetch) {
     const token = hex(crypto.getRandomValues(new Uint8Array(32)));
     await db.prepare('INSERT INTO sessions (hash, user_id, created, seen) VALUES (?, ?, ?, ?)').bind(await sha(token), g.id, now, now).run();
     const p = await db.prepare('SELECT ver, updated FROM plans WHERE user_id = ?').bind(g.id).first();
-    return json({ token, name: old ? old.name : g.name, email: g.email, plan: p ? { ver: p.ver, updated: p.updated } : null });
+    return json({ token, name: old ? old.name : g.name, email: g.email, admin: await isAdmin(db, g.id), plan: p ? { ver: p.ver, updated: p.updated } : null });
   }
 
   const u = await who(req, db);
+  if (path === '/api/report' && method === 'POST') return addReport(req, env, db, u, ctx);
+  if (path === '/api/report/status' && method === 'POST') return reportStatus(req, db);
   if (!u) return json({ error: 'signin' }, 401);
 
+  // Everyone who is not an admin gets the same answer as for a page that does not exist.
+  if (path.startsWith('/api/inbox')) return (await isAdmin(db, u.id)) ? inbox(req, db, path, method) : json({ error: 'none' }, 404);
+  if (path === '/api/me' && method === 'GET') {
+    const admin = await isAdmin(db, u.id);
+    const n = admin ? await db.prepare("SELECT COUNT(*) AS n FROM reports WHERE status = 'new'").bind().first() : null;
+    return json({ admin, fresh: n ? n.n : 0 });
+  }
   if (path === '/api/name' && method === 'POST') {
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
     await db.prepare('UPDATE users SET name = ? WHERE id = ?').bind(String(body && body.name || '').slice(0, 60), u.id).run();
@@ -100,6 +189,7 @@ export async function api(req, env, url, fetcher = fetch) {
   if (path === '/api/account' && method === 'DELETE') {
     await db.batch([
       db.prepare('DELETE FROM plans WHERE user_id = ?').bind(u.id),
+      db.prepare('DELETE FROM reports WHERE user_id = ?').bind(u.id),
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(u.id),
       db.prepare('DELETE FROM users WHERE id = ?').bind(u.id)
     ]);
@@ -109,10 +199,10 @@ export async function api(req, env, url, fetcher = fetch) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
-    try { return await api(req, env, url); }
+    try { return await api(req, env, url, fetch, ctx); }
     catch (e) { return json({ error: 'server' }, 500); }
   }
 };
