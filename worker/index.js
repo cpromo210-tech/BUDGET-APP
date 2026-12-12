@@ -83,12 +83,15 @@ export async function api(req, env, url, fetcher = fetch) {
     const data = body && body.data;
     if (typeof data !== 'string' || !data || data.length > MAX_PLAN) return json({ error: 'size' }, 413);
     try { const s = JSON.parse(data); if (!s || !Array.isArray(s.months)) throw 0; } catch (e) { return json({ error: 'plan' }, 400); }
-    const cur = await db.prepare('SELECT ver FROM plans WHERE user_id = ?').bind(u.id).first();
-    if (cur && !body.force && cur.ver !== Number(body.base)) return json({ error: 'newer', ver: cur.ver }, 409);
-    const ver = (cur ? cur.ver : 0) + 1, now = Date.now();
-    await db.prepare('INSERT INTO plans (user_id, data, ver, updated) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, ver = excluded.ver, updated = excluded.updated')
-      .bind(u.id, data, ver, now).run();
-    return json({ ver, updated: now });
+    // One atomic step: it only writes if the plan is still the version this device last saw.
+    const now = Date.now(), force = body.force ? 1 : 0, base = Number(body.base) || 0;
+    const done = await db.prepare('INSERT INTO plans (user_id, data, ver, updated) VALUES (?, ?, 1, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, ver = plans.ver + 1, updated = excluded.updated WHERE plans.ver = ? OR ? = 1 RETURNING ver')
+      .bind(u.id, data, now, base, force).first();
+    if (!done){
+      const cur = await db.prepare('SELECT ver FROM plans WHERE user_id = ?').bind(u.id).first();
+      return json({ error: 'newer', ver: cur ? cur.ver : 0 }, 409);
+    }
+    return json({ ver: done.ver, updated: now });
   }
   if (path === '/api/signout' && method === 'POST') {
     await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(u.hash).run();
