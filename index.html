@@ -950,6 +950,16 @@ html[data-skin="w"][data-tab="more"]:not([data-setup]) main:before{top:calc(var(
 @media (min-width:700px){html[data-skin="w"] main:before{left:calc(50% - 320px);right:calc(50% - 320px)}}
 html[data-skin="w"] #hero.mini{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
 
+/* Obsidian: the same sheet, flat. No glow, no frosted glass. The chosen color shows in the money signs, the sheet's top edge and the plus ring. */
+html[data-skin="w"][data-flat]{--flatA:var(--iceA);--fx-tint:#141416;--fx-blur:0px;--fx-sat:100%;--fx-line:rgba(255,255,255,.12)}
+html[data-skin="w"][data-flat] body:before{display:none}
+html[data-skin="w"][data-flat] #hero .bal sup,html[data-skin="w"][data-flat] #hero .bal small{color:rgb(var(--flatA))}
+html[data-skin="w"][data-flat]:not([data-setup]) main:before{box-shadow:inset 0 1px 0 rgba(var(--flatA),.7)}
+html[data-skin="w"][data-flat][data-sheet="day"]{--sheet:#fff;--card:transparent;--cardLine:rgba(12,12,14,.13)}
+html[data-skin="w"][data-flat][data-sheet="night"]{--sheet:#000;--card:transparent;--cardLine:rgba(255,255,255,.15)}
+html[data-skin="w"][data-flat] .fab.fx-glass{border-color:rgba(var(--flatA),.75);box-shadow:none}
+html[data-skin="w"][data-flat] .fx-glass,html[data-skin="w"][data-flat] .fx-bend-glass{box-shadow:none}
+
 /* Day: ink on paper inside the sheet only */
 html[data-skin="w"][data-sheet="day"]:not([data-setup]) main{--text:#0c0c0e;--mute:#5b5b63;--dim:#6c6c75;--wA:12,12,14;--kA:255,255,255;--glass:#fff;--glass2:#fff;
   --line:rgba(12,12,14,.09);--hair:rgba(12,12,14,.1);--field:rgba(12,12,14,.05);--ice:#0c0c0e;--iceA:12,12,14;--oBgA:255,255,255;
@@ -1321,7 +1331,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B23';
+var DATA_VERSION = 'Getby B23.1';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1954,21 +1964,25 @@ function commitDesc(key){
   return '';
 }
 var GROW_NAME = { debts: 'Debt', goals: 'Goal', assets: 'Account', holds: 'Investment', chk: 'Checking' };
-var prefs = { motion: true, theme: 'ice', style: 'a', sheet: 'day' };
-var STYLES = [['n', 'New', 'A light or dark sheet, frosted bar, 9 colors', 'black'], ['o', 'Black glass', 'Glow, big numbers, 9 colors', 'black'], ['a', 'Obsidian', 'Black, white, hairlines', 'silver']];
+var prefs = { motion: true, theme: 'black', style: 'n', sheet: 'day' };
+/* Two looks on the same light or dark sheet, with the same 9 colors: Black glass (glow, frosted bar) and Obsidian (flat, fine lines) */
+var STYLES = [['n', 'Black glass', 'Soft glow, frosted bar', 'black'], ['f', 'Obsidian', 'Flat black, fine lines, no glow', 'black']];
 var PREVIEW = false;
 function applyStyle(){
   var el = document.documentElement;
   if (!el || !el.setAttribute) return;
-  /* The New look is built on Black glass: same base, plus the sheet */
-  el.setAttribute('data-style', prefs.style === 'n' ? 'o' : prefs.style);
-  if (prefs.style === 'n'){ el.setAttribute('data-skin', 'w'); el.setAttribute('data-sheet', prefs.sheet === 'night' ? 'night' : 'day'); }
+  /* Both looks are built on the Black glass base plus the sheet. Obsidian adds data-flat. */
+  el.setAttribute('data-style', isNew() ? 'o' : prefs.style);
+  if (isNew()){ el.setAttribute('data-skin', 'w'); el.setAttribute('data-sheet', prefs.sheet === 'night' ? 'night' : 'day'); }
   else if (el.removeAttribute){ el.removeAttribute('data-skin'); el.removeAttribute('data-sheet'); }
+  if (prefs.style === 'f') el.setAttribute('data-flat', ''); else if (el.removeAttribute) el.removeAttribute('data-flat');
 }
 function savePrefs(){ try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
 var THEME_ORDER = ['ice', 'sand', 'violet', 'silver'];
 var CC_ORDER = ['noir', 'platinum', 'oxidized', 'blue', 'bordeaux', 'aubergine', 'teal', 'coral'];
 var O_ORDER = ['black'].concat(CC_ORDER);
+/* Old Obsidian colors find their nearest match among the 9 */
+var OLD_COLOR = { ice: 'blue', sand: 'noir', violet: 'aubergine', silver: 'platinum' };
 var ORBS = { black: ['#ffffff','#cfd6ff','#f3d6ff','#ffe6cf'], noir: ['#f3deb0','#ffc79a','#e9b7d6','#fff1d0'], platinum: ['#d7e6ee','#a9c4ff','#e2d2ff','#ffffff'], oxidized: ['#b9d6c8','#9fc4e6','#e6e0b8','#ffffff'],
   blue: ['#7aa2ff','#b79bff','#8fe0ff','#ffffff'], bordeaux: ['#e3a3ad','#ffbf9e','#d9a8e6','#fff0ea'], aubergine: ['#c9a6e6','#8fa8ff','#ffb3d9','#ffffff'], teal: ['#96d6e2','#8fb0ff','#c8f0ff','#ffffff'], coral: ['#ffb0a0','#ffd08a','#ff9ec4','#fff3ea'] };
 var OBG = { teal: '6,38,47', coral: '42,15,18' };
@@ -3529,10 +3543,10 @@ function lookHTML(){
     h += '<button class="' + (prefs.style === STYLES[sk][0] ? 'on' : '') + '" data-act="style" data-key="' + STYLES[sk][0] + '"><b>' + STYLES[sk][1] + '</b><i>' + STYLES[sk][2] + '</i></button>';
   }
   h += '</div></div>';
-  if (prefs.style === 'n') h += '<div class="pn card"><h3>Light or dark</h3><div class="seg3 sht" role="group" aria-label="Light or dark">' +
+  if (isNew()) h += '<div class="pn card"><h3>Light or dark</h3><div class="seg3 sht" role="group" aria-label="Light or dark">' +
     '<button class="' + (nt ? '' : 'on') + '" data-act="sheet" data-key="day" aria-pressed="' + !nt + '">Light</button><button class="' + (nt ? 'on' : '') + '" data-act="sheet" data-key="night" aria-pressed="' + nt + '">Dark</button></div></div>';
   h += '<div class="pn card"><h3>Accent color</h3><div class="sw">';
-  var tord = prefs.style === 'o' || prefs.style === 'n' ? O_ORDER : THEME_ORDER;
+  var tord = isNew() || prefs.style === 'o' ? O_ORDER : THEME_ORDER;
   for (var tk = 0; tk < tord.length; tk++){
     var th = THEMES[tord[tk]];
     h += '<button class="' + (prefs.theme === tord[tk] ? 'on' : '') + '" data-act="theme" data-key="' + tord[tk] + '">' +
@@ -3647,7 +3661,7 @@ function refresh(){
   var v = vals(), els = document.querySelectorAll('[data-k]');
   for (var i = 0; i < els.length; i++){
     var el = els[i], k = el.getAttribute('data-k'), t = v[k];
-    if (k === 'live' && (prefs.style === 'o' || prefs.style === 'n') && t !== undefined){
+    if (k === 'live' && (prefs.style === 'o' || isNew()) && t !== undefined){
       var bm = /^(-?)\$([\d,]+)(\.\d+)?$/.exec(t);
       if (bm){
         var bh = (bm[1] ? '\u2212' : '') + '<sup>$</sup>' + bm[2] + (bm[3] ? '<small>' + bm[3] + '</small>' : '');
@@ -4323,7 +4337,8 @@ function onClick(e){
   if (act === 'tab'){ ui.drw = false; ui.pm = false; if (ui.tab === key && key === 'more') ui.more = ''; ui.tab = key; ui.anim = true; ui.msg = null; ui.dedit = null; render(); window.scrollTo(0, 0); return; }
   if (v39Act(act, key)) return;
   if (act === 'style'){
-    for (var si = 0; si < STYLES.length; si++) if (STYLES[si][0] === key){ prefs.style = key; prefs.theme = STYLES[si][3]; }
+    /* Both looks share the 9 colors, so switching keeps the color */
+    for (var si = 0; si < STYLES.length; si++) if (STYLES[si][0] === key){ prefs.style = key; if (O_ORDER.indexOf(prefs.theme) < 0) prefs.theme = STYLES[si][3]; }
     savePrefs(); applyStyle(); applyTheme(); drawStars(); render(); return;
   }
   if (act === 'sheet'){
@@ -4595,13 +4610,14 @@ function boot(){
     var pr = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (pr && typeof pr.motion === 'boolean') prefs.motion = pr.motion;
     if (pr && THEMES[pr.theme]) prefs.theme = pr.theme;
-    if (pr && /^[aon]$/.test(pr.style)) prefs.style = pr.style;
-    else if (pr && /^[bcg]$/.test(pr.style)) prefs.style = 'o';
+    if (pr && typeof pr.style === 'string') prefs.style = pr.style;
     if (pr && (pr.sheet === 'day' || pr.sheet === 'night')) prefs.sheet = pr.sheet;
-    if (!pr){ prefs.style = 'o'; prefs.theme = 'black'; }
+    if (!pr){ prefs.style = 'n'; prefs.theme = 'black'; }
     /* One time (V46): move to the New look on the light sheet. The chosen color carries over. Aurora, Champagne and Glass are gone. */
     if (!pr || !pr.nwv){ prefs.style = 'n'; prefs.sheet = 'day'; }
-    if (prefs.style !== 'a' && O_ORDER.indexOf(prefs.theme) < 0) prefs.theme = 'black';
+    /* Only two looks now: old Obsidian becomes the flat Obsidian, everything else Black glass. Colors move to their nearest of the 9. */
+    if (!/^[nf]$/.test(prefs.style)) prefs.style = prefs.style === 'a' ? 'f' : 'n';
+    if (O_ORDER.indexOf(prefs.theme) < 0) prefs.theme = OLD_COLOR[prefs.theme] || 'black';
     prefs.ccv = 1; prefs.ogv = 1; prefs.nwv = 1; savePrefs();
   } catch (e) {}
   applyStyle();
@@ -4831,7 +4847,7 @@ var FxBend = (function(){
 
 /* ---------- V46 New look: a black stage for the balance, one light or dark sheet below, a frosted bar that bends toward
    the chosen tab, stretchy pills, and one plus sheet that logs spending, money in, or moves money. ---------- */
-function isNew(){ return prefs.style === 'n'; }
+function isNew(){ return prefs.style === 'n' || prefs.style === 'f'; }
 var NL_SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 var NL_IC = {
   plus: NL_SV + '<path d="M12 5v14M5 12h14"/></svg>',
