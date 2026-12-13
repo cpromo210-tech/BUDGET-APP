@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Getby",
   "short_name": "Getby",
-  "description": "See what is safe to spend until payday.",
+  "description": "Get by. Then get ahead.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
