@@ -10,7 +10,25 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#05070d">
 <meta name="format-detection" content="telephone=no">
-<title>Getby</title>
+<title>Getby: get by, then get ahead</title>
+<meta name="description" content="A free money app. See what you have, what is due and what is safe to spend, then plan the months ahead. No sign-up and no bank login.">
+<link rel="canonical" href="https://getbymoney.com/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Getby">
+<meta property="og:url" content="https://getbymoney.com/">
+<meta property="og:title" content="Getby: get by, then get ahead">
+<meta property="og:description" content="A free money app. See what you have, what is due and what is safe to spend, then plan the months ahead. No sign-up and no bank login.">
+<meta property="og:image" content="https://getbymoney.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Getby. Get by. Then get ahead. Your money, your bills and your plan. Free, no bank login.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Getby: get by, then get ahead">
+<meta name="twitter:description" content="A free money app. See what you have, what is due and what is safe to spend, then plan the months ahead. No sign-up and no bank login.">
+<meta name="twitter:image" content="https://getbymoney.com/og.png">
 <style>
 :root{
   --bg:#05070d;--bgA:5,7,13;--g0:#0c1633;--g1:#070b18;--balc:#eaf6ff;--text:#eaf0fa;--mute:#8b9ab8;--dim:#586685;
@@ -27,20 +45,20 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 html,body{margin:0;color:var(--text);overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
-body{min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,var(--g0) 0%,var(--g1) 46%,var(--bg) 78%) fixed}
+body{min-height:100vh;min-height:100svh;background:radial-gradient(120% 70% at 50% 0%,var(--g0) 0%,var(--g1) 46%,var(--bg) 78%) fixed}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .wrap{max-width:560px;margin:0 auto}
 .in{color:var(--in)}.out{color:var(--out)}.tot{color:var(--ice)}.warn{color:var(--amber)!important}
-.lbl{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.lbl{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 .lbl.in{color:var(--in)}.lbl.out{color:var(--out)}.lbl.tot{color:var(--ice)}
 
 /* hero: orb + live balance */
 #hero{position:fixed;top:0;left:0;right:0;z-index:5;height:calc(var(--st) + var(--heroH));overflow:hidden;
   background:linear-gradient(180deg,rgba(var(--bgA),.96) 0%,rgba(var(--bgA),.84) 100%);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--hair);
-  transition:height .28s cubic-bezier(.2,.8,.2,1)}
+  }
 #hero.mini{height:calc(var(--st) + var(--heroMini))}
 #orb{position:absolute;left:0;top:var(--st);width:100%;height:calc(100% - var(--st));pointer-events:none}
 .hin{position:relative;height:100%;padding:calc(var(--st) + 12px) calc(var(--sr) + 18px) 0 calc(var(--sl) + 18px);
@@ -48,13 +66,13 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 .hl{display:flex;justify-content:space-between;width:100%;max-width:560px}
 .bal{font-family:var(--cond);font-weight:700;font-size:76px;line-height:1;letter-spacing:.01em;color:var(--balc);margin-top:34px;
   white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(var(--iceA),.45),0 0 2px rgba(var(--iceA),.6);
-  transition:font-size .28s cubic-bezier(.2,.8,.2,1),margin .28s cubic-bezier(.2,.8,.2,1)}
+  }
 .bal.warn{color:#ffe9c7!important;text-shadow:0 0 26px rgba(var(--amA),.45)}
 .hc{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px;transition:opacity .2s}
-.hs{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.hs{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 #hero.mini .bal{font-size:44px;margin-top:4px}
 #hero.mini .hc{opacity:0;pointer-events:none}
-.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border-radius:4px;
+.chip{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border-radius:4px;
   border:1px solid rgba(var(--iceA),.35);color:var(--ice);background:rgba(var(--iceA),.06);white-space:nowrap}
 .chip.am{border-color:rgba(var(--amA),.45);color:var(--amber);background:rgba(var(--amA),.07)}
 .chip.dim{border-color:rgba(116,131,160,.35);color:var(--mute);background:transparent}
@@ -86,7 +104,7 @@ main{position:relative;z-index:1;padding:calc(var(--st) + var(--heroH) + 16px) c
 .pn:before{top:-1px;left:-1px;border-width:1px 0 0 1px;border-top-left-radius:14px}
 .pn:after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;border-bottom-right-radius:14px}
 .card{padding:14px;margin-bottom:12px}
-.card h3{margin:0 0 12px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.card h3{margin:0 0 12px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:500}
 .card p{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--mute)}
 
 .mo.cur{border-color:rgba(var(--iceA),.6);box-shadow:0 0 26px rgba(var(--iceA),.13),inset 0 0 0 1px rgba(var(--iceA),.12)}
@@ -98,7 +116,7 @@ main{position:relative;z-index:1;padding:calc(var(--st) + var(--heroH) + 16px) c
 .mname b{font-family:var(--cond);font-weight:700;font-size:24px;line-height:1;letter-spacing:.06em;text-transform:uppercase;padding-top:4px}
 .mtot{font-family:var(--num);font-weight:700;font-size:20px;color:var(--ice);text-align:right;font-variant-numeric:tabular-nums}
 .io{grid-column:1/-1;display:flex;gap:14px;font-size:14px;font-family:var(--num);font-variant-numeric:tabular-nums}
-.io .chev{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--dim);align-self:center}
+.io .chev{margin-left:auto;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--dim);align-self:center}
 
 .body{padding:2px 12px 14px;border-top:1px solid var(--hair)}
 .sec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px}
@@ -125,7 +143,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .x:active{color:var(--out)}
 .x:disabled{opacity:.25}
 .addl{width:100%;min-height:46px;border:1px dashed rgba(116,131,160,.35);border-radius:9px;color:var(--mute);
-  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+  font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
 .armed{display:block;background:rgba(var(--amA),.06);border:1px solid rgba(var(--amA),.5);border-radius:10px;padding:10px;margin-bottom:6px}
 .armed .q{display:block;font-size:15px;margin-bottom:8px}
 
@@ -146,7 +164,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .quick .f,.quick .btn{height:54px;font-size:17px}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
 .tile{padding:11px 10px 10px;border-radius:12px;background:var(--field);border:1px solid var(--hair);min-width:0}
-.tile span{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.tile span{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 .tile b{display:block;margin-top:6px;font-family:var(--num);font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .sw button{min-height:64px;border-radius:12px;border:1px solid rgba(116,131,160,.35);background:var(--field);font-size:13px;font-weight:600;color:var(--mute)}
@@ -167,7 +185,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .he:first-child{border-top:0;padding-top:0}
 .he:last-child{padding-bottom:0}
 .hd{min-width:0}
-.ht{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ht{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .hdsc{display:block;font-size:15px;line-height:1.35;color:var(--text);margin:3px 0;overflow-wrap:anywhere}
 .hb{display:block;font-family:var(--num);font-size:14px;font-variant-numeric:tabular-nums;color:var(--mute)}
 .hb.in{color:var(--in)}.hb.out{color:var(--out)}
@@ -187,7 +205,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .bar i{display:block;height:100%;background:var(--ice);box-shadow:0 0 10px rgba(var(--iceA),.8);width:0}
 .hist{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--hair);font-size:15px}
 .hist b{font-family:var(--num)}
-.foot{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);line-height:1.7;margin:4px;text-transform:uppercase}
+.foot{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--dim);line-height:1.7;margin:4px;text-transform:uppercase}
 .chips{display:flex;gap:8px}
 /* due dates */
 :root{--late:#ff4d5e;--lateA:255,77,94}
@@ -196,7 +214,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hair);border-radius:11px;overflow:hidden;background:var(--field)}
 .seg3.main{margin-bottom:12px}
 .seg3.four{grid-template-columns:repeat(4,1fr)}
-.seg3.four button{letter-spacing:.06em;font-size:10.5px}
+.seg3.four button{letter-spacing:.06em;font-size:12px}
 .pt{margin-top:10px;padding-top:10px;border-top:1px solid var(--hair)}
 .pt .ln{margin-bottom:6px}
 .ptw{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -204,7 +222,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .ptw .dtf{width:158px;font-size:15px;text-align:right;color-scheme:dark}
 .ptw .seg button{min-width:76px;height:46px}
 .rc .addl{margin-top:10px}
-.seg3 button{min-height:46px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.seg3 button{min-height:46px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .seg3 button+button{border-left:1px solid var(--hair)}
 .seg3 button.on{color:var(--ice);background:rgba(var(--iceA),.1);box-shadow:inset 0 -2px 0 var(--ice)}
 .safe .big{font-family:var(--cond);font-weight:700;font-size:64px;line-height:1;color:var(--balc);font-variant-numeric:tabular-nums;
@@ -216,7 +234,7 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .card h3+.ev,.dayd .lbl+.ev{border-top:0;padding-top:0}
 .ev:last-child{padding-bottom:0}
 .ev .dt{text-align:center;border-radius:9px;border:1px solid var(--hair);padding:6px 0 3px;background:var(--field)}
-.ev .dt i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.ev .dt i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 .ev .dt b{display:block;font-family:var(--cond);font-size:25px;line-height:1;padding-top:4px;color:var(--text)}
 .ev .nm2{display:block;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .ev .stt{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
@@ -231,9 +249,9 @@ textarea.f{height:120px;padding:10px;line-height:1.3;font-family:var(--mono);wor
 .ev.inc .dt b,.ev.inc .stt,.ev.paid .stt{color:var(--in)}
 .ev.paid .nm2,.ev.paid .rt b,.ev.paid .dt b{opacity:.55}
 .nx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;min-height:64px;padding:10px 14px;margin-bottom:12px;
-  border-radius:14px;border:1px solid var(--hair);border-left:3px solid rgba(var(--iceA),.7);background:linear-gradient(180deg,rgba(var(--iceA),.055),rgba(var(--iceA),.015))}
+  border-radius:14px;border:1px solid var(--hair);background:rgba(var(--iceA),.035)}
 .nx.late{border-left-color:var(--late)}.nx.soon{border-left-color:var(--amber)}
-.nx i{display:block;font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.nx i{display:block;font-style:normal;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .nx b{display:block;font-size:15.5px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nx em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);margin-top:2px}
 .nx.late em{color:var(--late)}.nx.soon em{color:var(--amber)}
@@ -253,7 +271,7 @@ i.s-inc{background:transparent;border:1.5px solid var(--in)}
 .cal h4{margin:0 0 10px;font-family:var(--cond);font-size:24px;line-height:1;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding-top:4px}
 .cal h4 span{color:var(--dim)}
 .cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.cg .wd{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:center;padding-bottom:4px}
+.cg .wd{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:center;padding-bottom:4px}
 .cd{min-height:50px;border-radius:9px;border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:7px 0 0;
   font-family:var(--num);font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .cd.has{background:var(--field);border-color:var(--hair);color:var(--text)}
@@ -328,7 +346,7 @@ body{background:radial-gradient(120% 60% at 50% -5%,var(--g0) 0%,var(--g1) 44%,v
 .safe .big{font-family:var(--disp);font-size:54px;letter-spacing:-.02em;text-shadow:none}
 .safe .big.neg{text-shadow:none}
 .ev .dt{border-radius:13px;border:0;background:rgba(255,255,255,.07);padding:7px 0 6px}
-.ev .dt i{font-size:11px;font-weight:600}
+.ev .dt i{font-size:12px;font-weight:600}
 .ev .dt b{font-family:var(--disp);font-size:21px;font-weight:700;padding-top:1px}
 .ev.late .dt{background:rgba(var(--lateA),.16);box-shadow:none}
 .ev.soon .dt{background:rgba(var(--amA),.15)}
@@ -343,18 +361,18 @@ body{background:radial-gradient(120% 60% at 50% -5%,var(--g0) 0%,var(--g1) 44%,v
 .cg{gap:3px}
 .cd.has{background:rgba(255,255,255,.07);border-color:transparent}
 .cd.today{border-color:var(--ice)}
-.cg .wd{font-size:11px;font-weight:600}
+.cg .wd{font-size:12px;font-weight:600}
 .kv{font-size:15px}
 .kv b{font-weight:650;white-space:nowrap}
 .res+.xnote{margin-top:10px}
 .foot{font-size:12px;text-transform:none}
 .bar{height:8px;border:0;background:rgba(255,255,255,.08)}
-.bar i{box-shadow:none;border-radius:999px;transition:width .25s}
+.bar i{box-shadow:none;border-radius:999px}
 #nav{background:rgba(var(--bgA),.95);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
   border-top:1px solid var(--line);padding:6px calc(var(--sr) + 6px) calc(var(--sb) + 4px) calc(var(--sl) + 6px)}
 #nav .wrap{gap:0}
 #nav button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
-  font-size:10.500px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dim)}
+  font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--dim)}
 #nav button svg{width:25px;height:25px}
 #nav button.on:before{display:none}
 #nav button em{position:absolute;top:6px;left:50%;margin-left:8px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
@@ -412,14 +430,14 @@ body{font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased}
 .tile{border-radius:14px}
 .f{border-radius:11px}
 .nx{border-radius:16px}
-.chip{border-radius:7px;font-weight:550;font-size:11.500px;padding:4px 8px}
+.chip{border-radius:7px;font-weight:550;font-size:12px;padding:4px 8px}
 .cats button{border-radius:10px;font-weight:500;padding:0 13px}
 .seg3{border-radius:11px}.seg3 button,.seg3.four button{border-radius:8px;font-weight:550}
 .seg{border-radius:11px}.seg button{border-radius:8px}
 .addl{border-radius:11px;font-weight:500}
 .ck i{border-width:1.500px}
 .card p{font-size:14.500px;line-height:1.5}
-#nav button{font-weight:500;font-size:10.500px;letter-spacing:.01em}
+#nav button{font-weight:500;font-size:12px;letter-spacing:.01em}
 #nav button svg{width:24px;height:24px}
 /* line dates */
 button.dl{display:block;position:relative;text-align:left;min-height:30px;padding:0 4px 8px;margin:-4px 0 4px 0;font-size:12.500px;color:var(--mute);font-family:var(--disp)}
@@ -536,7 +554,7 @@ button.tile{text-align:left;color:inherit;font:inherit;width:100%}
 .dn.go circle.sg{animation:dnin .7s cubic-bezier(.23,1,.32,1) both}
 @keyframes dnin{from{stroke-dasharray:0 100}}
 .dc{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.dc b{font-size:18px;font-weight:700;letter-spacing:-.02em}.dc i{font-style:normal;font-size:11px;color:var(--mute);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc b{font-size:18px;font-weight:700;letter-spacing:-.02em}.dc i{font-style:normal;font-size:12px;color:var(--mute);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dn .dl{flex:1;min-width:0}
 .dn .lr{display:flex;align-items:center;gap:8px;min-height:26px;font-size:14px}
 .dn .lr i{width:9px;height:9px;border-radius:50%;flex:none}
@@ -545,10 +563,6 @@ button.tile{text-align:left;color:inherit;font:inherit;width:100%}
 @media (prefers-reduced-motion:reduce){.dn.go circle.sg{animation:none}}
 #nav button span{white-space:nowrap}
 html[data-style="o"][data-tab="home"]{--heroH:262px}
-html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal{font-size:112px;line-height:.9;margin-top:42px}
-html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal[data-len="m"]{font-size:86px;margin-top:54px}
-html[data-style="o"][data-tab="home"] #hero:not(.mini) .bal[data-len="l"]{font-size:66px;margin-top:64px}
-html[data-style="o"][data-tab="home"] #hero:not(.mini) .hc{margin-top:22px}
 html[data-style="o"][data-tab="home"] body:before{width:270px;height:230px;margin-left:-135px;top:calc(var(--st) + 28px)}
 html[data-style="o"] .bal sup{font-size:.42em;vertical-align:.95em;font-weight:600;margin-right:2px;letter-spacing:0}
 html[data-style="o"] .bal small{font-size:.36em;font-weight:600;letter-spacing:0;margin-left:1px;opacity:.8}
@@ -591,7 +605,6 @@ html[data-style="o"] body:before{content:"";position:fixed;z-index:0;left:50%;to
 html[data-style="o"] body:has(#hero.mini):before{opacity:.22}
 html[data-style="o"] .hin>*{position:relative}
 html[data-style="o"] .bal{color:#fff;font-weight:700;font-size:76px;letter-spacing:-.05em;text-shadow:none}
-html[data-style="o"] #hero.mini .bal{font-size:40px}
 html[data-style="o"] .pn,html[data-style="o"] .tile,html[data-style="o"] .nx{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);border-radius:26px;
   -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 10px 30px rgba(0,0,0,.45)}
 html[data-style="o"] .tile{border-radius:20px}
@@ -623,7 +636,7 @@ html[data-style="c"] .yhead .yy{font-weight:400;font-size:34px;letter-spacing:-.
 html[data-style="c"] .pn,html[data-style="c"] .tile,html[data-style="c"] .nx{background:rgba(255,244,225,.03);border-color:rgba(222,198,160,.24);box-shadow:none;border-radius:4px}
 html[data-style="c"] .mo.cur{border-color:rgba(222,198,160,.7);box-shadow:none}
 html[data-style="c"] .mo.closed{border-color:rgba(222,198,160,.1)}
-html[data-style="c"] .card h3,html[data-style="c"] .tile span,html[data-style="c"] .nx i,html[data-style="c"] .sec .lbl,html[data-style="c"] .hl .lbl{text-transform:uppercase;letter-spacing:.14em;font-size:10.500px;font-weight:500}
+html[data-style="c"] .card h3,html[data-style="c"] .tile span,html[data-style="c"] .nx i,html[data-style="c"] .sec .lbl,html[data-style="c"] .hl .lbl{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:500}
 html[data-style="c"] .mtot,html[data-style="c"] .tile b,html[data-style="c"] .kv b,html[data-style="c"] .am,html[data-style="c"] .ev .rt b,html[data-style="c"] .sec b{font-weight:500}
 html[data-style="c"] .safe .big{font-weight:400;font-size:58px}
 html[data-style="c"] .tile b{font-size:21px;font-weight:400}
@@ -638,7 +651,7 @@ html[data-style="c"] .seg3 button,html[data-style="c"] .seg button,html[data-sty
 html[data-style="c"] .seg3 button.on{background:rgb(222,198,160);color:#17120a;box-shadow:none}
 html[data-style="c"] .cats button{border-radius:3px;background:transparent;border:1px solid rgba(222,198,160,.24)}
 html[data-style="c"] .cats button.on{border-color:var(--out)}
-html[data-style="c"] .chip{border-radius:2px;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+html[data-style="c"] .chip{border-radius:2px;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
 html[data-style="c"] .ck i{border-radius:2px;border-color:rgba(222,198,160,.5)}
 html[data-style="c"] .addl,html[data-style="c"] .box,html[data-style="c"] .armed,html[data-style="c"] .msg,html[data-style="c"] .dle,html[data-style="c"] .mi,html[data-style="c"] .stl button,html[data-style="c"] .sw button{border-radius:3px}
 html[data-style="c"] .ev .dt{border-radius:3px;background:transparent;border:1px solid rgba(222,198,160,.24)}
@@ -810,6 +823,74 @@ html[data-sh] #nav button{min-height:44px}
 .ptot{margin-top:6px;border-top:1px solid var(--hair)}
 .f.fromp{opacity:.75}
 .fold .rcc i{color:var(--mute)}
+
+/* ===== V46 polish pass. Tokens first: every rule below uses them. ===== */
+:root{--r-card:26px;--r-tile:20px;--r-ctl:18px;--r-pill:999px;--tap:44px;--edge:17px;--t-small:12px;--t-body:16px;--focus:var(--ice);
+  --ease-move:cubic-bezier(.32,.72,0,1);--ease-out:cubic-bezier(.23,1,.32,1);--shade:rgba(0,0,0,.5)}
+html[data-style="o"]{--focus:#fff}
+/* A focus ring on everything you can reach with a keyboard */
+button:focus-visible,a:focus-visible,[data-act]:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.f:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* Nothing animates layout: bars and the header number no longer tween width, height or font size */
+.bal{transition:none}
+#hero{transition:transform 340ms var(--ease-move)}
+/* Body copy is 16px, small print never under 12px */
+.card p{font-size:var(--t-body);line-height:1.45}
+.card p.xnote,.card p.res,.card p.xs{font-size:13.5px;line-height:1.4}
+.lead{margin:0 var(--edge) 16px;font-size:var(--t-body);line-height:1.45;color:var(--mute)}
+.lead+.lead{margin-top:-6px}
+.cd.past{opacity:.72}
+.ht,.imp,textarea.f{font-variant-numeric:tabular-nums slashed-zero}
+/* The Bills badge says how many, and an exclamation mark when one is late, so it never leans on color alone */
+#nav button em{top:3px;margin-left:5px;min-width:17px;width:auto;height:17px;padding:0 4px;border-radius:9px;font:700 12px/17px var(--disp);font-style:normal;color:#000;text-align:center}
+/* Black glass: one left edge for titles, labels and card text */
+html[data-style="o"] .yhead,html[data-style="o"] .sec{margin-left:var(--edge);margin-right:var(--edge)}
+html[data-style="o"] .bk{margin-left:calc(var(--edge) - 6px)}
+html[data-style="o"] .hl{padding:0 13px}
+html[data-style="o"] .tile{padding:12px 8px 11px 16px}
+html[data-style="o"] .foot{margin-left:var(--edge);margin-right:var(--edge);text-align:left}
+/* Black glass: the header shrinks by moving and scaling, so scrolling never restacks the page */
+html[data-style="o"] #hero.mini{height:calc(var(--st) + var(--heroH));transform:translateY(calc(var(--heroMini) - var(--heroH)))}
+html[data-style="o"] .hin{transition:transform 340ms var(--ease-move)}
+html[data-style="o"] #hero.mini .hin{transform:translateY(calc(var(--heroH) - var(--heroMini)))}
+html[data-style="o"] .bal{transform-origin:50% 0;transition:transform 340ms var(--ease-move)}
+html[data-style="o"] #hero.mini .bal{font-size:76px;margin-top:34px;transform:translateY(-30px) scale(.526)}
+html[data-style="o"][data-tab="home"] #hero .bal{font-size:112px;line-height:.9;margin-top:42px}
+html[data-style="o"][data-tab="home"] #hero .bal[data-len="m"]{font-size:86px;margin-top:54px}
+html[data-style="o"][data-tab="home"] #hero .bal[data-len="l"]{font-size:66px;margin-top:64px}
+html[data-style="o"][data-tab="home"] #hero .hc{margin-top:22px}
+html[data-style="o"][data-tab="home"] #hero.mini .bal{transform:translateY(-38px) scale(.357)}
+html[data-style="o"][data-tab="home"] #hero.mini .bal[data-len="m"]{transform:translateY(-50px) scale(.465)}
+html[data-style="o"][data-tab="home"] #hero.mini .bal[data-len="l"]{transform:translateY(-60px) scale(.606)}
+html[data-style="o"][data-drw] #hero.mini{transform:translateX(min(78vw,330px)) scale(.93) translateY(calc(var(--heroMini) - var(--heroH)))}
+/* Pages under More open with the small header, so the page gets the room */
+html[data-style="o"][data-tab="more"] main{padding-top:calc(var(--st) + var(--heroMini) + 18px)}
+/* Black glass: the plus button sits in the bar row, so it never covers a number */
+html[data-style="o"] #nav{right:calc(var(--sr) + 82px)}
+html[data-style="o"] .fab{right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 13px);width:60px;height:60px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 30px var(--shade)}
+html[data-style="o"] .pmenu{right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 86px)}
+html[data-style="o"] main{padding-bottom:calc(var(--sb) + 104px)}
+@media (min-width:700px){
+  html[data-style="o"] #nav{left:calc(50% - 280px);right:auto;width:490px}
+  html[data-style="o"] .fab{right:auto;left:calc(50% + 220px)}
+  html[data-style="o"] .pmenu{right:auto;left:calc(50% + 20px)}
+}
+html[data-style="o"] .tiles.two .tile{padding:14px 12px 13px 16px}
+html[data-style="o"] #hero.mini{background:rgba(var(--oBgA),.82)}
+/* Pages with no plus button give the bar the whole row */
+html[data-style="o"]:not(:has(.fab)) #nav{right:calc(var(--sr) + 12px)}
+@media (min-width:700px){html[data-style="o"] .hl{padding:0 17px}html[data-style="o"]:not(:has(.fab)) #nav{right:auto;width:560px}}
+/* Small phones: the title row wraps instead of squeezing, and three-across numbers fit their tiles */
+.yhead{flex-wrap:wrap;gap:6px 12px}.yhead .lg span{white-space:nowrap}
+@media (max-width:359px){html[data-style="o"] .tiles:not(.two) .tile{padding-left:12px;padding-right:6px}.tiles:not(.two) .tile b{font-size:16px}}
+@media (max-width:359px){html[data-style="o"] #nav{right:calc(var(--sr) + 78px)}html[data-style="o"] #nav button span{font-size:12px;letter-spacing:-.01em}}
+/* Eased fills: several stops on a soft curve, so glass never shows a band */
+html[data-style="o"] .pn,html[data-style="o"] .tile,html[data-style="o"] .nx{background:linear-gradient(180deg,rgba(255,255,255,0.12) 0%,rgba(255,255,255,0.102) 19%,rgba(255,255,255,0.088) 34%,rgba(255,255,255,0.077) 47%,rgba(255,255,255,0.064) 65%,rgba(255,255,255,0.055) 80%,rgba(255,255,255,0.05) 100%)}
+html[data-style="o"] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(--iceA),0.1) 0%,rgba(var(--iceA),0.074) 11%,rgba(var(--iceA),0.054) 20%,rgba(var(--iceA),0.038) 28%,rgba(var(--iceA),0.019) 39%,rgba(var(--iceA),0.007) 48%,rgba(var(--iceA),0) 60%) fixed,rgb(var(--oBgA))}
+html[data-style="b"] .pn,html[data-style="b"] .tile,html[data-style="b"] .nx{background:linear-gradient(160deg,rgba(255,255,255,0.16) 0%,rgba(255,255,255,0.134) 19%,rgba(255,255,255,0.114) 34%,rgba(255,255,255,0.098) 47%,rgba(255,255,255,0.079) 65%,rgba(255,255,255,0.068) 80%,rgba(255,255,255,0.06) 100%)}
+html[data-style="a"] body{background:radial-gradient(90% 40% at 50% -8%,rgba(255,255,255,0.07) 0%,rgba(255,255,255,0.052) 13%,rgba(255,255,255,0.038) 24%,rgba(255,255,255,0.027) 33%,rgba(255,255,255,0.014) 46%,rgba(255,255,255,0.005) 56%,rgba(255,255,255,0) 70%),#060607 fixed}
+html[data-style="c"] body{background:radial-gradient(100% 46% at 50% -6%,rgba(222,198,160,0.2) 0%,rgba(222,198,160,0.148) 13%,rgba(222,198,160,0.108) 24%,rgba(222,198,160,0.076) 33%,rgba(222,198,160,0.039) 46%,rgba(222,198,160,0.015) 56%,rgba(222,198,160,0) 70%),#0a0806 fixed}
+@media (prefers-reduced-motion:reduce){html[data-style="o"] .hin,html[data-style="o"] .bal,#hero{transition:none}}
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
 html[data-setup] body:before{display:none}
@@ -843,7 +924,7 @@ html[data-setup] body{background:radial-gradient(120% 60% at 50% 108%,rgba(var(-
 .gs .gin{display:block;width:100%;height:64px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:0 18px;font:inherit;font-weight:600;font-size:30px;margin-top:14px;-webkit-appearance:none;appearance:none}
 .gs .gin.t{font-size:18px;height:56px;font-weight:500}
 .gs textarea.gin{height:120px;padding:14px 18px;font-size:14px;font-weight:400}
-.gs .gin:focus,.gs .gb:focus-visible,.gs .opt:focus-visible,.gs .gch:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.gs .gin:focus,.gs .gb:focus-visible,.gs .opt:focus-visible,.gs .gch:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .gs .gl{display:block;margin-top:20px;font-size:14px;font-weight:600;color:#a1a1a6}
 .gs .dots{display:flex;gap:6px;justify-content:center}
 .gs .dots u{width:26px;height:4px;border-radius:4px;background:rgba(255,255,255,.15);text-decoration:none}
@@ -896,6 +977,9 @@ html[data-tour] #drwx{display:none}
 html[data-tour] .thl{z-index:9 !important;box-shadow:0 0 0 2px #fff,0 0 0 9px rgba(255,255,255,.16);border-radius:18px}
 html[data-tour] main .thl{position:relative}
 html[data-tour] #hero.thl{border-radius:0 0 24px 24px}
+html[data-tour] .fab.thl{border-radius:50%}
+.goalc p.gday{margin-top:6px}
+.gs .gleg{margin:14px 0 0}.gs .gleg a{color:var(--mute);display:inline-block;min-height:24px;line-height:24px}
 .pn.card.tour.top{bottom:auto;top:calc(var(--st) + 14px)}
 html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 
@@ -913,7 +997,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .goalc .golk{min-height:44px;padding:0 4px;background:none;border:0;color:var(--text);font:inherit;font-size:14px;font-weight:600}
 .goalc h3{margin:0 0 10px;font-size:19px;font-weight:600;letter-spacing:-.015em;color:var(--text);text-transform:none}
 .goalc .gobar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:10px}
-.goalc .gobar i{display:block;height:100%;border-radius:8px;background:var(--in);transition:width .3s cubic-bezier(.23,1,.32,1)}
+.goalc .gobar i{display:block;height:100%;border-radius:8px;background:var(--in)}
 .goalc p{margin:0;color:var(--mute);line-height:1.45}
 .goalc p.ok{color:var(--in)}
 .goalc p.bad{color:var(--out)}
@@ -964,7 +1048,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .acb:active,.acn:active,.acp button:active{transform:scale(.97)}
 .acb.ap{background:#fff;color:#000;border:0}
 .acb.gg{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.16)}
-.acb:focus-visible,.acn:focus-visible,.acp button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.acb:focus-visible,.acn:focus-visible,.acp button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .acn{display:block;margin:6px auto 0;min-height:44px;padding:0 16px;background:none;border:0;color:var(--mute);font:inherit;font-size:15px}
 .gs .acb{min-height:58px;font-size:17px;margin-top:10px}
 .acp{margin:14px 0 4px;padding:14px;border-radius:18px;border:1px dashed rgba(255,255,255,.22);font-size:13px;color:var(--mute);line-height:1.45}
@@ -982,7 +1066,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .acs .acsheet{margin-top:56px;padding:22px;border-radius:24px;border:1px dashed rgba(255,255,255,.24);text-align:center}
 .acs .acsheet b{display:block;font-size:19px;font-weight:600}
 .acs .acsheet p{margin:8px 0 0;color:#a1a1a6;line-height:1.5}
-.acs .acmv .br em{color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08);transition:background .2s ease}
+.acs .acmv .br em{color:#fff;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.08)}
 .acs .acmv .br.done em{background:var(--in);color:#000}
 .acs .acmv .br.done em{animation:acpop .24s cubic-bezier(.23,1,.32,1)}
 @keyframes acpop{from{transform:scale(.8);opacity:.4}}
@@ -991,12 +1075,12 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 /* Report a problem, and the owner's inbox. */
 .rpt label{display:block;margin:16px 0 6px;font-size:14px;color:var(--mute)}
 .rpt label i{font-style:normal;opacity:.8}
-.rpt textarea,.rpt input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:16px;line-height:1.45}
+.rpt textarea,.rpt input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--text);font:inherit;font-size:16px;line-height:1.45}
 .rpt textarea{resize:vertical;min-height:104px}
-.rpt textarea:focus-visible,.rpt input:focus-visible,.rpk button:focus-visible,.rpi:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rpt textarea:focus-visible,.rpt input:focus-visible,.rpk button:focus-visible,.rpi:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rpt .btn{width:100%;margin-top:12px}
 .rpk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.rpk button{min-height:48px;padding:6px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14px;line-height:1.25;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.rpk button{min-height:48px;padding:6px 8px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--text);font:inherit;font-size:15px;line-height:1.25;white-space:nowrap;transition:transform .14s cubic-bezier(.23,1,.32,1)}
 .rpk button:active,.rpi:active{transform:scale(.98)}
 .rpk button.on{background:#fff;color:#000;border-color:#fff}
 .rpi{display:flex;gap:12px;width:100%;margin-top:16px;padding:12px 14px;text-align:left;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:none;color:#fff;font:inherit;transition:transform .14s cubic-bezier(.23,1,.32,1)}
@@ -1004,9 +1088,9 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .rpi.on em{background:#fff;color:#000;border-color:#fff}
 .rpi b{display:block;font-weight:600}
 .rpi i{display:block;margin-top:3px;font-style:normal;font-size:13px;line-height:1.4;color:var(--mute)}
-.rpt .rpn{margin:12px 0 0;line-height:1.45}.rpt a{color:#fff}
+.rpt .rpn{margin:12px 0 0;line-height:1.45}.rpt a{color:var(--text);display:inline-block;min-height:24px;line-height:24px}
 .rpl{padding:12px 0;border-top:1px solid rgba(255,255,255,.1)}.rpl:first-of-type{margin-top:10px}
-.rpl b i{font-style:normal;font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.rpl b i{font-style:normal;font-weight:400;color:var(--mute);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums slashed-zero}
 .rpl p{margin:4px 0 0;color:var(--mute);overflow-wrap:anywhere}
 .rpt .rpr{color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
 .gs .rpq{margin-top:10px;font-size:14px}
@@ -1018,6 +1102,24 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 .rpt .ibm{white-space:pre-wrap;overflow-wrap:anywhere;color:#fff}
 .rpt .ibe{color:var(--out);overflow-wrap:anywhere}
 .ibb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* Getby: start list, the short line after an entry, the look-ahead line. Uses the app's own tokens. */
+.ndc .ndl{display:flex;flex-direction:column;margin:6px 0 -6px}
+.ndc .nds{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--tap);padding:6px 0;border:0;border-top:1px solid var(--hair);background:none;color:var(--text);font:inherit;font-size:var(--t-body);text-align:left;white-space:nowrap}
+.ndc .nds span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ndc .nds u{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--dim);text-decoration:none;font-size:13px;font-weight:700;color:#000}
+.ndc .nds.ok u{background:var(--in);border-color:var(--in)}
+.ndc .nds.ok{color:var(--mute)}
+.ndc .nds:disabled{opacity:1}
+.ndc .nds i{font-style:normal;font-size:13px;color:var(--mute)}
+.ndc .nds svg{width:16px;height:16px;flex:none;color:var(--dim)}
+.ndc .nds:active{transform:scale(.98)}
+.ndt{position:fixed;z-index:60;left:0;right:0;bottom:calc(var(--sb) + 92px);width:fit-content;margin:0 auto;max-width:min(92vw,440px);padding:12px 18px;border-radius:var(--r-pill);background:rgba(32,32,36,.96);border:1px solid var(--line);color:var(--text);
+  font-size:15px;font-weight:600;line-height:1.3;text-align:center;box-shadow:0 10px 30px var(--shade);animation:ndt 3.4s var(--ease-out) both;pointer-events:none}
+@keyframes ndt{0%{opacity:0;transform:translateY(10px)}7%,88%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@media (prefers-reduced-motion:reduce){.ndt{animation:none}}
+.lead.ndx{margin-top:4px}
+/* Small links still get a 24px tap area. */
+.xs a{display:inline-block;min-height:24px;line-height:24px}
 </style>
 </head>
 <body>
@@ -1037,7 +1139,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B21';
+var DATA_VERSION = 'Getby B22';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1091,7 +1193,7 @@ function when(t){
 }
 
 /* ---------- dates for the Due tab (information only, never part of the month math) ---------- */
-var DAY_MS = 86400000, WEEK = 7, SOON_DAYS = 7, AHEAD_DAYS = 30, CAL_DAYS = 60, MAX_DOM = 31, MAX_WEEKS = 52;
+var DAY_MS = 86400000, WEEK = 7, SOON_DAYS = 7, AHEAD_DAYS = 30, SAFE_DAYS = 35, CAL_DAYS = 60, MAX_DOM = 31, MAX_WEEKS = 52;
 var MON3 = MONTH_NAMES.map(function(x){ return x.slice(0, 3); });
 var WDAY = ['S','M','T','W','T','F','S'];
 var DOW3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1798,9 +1900,9 @@ function rollHTML(){
     var owe = cents(num(arr[j].a) - num(arr[j].pd));
     if (arr[j].done || !(owe > 0)) continue;
     n++;
-    rows += '<div class="rl"><span>' + esc(String(arr[j].n).trim() || 'Bill') + ' &middot; ' + money(owe) + '</span><button class="btn ghost" data-act="rollmove" data-key="' + j + '">Move to ' + MON3[now.m] + '</button></div>';
+    rows += '<div class="rl"><span>' + esc(String(arr[j].n).trim() || 'Bill') + ', ' + money(owe) + '</span><button class="btn ghost" data-act="rollmove" data-key="' + j + '">Move to ' + MON3[now.m] + '</button></div>';
   }
-  return '<div class="pn card rollc"><h3>It is ' + now.name + '</h3><p>' + was + ' closed at ' + money(S.monthOverrides[r.i]) + '. If that is not what you have right now, type the real number.</p>' +
+  return '<div class="pn card rollc"><h3>It is ' + now.name + '</h3><p>' + was + ' closed at ' + money(S.monthOverrides[r.i]) + '. If that is not what you have right now, type what you have now.</p>' +
     (r.al ? '<p class="xnote">Moved ' + money(r.al.a) + ' of leftover money to ' + esc(r.al.n) + '. Move it in your bank too.</p>' : '') +
     '<input class="f am tot" type="text" inputmode="decimal" value="' + esc(ui.rollbal || '') + '" data-f="ui.rollbal" placeholder="' + esc(S.monthOverrides[r.i]) + '" aria-label="What you have right now" autocomplete="off">' +
     (rows ? '<div class="lmh">Not checked off in ' + was + '. Still owe one? Move it.</div>' + rows : '') +
@@ -2136,7 +2238,28 @@ function dueModel(){
     }
   }
   M.dated = cents(M.dated); M.undated = cents(M.undated);
-  M.safe = cents(live - M.dated - M.undated);
+  // Safe to spend is the most that can go today without any dated line in the next SAFE_DAYS days taking the balance below zero.
+  // Up to payday that is balance minus what is due. After payday the paychecks count too, so a big bill right after payday still holds money back.
+  var low = cents(live - M.dated - M.undated), run = cents(live - M.undated), inBy = 0, outBy = 0, seq = [], end = Math.min(toDn, t + SAFE_DAYS);
+  M.limit = null; M.inBy = 0; M.outBy = M.dated;
+  if (M.nextPay){
+    for (i = 0; i < ev.length; i++) if (!ev[i].paid && ev[i].dn <= end && !(ev[i].inc && ev[i].dn < t)) seq.push(ev[i]);
+    seq.sort(function(a, b){ return (a.dn - b.dn) || ((a.inc ? 0 : 1) - (b.inc ? 0 : 1)); });
+    for (i = 0; i < seq.length; i++){
+      if (seq[i].inc){ run += seq[i].a; inBy += seq[i].a; continue; }
+      run -= seq[i].a; outBy += seq[i].a;
+      if (seq[i].dn > M.horizon && run < low - 0.004){ low = cents(run); M.limit = seq[i]; M.inBy = cents(inBy); M.outBy = cents(outBy); }
+    }
+  }
+  M.safe = cents(low);
+  // No payday dates (uneven pay): say how much is still expected this month and which bill comes up short first, so the screen can ask for a number instead of only showing red.
+  M.expect = 0; M.need = null;
+  for (i = 0; i < M.loose.length; i++) if (M.loose[i].inc) M.expect += M.loose[i].a;
+  M.expect = cents(M.expect);
+  if (!M.nextPay && M.safe < 0){
+    var r0 = live;
+    for (i = 0; i < ev.length; i++){ if (ev[i].inc || ev[i].paid || ev[i].dn > M.horizon) continue; r0 -= ev[i].a; if (r0 < -0.004){ M.need = ev[i]; break; } }
+  }
   return M;
 }
 function ruleText(r){
@@ -2476,7 +2599,7 @@ function lineDate(path, l, inner, locked, showCheck){
   if (ui.dedit === path) return dateEditHTML(path, l, ind);
   if (on != null){
     var e = { dn: on, inc: isInc, paid: !!l.done };
-    inner = '<div class="dl' + ind + ' ' + evStatus(e, t) + '">' + (isInc ? 'Lands ' : 'Due ') + shortDate(on) + ' &middot; ' + esc(evWords(e, t).replace(/^Due /, '').toLowerCase()) + '</div>';
+    inner = '<div class="dl' + ind + ' ' + evStatus(e, t) + '">' + (isInc ? 'Lands ' : 'Due ') + shortDate(on) + ', ' + esc(evWords(e, t).replace(/^Due /, '').toLowerCase()) + '</div>';
   }
   if (!inner){ if (l.done) return ''; inner = '<div class="dl' + ind + ' none">Set a date</div>'; }
   var tagBtn = inner.replace('<div class="dl', '<button data-act="ldate" data-key="' + path + '" class="dl').replace(/<\/div>$/, '</button>');
@@ -2494,14 +2617,14 @@ function lineTag(i, isInc, showCheck){
     lj++;
     if (isInc && land['m.' + i + '.income.' + lj]){
       var le2 = land['m.' + i + '.income.' + lj];
-      return '<div class="dl' + (showCheck ? ' ind' : '') + ' inc">Lands ' + shortDate(le2.dn) + ' &middot; ' + esc(evWords(le2, t).toLowerCase()) + '</div>';
+      return '<div class="dl' + (showCheck ? ' ind' : '') + ' inc">Lands ' + shortDate(le2.dn) + ', ' + esc(evWords(le2, t).toLowerCase()) + '</div>';
     }
     var r = S.due[ruleKey(l.n, isInc)];
     if (!r) return '';
     var cls = 'dl' + (showCheck ? ' ind' : ''), e;
     if (r.t === 'd' && r.d){
       e = { dn: dnum(mt.y, mt.m, Math.min(r.d, last)), inc: isInc, paid: closed || !!l.done };
-      return '<div class="' + cls + ' ' + evStatus(e, t) + '">' + (isInc ? 'Lands ' : 'Due ') + shortDate(e.dn) + ' &middot; ' + esc(evWords(e, t).replace(/^Due /, '').toLowerCase()) + '</div>';
+      return '<div class="' + cls + ' ' + evStatus(e, t) + '">' + (isInc ? 'Lands ' : 'Due ') + shortDate(e.dn) + ', ' + esc(evWords(e, t).replace(/^Due /, '').toLowerCase()) + '</div>';
     }
     if (r.t === 'p'){
       var tot = 0, paidN = 0, nxt = null, ym = ymOf(i), paidAmt = num(l.pd);
@@ -2514,13 +2637,13 @@ function lineTag(i, isInc, showCheck){
       }
       if (!tot) return '';
       if (!nxt) return '<div class="' + cls + ' paid">' + (l.done || closed ? 'Paid' : 'All ' + tot + ' parts paid. Check it off.') + '</div>';
-      return '<div class="' + cls + ' ' + evStatus(nxt, t) + '">' + paidN + ' of ' + tot + ' paid' + (paidAmt ? ', ' + money(Math.max(0, num(l.a) - paidAmt)) + ' left' : '') + ' &middot; next ' + esc(nxt.n || 'part') + ' ' + shortDate(nxt.dn) + '</div>';
+      return '<div class="' + cls + ' ' + evStatus(nxt, t) + '">' + paidN + ' of ' + tot + ' paid' + (paidAmt ? ', ' + money(Math.max(0, num(l.a) - paidAmt)) + ' left' : '') + ', next ' + esc(nxt.n || 'part') + ' ' + shortDate(nxt.dn) + '</div>';
     }
     if (r.t === 'w' && !isInc){
       var every = r.w === 1 ? 'a week' : 'every ' + r.w + ' weeks';
       if (!(r.a > 0) || !(num(l.a) > 0)) return '<div class="' + cls + ' later">Repeats ' + every + '</div>';
       var slots = Math.max(1, Math.round(num(l.a) / r.a)), donePd = (closed || l.done) ? slots : Math.min(slots, Math.floor((num(l.pd) + 0.004) / r.a));
-      return '<div class="' + cls + (donePd >= slots ? ' paid' : ' later') + '">' + money(r.a) + ' ' + every + ' &middot; ' + donePd + ' of ' + slots + ' paid</div>';
+      return '<div class="' + cls + (donePd >= slots ? ' paid' : ' later') + '">' + money(r.a) + ' ' + every + ', ' + donePd + ' of ' + slots + ' paid</div>';
     }
     return '';
   };
@@ -2671,15 +2794,15 @@ function nextStripHTML(){
   for (var i = 0; i < M.ev.length; i++) if (!M.ev[i].inc && !M.ev[i].paid){ nx = M.ev[i]; break; }
   var st = nx ? evStatus(nx, t) : 'later';
   return '<button class="nx ' + st + '" data-act="tab" data-key="due"><span class="nxl"><i>Next due</i><b>' +
-    (nx ? esc(nx.n) + ' &middot; ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
+    (nx ? esc(nx.n) + ', ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
     '<span class="nxr"><i>Safe to spend</i><b class="' + (M.safe < 0 ? 'neg' : '') + '">' + money(M.safe) + '</b></span></button>';
 }
 function evRowHTML(e, t, left){
   var st = e.st || evStatus(e, t), p = dparts(e.dn);
   var ek = e.wk ? 'w|' + e.wk + '|' + e.dn : ((e.path && !e.paid && !e.inc) ? 'l|' + e.path + '|' + e.dn : '');
   var h = '<div class="ev ' + st + '"><div class="dt"><i>' + MON3[p.m] + '</i><b>' + p.d + '</b></div>' +
-    '<div class="hd">' + (ek ? '<button class="nm2 nmb" data-act="dopen" data-key="' + ek + '" aria-expanded="' + (ui.dopen === ek ? 'true' : 'false') + '">' + esc(e.n) + '<i aria-hidden="true">Edit</i></button>' : '<span class="nm2">' + esc(e.n) + '</span>') + '<span><span class="stt">' + esc(e.words || evWords(e, t)) + (e.rep ? ' &middot; repeats' : '') + (e.words2 ? ' &middot; ' + e.words2 : '') +
-    (e.sub && e.sub !== e.n ? ' &middot; ' + esc(e.sub) : '') + (e.prog || '') + '</span></span></div>' +
+    '<div class="hd">' + (ek ? '<button class="nm2 nmb" data-act="dopen" data-key="' + ek + '" aria-expanded="' + (ui.dopen === ek ? 'true' : 'false') + '">' + esc(e.n) + '<i aria-hidden="true">Edit</i></button>' : '<span class="nm2">' + esc(e.n) + '</span>') + '<span><span class="stt">' + esc(e.words || evWords(e, t)) + (e.rep ? ', repeats' : '') + (e.words2 ? ', ' + e.words2 : '') +
+    (e.sub && e.sub !== e.n ? ', ' + esc(e.sub) : '') + (e.prog || '') + '</span></span></div>' +
     '<div class="rt"><b class="' + (e.inc ? 'in' : 'out') + '">' + (e.a ? (e.inc ? '+' : '\u2212') + money(e.a) : '') + '</b>' +
     (left === null || left === undefined ? '' : '<span class="' + (left < 0 ? 'neg' : '') + '">Left ' + money(left) + '</span>') + '</div>';
   if (e.path){
@@ -2790,7 +2913,7 @@ function ruleShort(r, inc){
 function ruleCardHTML(it, k){
   var r = S.due[it.key], ty = r ? r.t : '', f = 'r.' + k + '.', open = ui.ropen === k;
   function sg(v, label){ return '<button class="' + (ty === v ? 'on' : '') + '" data-act="rtype" data-key="' + k + ':' + v + '">' + label + '</button>'; }
-  var head = '<button class="rcc' + (open ? ' open' : '') + '" data-act="ropen" data-key="' + k + '" aria-expanded="' + open + '"><span class="rn"><b>' + esc(it.name) + '</b><i>' + (it.nx && it.nxShow ? 'Next ' + shortDate(it.nx) + ' &middot; ' : '') + (it.first > S.currentMonthIdx ? 'Comes up in ' + MON3[meta(it.first).m] + ' ' + meta(it.first).y + ' &middot; ' : '') + ruleShort(r, it.inc) + '</i></span><span class="ra ' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span>' +
+  var head = '<button class="rcc' + (open ? ' open' : '') + '" data-act="ropen" data-key="' + k + '" aria-expanded="' + open + '"><span class="rn"><b>' + esc(it.name) + '</b><i>' + (it.nx && it.nxShow ? 'Next ' + shortDate(it.nx) + ', ' : '') + (it.first > S.currentMonthIdx ? 'Comes up in ' + MON3[meta(it.first).m] + ' ' + meta(it.first).y + ', ' : '') + ruleShort(r, it.inc) + '</i></span><span class="ra ' + (it.inc ? 'in' : 'out') + '">' + money(it.amt) + '</span>' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
   if (!open) return '<div class="pn rc shut">' + head + '</div>';
   return '<div class="pn card rc openc">' + head + ruleBodyHTML(it, k) + '</div>';
@@ -2840,14 +2963,20 @@ function dueSetHTML(M){
   function fold(act, flag, title, n, words){
     return '<div class="pn rc shut fold"><button class="rcc' + (flag ? ' open' : '') + '" data-act="' + act + '" aria-expanded="' + (flag ? 'true' : 'false') + '"><span class="rn"><b>' + title + '</b><i>' + n + ' ' + words + '</i></span>' + CHEV + '</button></div>';
   }
-  var h = '<div class="pn card"><h3>How this works</h3><p>Tap a bill to set when it is due. Set it once and it repeats.</p>' +
-    (nm.loose ? '<p class="xnote warn">' + nm.loose + (nm.loose === 1 ? ' bill this month is' : ' bills this month are') + ' still called New item. Name them in the month to give them a date.</p>' : '') + '</div>';
+  var h = '<p class="lead">Tap a bill to set when it is due. Set it once and it repeats.</p>' +
+    (nm.loose ? '<p class="lead warn">' + nm.loose + (nm.loose === 1 ? ' bill this month is' : ' bills this month are') + ' still called New item. Name them in the month to give them a date.</p>' : '');
   if (due.length) h += '<div class="sec"><span class="lbl out">Bills due this month</span></div>' + cards(due);
   if (pays.length) h += '<div class="sec"><span class="lbl in">Paydays this month</span></div>' + cards(pays);
   if (done.length || later.length) h += '<div class="sec"><span class="lbl">The rest</span></div>';
   if (done.length){ h += fold('rpaid', ui.rpaid, 'Paid this month', done.length, done.length === 1 ? 'bill or payday is done' : 'bills and paydays are done'); if (ui.rpaid) h += cards(done); }
   if (later.length){ h += fold('rlater', ui.rlater, 'Starts later', later.length, later.length === 1 ? 'comes up in a later month' : 'come up in later months'); if (ui.rlater) h += cards(later); }
   return h;
+}
+// The line under Safe to spend: what date it runs to, and which bill sets it when that bill lands after payday.
+function safeTill(M, long){
+  if (M.limit) return long ? 'Through ' + esc(M.limit.n) + ' on ' + shortDate(M.limit.dn) + '. Your pay before then is counted.' : 'through ' + esc(M.limit.n) + ', ' + shortDate(M.limit.dn);
+  if (M.nextPay) return long ? 'Until ' + esc(M.nextPay.n) + ' lands ' + shortDate(M.nextPay.dn) : 'until ' + esc(M.nextPay.n) + ' lands';
+  return long ? 'Through ' + shortDate(M.horizon) + '. No payday dates set.' : 'through ' + shortDate(M.horizon);
 }
 function dueHTML(){
   var M = dueModel(), t = M.today, i;
@@ -2857,11 +2986,13 @@ function dueHTML(){
   if (ui.dseg !== 'cal' && ui.dseg !== 'set') ui.dseg = 'up';
   var h = '<div class="yhead"><span class="yy">Bills</span><span class="chips">' + (M.late ? '<span class="chip late">' + M.late + ' late</span>' : '') +
     '<span class="chip ' + (M.soon ? 'am' : 'dim') + '">' + M.soon + ' this week</span></span></div>';
-  var till = M.nextPay ? 'Until ' + esc(M.nextPay.n) + ' lands ' + shortDate(M.nextPay.dn) : 'Through ' + shortDate(M.horizon) + '. No payday dates set.';
+  var till = safeTill(M, true);
   h += '<div class="pn card safe"><h3>Safe to spend</h3><div class="big' + (M.safe < 0 ? ' neg' : '') + '">' + money(M.safe) + '</div><div class="till">' + till + '</div>' +
     '<div class="kv"><span>Balance now</span><b class="tot">' + money(M.live) + '</b></div>' +
-    '<div class="kv"><span>Dated bills due by then</span><b class="out">\u2212' + money(M.dated) + '</b></div>' +
+    (M.limit ? '<div class="kv"><span>Money in by then</span><b class="in">+' + money(M.inBy) + '</b></div>' : '') +
+    '<div class="kv"><span>Dated bills due by then</span><b class="out">\u2212' + money(M.outBy) + '</b></div>' +
     '<div class="kv"><span>Unpaid, no date yet</span><b class="out">\u2212' + money(M.undated) + '</b></div>' +
+    (!M.nextPay && M.expect > 0 ? '<div class="kv"><span>Still expected this month, not counted</span><b class="in">+' + money(M.expect) + '</b></div>' : '') +
     (S.lifeActive ? '<p class="xnote warn">Life mode is on. These numbers still follow the plan months.</p>' : '') + '</div>';
   function sg(v, label){ return '<button class="' + (ui.dseg === v ? 'on' : '') + '" data-act="dseg" data-key="' + v + '">' + label + '</button>'; }
   h += '<div class="seg3 main">' + sg('up', 'Upcoming') + sg('cal', 'Calendar') + sg('set', 'Set dates') + '</div>';
@@ -2884,14 +3015,15 @@ function homeHTML(){
   if (S.lifeActive) return lifeHTML();
   var c = S.currentMonthIdx, M = dueModel(), t = M.today, i, nx = null, pay = M.nextPay;
   for (i = 0; i < M.ev.length; i++) if (!M.ev[i].inc && !M.ev[i].paid){ nx = M.ev[i]; break; }
-  var h = rollHTML() + lastCardHTML() + '<div class="tiles two"><button class="tile" data-act="tab" data-key="due"><span>Safe to spend</span><b class="' + (M.safe < 0 ? 'out' : 'tot') + '">' + money(M.safe) + '</b><em>' +
-    (pay ? 'until ' + esc(pay.n) + ' lands' : 'through ' + shortDate(M.horizon)) + '</em></button>';
+  var gap = M.safe < 0 && !M.nextPay && M.expect > 0;
+  var h = rollHTML() + lastCardHTML() + '<div class="tiles two"><button class="tile" data-act="tab" data-key="due"><span>Safe to spend</span><b class="' + (M.safe < 0 && !gap ? 'out' : 'tot') + '">' + money(gap ? 0 : M.safe) + '</b><em>' +
+    (gap ? 'need ' + money(-M.safe) + (M.need ? ' by ' + shortDate(M.need.dn) : ' more this month') : safeTill(M, false)) + '</em></button>';
   if (pay){ var dl = Math.max(0, pay.dn - t); h += '<button class="tile" data-act="tab" data-key="month"><span>Next money in</span><b class="in">+' + money(pay.a) + '</b><em>' + (dl === 0 ? 'today' : 'in ' + dl + ' day' + (dl === 1 ? '' : 's')) + ', ' + shortDate(pay.dn) + '</em></button>'; }
   else h += '<button class="tile" data-act="goset"><span>Next money in</span><b>No date</b><em>Set a payday date</em></button>';
   h += '</div>';
   if (!M.rules) h += '<button class="nx" data-act="goset"><span class="nxl"><i>Due dates</i><b>Add your bill due dates</b></span><span class="nxr"><i>Set up</i></span></button>';
   else { var st = nx ? evStatus(nx, t) : 'later';
-    h += '<button class="nx ' + st + '" data-act="tab" data-key="due"><span class="nxl"><i>Next bill</i><b>' + (nx ? esc(nx.n) + ' &middot; ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
+    h += '<button class="nx ' + st + '" data-act="tab" data-key="due"><span class="nxl"><i>Next bill</i><b>' + (nx ? esc(nx.n) + ', ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
       '<span class="nxr">' + (nx ? '<i>Amount</i><b style="color:var(--out)">\u2212' + money(nx.a) + '</b>' : '') + '</span></button>'; }
   return tipHTML() + h + soFarHTML(c, true) + roadHTML();
 }
@@ -2909,7 +3041,16 @@ function planHTML(){
   var h = '<div class="yhead"><span class="yy">Plan</span><span class="lg"><span class="lbl in">In</span><span class="lbl out">Out</span><span class="lbl tot">Balance</span></span></div>' +
     segHTML('year', ui.year, items);
   if (ui.year === 'life') return h + lifeHTML();
-  for (var i = 0; i < S.months.length; i++) if (meta(i).y === +ui.year) h += monthHTML(i);
+  var shown = 0, i, nowY = meta(S.currentMonthIdx).y;
+  for (i = 0; i < S.months.length; i++) if (meta(i).y === +ui.year){ h += monthHTML(i); shown++; }
+  // Late in the year, this year's page keeps going into the next one, so the plan never opens on a single month.
+  if (+ui.year === nowY && shown < 6){
+    var first = true;
+    for (i = 0; i < S.months.length && shown < 6; i++) if (meta(i).y === nowY + 1){
+      if (first){ h += '<div class="sec"><span class="lbl">' + (nowY + 1) + '</span></div>'; first = false; }
+      h += monthHTML(i); shown++;
+    }
+  }
   return h;
 }
 function rowDel(list, k, label){
@@ -3052,9 +3193,9 @@ function importHTML(){
   }
   h += '</div><div class="pn card"><h3>Looks like a subscription</h3>';
   if (!I.subs.length) h += '<p style="margin:0">Nothing repeats month to month in this file. A file covering two months or more works best.</p>';
-  for (k = 0; k < I.subs.length; k++) h += '<div class="kv"><span>' + esc(I.subs[k].n) + ' &middot; around the ' + dparts(I.subs[k].last.dn).d + '</span><b class="out">' + money(I.subs[k].last.out) + '</b></div>';
+  for (k = 0; k < I.subs.length; k++) h += '<div class="kv"><span>' + esc(I.subs[k].n) + ', around the ' + dparts(I.subs[k].last.dn).d + '</span><b class="out">' + money(I.subs[k].last.out) + '</b></div>';
   h += '</div><div class="pn card"><h3>Where the most went</h3>';
-  for (k = 0; k < I.top.length; k++) h += '<div class="kv"><span>' + esc(I.top[k].n) + ' &middot; ' + I.top[k].c + (I.top[k].c === 1 ? ' charge' : ' charges') + '</span><b class="out">' + money(I.top[k].t) + '</b></div>';
+  for (k = 0; k < I.top.length; k++) h += '<div class="kv"><span>' + esc(I.top[k].n) + ', ' + I.top[k].c + (I.top[k].c === 1 ? ' charge' : ' charges') + '</span><b class="out">' + money(I.top[k].t) + '</b></div>';
   return h + '</div>';
 }
 function subHead(title, chip){
@@ -3085,7 +3226,7 @@ function moreHTML(){
     h += '<button class="mi" data-act="more" data-key="' + items[k][0] + '"><span><b>' + items[k][1] + '</b><i>' + items[k][2] + '</i></span>' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
   }
-  return h + '</div><p class="foot">Build ' + DATA_VERSION + ' &middot; ' + S.months.length + ' months &middot; ' + (saveOk ? 'saved on this device' : 'SAVE FAILED: storage is blocked or full') + '</p>';
+  return h + '</div><p class="foot">Build ' + DATA_VERSION + ', ' + S.months.length + ' months, ' + (saveOk ? 'saved on this device' : 'SAVE FAILED: storage is blocked or full') + '</p>';
 }
 function lifeModeHTML(){
   var n = S.months.length, rows = calc(S), c = S.currentMonthIdx;
@@ -3094,7 +3235,7 @@ function lifeModeHTML(){
     h += '<div class="btn sel">Life is active<small>The plan is frozen where you left it. Your balance up top is now Life checking.</small></div>' +
       '<div class="gap"></div>' + twoTap('lifeback', 'Back to the plan', 'ghost');
   } else {
-    h += '<div class="btn sel">On the plan &rarr; ' + meta(n).label + '<small>Life opens when ' + meta(n - 1).label +
+    h += '<div class="btn sel">On the plan until ' + meta(n).label + '<small>Life opens when ' + meta(n - 1).label +
       ' is sealed. Projected handoff: <span data-k="handoff"></span>.</small></div><div class="gap"></div>';
     if (ui.armed === 'lifenow') h += twoTap('lifenow');
     else h += '<button class="btn" style="text-align:left;padding:10px 12px" data-act="arm" data-key="lifenow">Switch to Life now<small>Starts Life at ' +
@@ -3109,7 +3250,7 @@ function usualLinesHTML(kind){
     if (key){
       var k = ui.rl.indexOf(key);
       if (k < 0){ ui.rl.push(key); k = ui.rl.length - 1; }
-      var r = S.due[key], win = (l.from ? ' \u00b7 starts ' + ymLabel(l.from) : '') + (l.to ? ' \u00b7 ends ' + ymLabel(l.to) : '');
+      var r = S.due[key], win = (l.from ? ', starts ' + ymLabel(l.from) : '') + (l.to ? ', ends ' + ymLabel(l.to) : '');
       if (ui.uopen === path){
         var it = { key: key, name: isInc ? String(l.n).trim().replace(/\s+\d+$/, '') : String(l.n).trim(), amt: num(l.a), inc: isInc };
         var wo = !!(l.from || l.to) || ui.uwin === path;
@@ -3140,7 +3281,7 @@ function allocHTML(){
 function usualHTML(){
   var L = S.life;
   ui.rl = [];
-  return '<div class="pn card"><h3>Every month</h3><p>Your usual month. The plan fills the months ahead from it. A month you change by hand keeps your change. Tap the line under a name to set its date.</p></div>' +
+  return '<p class="lead">Your usual month. The plan fills the months ahead from it, and a month you change by hand keeps your change. Tap the line under a name to set its date.</p>' +
     '<div class="pn card"><h3>In a normal month</h3>' + secHTML('Money in', 'in', 'l.inc') + usualLinesHTML('income') + '<button class="addl" data-act="ladd" data-key="income">+ add line</button>' +
     secHTML('Money out', 'out', 'l.out') + usualLinesHTML('bills') + '<button class="addl" data-act="ladd" data-key="bills">+ add line</button>' +
     secHTML('Summary') + (num(L.disc) > 0 ? '<div class="kv"><span>Logged spending</span>' + extraCtl('l.disc', false) + '</div>' : '') + '<div class="kv"><span>Left over each month</span><b data-k="l.net"></b></div></div>' + allocHTML() + planAheadHTML();
@@ -3224,9 +3365,8 @@ function planSetHTML(){
 }
 function histHTML(){
   var h = subHead('Activity', hist.length + ' saved');
-  h += '<div class="pn card"><h3>How this works</h3><p>Every change you make lands here with your balance before and after it. ' +
-    'Tap Undo on a line to put everything back to right before that change. Anything done after it is rolled back too, ' +
-    'and the undo itself shows up here, so you can reverse that as well.</p>' + msgHTML('hist') + '</div>';
+  h += '<p class="lead">Every change you make lands here, with your balance before and after. Undo on a line puts everything back to right before that change, ' +
+    'and rolls back what came after it. The undo shows up here too, so you can reverse it.</p>' + msgHTML('hist');
   if (!hist.length) return h + '<div class="pn card"><p style="margin:0">Nothing yet. Changes you make from now on will show up here.</p></div>';
   h += '<div class="pn card">';
   for (var k = hist.length - 1; k >= 0; k--){
@@ -3282,7 +3422,7 @@ function vals(){
     v.sub1 = 'Start ' + money(rows[c].start); v.sub2 = 'End ' + money(rows[c].total);
     if (S.closedMonths[c]){ v.state = 'Sealed'; v.tone = 0; }
     else if (live < 0){ v.state = 'Overdrawn'; v.tone = 1; }
-    else if (rows[c].total < 0 || live < 100){ v.state = 'Tight'; v.tone = 1; }
+    else if (rows[c].total < 0 || live < 100 || dueModel().safe < 0){ v.state = 'Tight'; v.tone = 1; }
     else { v.state = 'On track'; v.tone = 0; }
   }
   var xd = Math.max(0, cents(S.discretionary[c])), cm = S.months[c];
@@ -3364,15 +3504,20 @@ var HELP_WHO = 'Send it to the person who shared Getby with you. They can load i
 function tabLabel(id){ var t = tabsAvailable(); for (var i = 0; i < t.length; i++) if (t[i].id === id) return t[i].label; return id; }
 var CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 var MENU_ICON = '<path d="M4 7h16M4 12h16M4 17h10"/>';
+// The header is small once the page scrolls, and from the start on pages under More in the Black glass look.
+function heroMini(){
+  var de = document.documentElement, o = de && de.getAttribute && de.getAttribute('data-style') === 'o';
+  return (window.pageYOffset || 0) > 24 || (!!o && ui.tab === 'more');
+}
 function navHTML(){
   fixTab();
   var h = '<div class="wrap">', M = dueModel(), dot = M.late ? 'late' : (M.soon ? 'soon' : ''), pop = ui.ptab !== ui.tab && prefs.motion, k, id;
   for (k = 0; k < NAV_MAIN.length; k++){
     id = NAV_MAIN[k];
     var on = id === ui.tab && !ui.drw;
-    h += '<button data-act="tab" data-key="' + id + '"' + (on ? ' class="on' + (pop ? ' pop' : '') + '"' : '') + '>' +
+    h += '<button data-act="tab" data-key="' + id + '"' + (id === 'due' && dot ? ' aria-label="' + tabLabel(id) + ', ' + (M.late ? M.late + ' late' : M.soon + ' due this week') + '"' : '') + (on ? ' class="on' + (pop ? ' pop' : '') + '"' : '') + '>' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[id] + '</svg>' +
-      (id === 'due' && dot ? '<em class="' + dot + '"></em>' : '') + '<span>' + tabLabel(id) + '</span></button>';
+      (id === 'due' && dot ? '<em class="' + dot + '">' + (M.late ? '!' : M.soon) + '</em>' : '') + '<span>' + tabLabel(id) + '</span></button>';
   }
   var mon = ui.drw || NAV_MAIN.indexOf(ui.tab) < 0;
   h += '<button data-act="drw" data-key="' + (ui.drw ? '0' : '1') + '" aria-expanded="' + (ui.drw ? 'true' : 'false') + '"' + (mon ? ' class="on' + (pop || (ui.drw && prefs.motion && !ui.pdrw) ? ' pop' : '') + '"' : '') + '>' +
@@ -3689,7 +3834,7 @@ function partsListHTML(it, k, r){
              : '<p class="dgl">Which day is it due?</p>' + dayGridHTML(x.d, 'pday', id, { key: it.key, inc: it.inc, parts: r.parts, skip: q })) +
         '<div class="ptbtn"><button class="btn ghost" data-act="pdel" data-key="' + id + '">Remove</button><button class="btn pri" data-act="pe" data-key="' + id + '">Done</button></div></div>';
     } else {
-      h += '<button class="ptl' + (paid ? ' paid' : '') + '" data-act="pe" data-key="' + id + '"><span><b>' + esc(x.n || 'New part') + '</b><i>' + partWhen(x) + (paid ? ' &middot; paid' : '') + '</i></span><em>' + money(x.a) + '</em></button>';
+      h += '<button class="ptl' + (paid ? ' paid' : '') + '" data-act="pe" data-key="' + id + '"><span><b>' + esc(x.n || 'New part') + '</b><i>' + partWhen(x) + (paid ? ', paid' : '') + '</i></span><em>' + money(x.a) + '</em></button>';
     }
   }
   return h + '</div><button class="addl" data-act="padd" data-key="' + k + '">+ Add a part</button>' +
@@ -3728,7 +3873,7 @@ function fromParts(path, l){
 function partProg(r, i, ym, l){
   var tot = 0, pd = 0;
   for (var q = 0; q < r.parts.length; q++){ if (partDn(r.parts[q], i) == null) continue; tot++; if (l.done || (r.pd[ym] && r.pd[ym][q])) pd++; }
-  return (tot > 1 && pd > 0 && pd < tot) ? ' &middot; ' + pd + ' of ' + tot + ' paid' : '';
+  return (tot > 1 && pd > 0 && pd < tot) ? ', ' + pd + ' of ' + tot + ' paid' : '';
 }
 /* ---------- actions ---------- */
 function v39Act(act, key){
@@ -3835,6 +3980,7 @@ function render(){
   app.innerHTML = buildHTML() + tourHTML();
   ui.anim = false;
   var de = document.documentElement; if (de && de.setAttribute) de.setAttribute('data-tab', ui.tab);
+  var hr = document.getElementById('hero'); if (hr && hr.classList && hr.classList.toggle) hr.classList.toggle('mini', heroMini());
   var kpEl = document.getElementById('kp'); if (kpEl) kpEl.innerHTML = kpHTML();
   document.getElementById('nav').innerHTML = navHTML();
   refresh();
@@ -4250,7 +4396,7 @@ function boot(){
   document.body.addEventListener('change', wiInput);
   navMotion();
   window.addEventListener('scroll', function(){
-    var mini = (window.pageYOffset || 0) > 24;
+    var mini = heroMini();
     if (hero.classList.contains('mini') !== mini) hero.classList.toggle('mini', mini);
   }, { passive: true });
   window.addEventListener('resize', function(){ drawStars(); if (!orb.running) orbDraw(); });
@@ -4284,7 +4430,7 @@ var GSTEPS = ['hi', 'home', 'code', 'q0', 'q1', 'q2', 'res', 'goal', 's1', 's2',
 /* One line back for every answer, so each tap gets a reaction. */
 var GREACT = [
   ['Then Home opens on what is safe to spend until payday.', 'Then you will see every bill before it hits, so nothing sneaks up.', 'Good. Getby shows you where that extra can go.', 'Nice. You will plan years ahead and watch your savings grow.'],
-  ['Weekly pay. Getby counts your bills between each payday.', 'Some months bring 3 paychecks. Getby counts them on the real calendar.', 'One check has to last the month. Getby shows how far it goes.', 'Pay that changes is fine. Guess low and log each payment as it comes.'],
+  ['Weekly pay. Getby counts your bills between each payday.', 'Some months bring 3 paychecks. Getby counts them on the calendar.', 'One check has to last the month. Getby shows how far it goes.', 'Pay that changes is fine. Guess low and log each payment as it comes.'],
   ['That is the first number you will see.', 'Log spending in two taps and see where it went.', 'You will see every month ahead and how each one ends.', 'You will see when each debt is gone, and how extra payments speed it up.']
 ];
 var GOALS = [
@@ -4428,7 +4574,7 @@ function gsOrd(d){ var s = (d % 10 === 1 && d !== 11) ? 'st' : (d % 10 === 2 && 
 function gsWhen(b){
   var dn = dnOfIso(b.d), rep = '';
   for (var i = 0; i < BREP.length; i++) if (BREP[i][0] === b.rep) rep = BREP[i][1];
-  return (dn != null ? shortDate(dn) + ' · ' : '') + rep + (b.debt ? ' · debt' + (num(b.left) ? ', ' + money(Math.abs(num(b.left))) + ' left' : '') : '');
+  return (dn != null ? shortDate(dn) + ', ' : '') + rep + (b.debt ? ', debt' + (num(b.left) ? ', ' + money(Math.abs(num(b.left))) + ' left' : '') : '');
 }
 function gsNav(next, label, back, off){
   return '<div class="sp"></div><button class="gb" id="gnext"' + (off ? ' disabled' : '') + ' data-sa="go" data-sk="' + next + '">' + label + '</button>' +
@@ -4450,9 +4596,9 @@ function gsHTML(){
     return h + '<button class="hi" data-sa="go" data-sk="' + (hsApp() ? 'q0' : 'home') + '"><span class="sp"></span><span class="wm">Getby</span><span class="t">Get by. Then get ahead.</span>' +
       '<span style="display:block;margin-top:52px">' + gsOrb(150, true) + '</span><span class="floor" style="display:block"></span>' +
       '<span class="lead" style="display:block;margin-top:30px">I built this when I had nothing and could not see where my money was going. It showed me. Now it is yours.</span>' +
-      '<span class="xs" style="display:block;margin-top:14px">Free. No sign-up. No loans. No bank login. Your numbers stay on this phone.</span><span class="sp"></span><span class="go">Tap to start</span></button>' +
+      '<span class="xs" style="display:block;margin-top:14px">Free, with no sign-up, no loans and no bank login. Your numbers stay on this phone.</span><span class="sp"></span><span class="go">Tap to start</span></button>' +
       (typeof akOn === 'function' && akOn() && !akGet() ? '<button class="lk" data-sa="akback">I have an account. Sign in</button>' : '') +
-      '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button></div>';
+      '<button class="lk" data-sa="go" data-sk="code">I have a backup code</button><p class="xs ctr gleg"><a href="/privacy">Privacy</a> and <a href="/terms">terms</a></p></div>';
   }
   if (st === 'home') return h + hsPageHTML(w) + '</div>';
   if (st === 'code'){
@@ -4474,7 +4620,7 @@ function gsHTML(){
   }
   if (st === 'goal'){
     if (!w.goal.t) w.goal.t = gsGoalGuess(w);
-    h += '<p class="xs" style="margin-top:22px">One goal to start</p><h1 style="margin-top:6px">What do you want most this month?</h1><p class="lead">It stays on Home so you can see how close you are. Change it any time.</p>';
+    h += '<h1>What do you want most this month?</h1><p class="lead">It stays on Home so you can see how close you are. Change it any time.</p>';
     for (i = 0; i < GOALS.length; i++) h += '<button class="lv' + (w.goal.t === GOALS[i][0] ? ' on' : '') + '" data-sa="goal" data-sk="' + GOALS[i][0] + '"><span class="no"></span><span><b>' + GOALS[i][1] + '</b><span>' + GOALS[i][2] + '</span></span></button>';
     if (w.goal.t === 'save'){
       h += '<label class="gl">How much?</label><div class="gchips">';
@@ -4633,7 +4779,7 @@ function hsCardHTML(){
   if (guess === 'pc' && !ui.hsDev) return '';
   var move = dev === 'ios26';
   var h = '<div class="pn card goalc hsc"><div class="goh"><span>Tip</span><button class="golk" data-act="hsoff">Not now</button></div><h3>' + (move ? 'Move Getby to your Home Screen' : 'Put Getby on your Home Screen') + '</h3>' +
-    '<p>' + (move ? 'It opens like a real app. The Home Screen app keeps its own numbers, so bring yours over with your backup code.' : 'One tap to open, full screen. Your numbers come with it.') + '</p>';
+    '<p>' + (move ? 'It opens like any other app. The Home Screen app keeps its own numbers, so bring yours over with your backup code.' : 'One tap to open, full screen. Your numbers come with it.') + '</p>';
   if (!ui.hsOpen) return h + '<button class="btn ghost" data-act="hsopen">Show me how</button></div>';
   h += hsChipsHTML(dev, 'data-act');
   if (move){
@@ -4953,8 +5099,12 @@ function goalHTML(){
   if (g.t === 'pay'){
     var M = dueModel(), p = M.nextPay;
     title = 'Make it to every payday';
-    if (M.safe >= 0){ line = 'On track. ' + money(M.safe) + ' safe to spend' + (p ? ' until ' + shortDate(p.dn) : '') + '.'; cls = 'ok'; }
-    else { line = 'Short ' + money(-M.safe) + (p ? ' before ' + shortDate(p.dn) : '') + '. Check what is due first.'; cls = 'bad'; }
+    var lm = M.limit;
+    if (M.safe >= 0){ line = 'On track. ' + money(M.safe) + ' safe to spend' + (lm ? '. ' + esc(lm.n) + ' on ' + shortDate(lm.dn) + ' needs the rest.' : (p ? ' until ' + shortDate(p.dn) + '.' : '.')); cls = 'ok';
+      var dy = p ? Math.max(1, p.dn - M.today) : 0;
+      if (p && !lm && M.safe >= dy) extra = '<p class="gday">That is about ' + money(Math.floor(M.safe / dy)) + ' a day for food, gas and everything else.</p>'; }
+    else if (!p && M.expect > 0){ line = 'You need ' + money(-M.safe) + ' more' + (M.need ? ' before ' + esc(M.need.n) + ' on ' + shortDate(M.need.dn) : ' this month') + '. You expect ' + money(M.expect) + ' more to come in.'; cls = M.expect >= -M.safe ? '' : 'bad'; }
+    else { line = 'Short ' + money(-M.safe) + (lm ? ' for ' + esc(lm.n) + ' on ' + shortDate(lm.dn) : (p ? ' before ' + shortDate(p.dn) : '')) + '. Check what is due first.'; cls = 'bad'; }
   } else if (g.t === 'save'){
     var r = calc(S)[c], up = cents(r.total - r.start), mn = meta(c).name;
     title = 'Save ' + money(g.a) + ' this month';
@@ -4985,16 +5135,9 @@ function goalEdHTML(){
 }
 /* ---------- welcome tour: a step for each part of the app, skippable at every step ---------- */
 var TOUR = [
-  ['home', 'Your money', 'This is what you have right now. Safe to spend is what is left after the bills due before payday.', '#hero', ''],
-  ['plus', 'The plus button', 'Tap it every time you spend or get money. It takes a few seconds and keeps your balance true.', '.fab', 'top'],
-  ['month', 'This month', 'Every bill and paycheck this month. Tap the circle next to one when it is paid.', '#nav [data-key="month"]', 'top'],
-  ['up', 'Bills', 'What is due next, and how much is safe to spend until payday.', '.card.safe', ''],
-  ['cal', 'Calendar', 'Every bill on the day it is due. Tap a day to see what is on it.', '.seg3.main', ''],
-  ['set', 'Set dates', 'Add each bill once with its date. It repeats on its own.', '.seg3.main', ''],
-  ['split', 'Split a bill', 'One bill with several dates, like subscriptions? Open it here and pick Split into parts. Each part gets its own day.', '.rc', ''],
-  ['life', 'Every month', 'Your normal month. Every month ahead fills in from it. Change it here and the months ahead change too.', '', ''],
-  ['plan', 'Plan ahead', 'See how each month ends, as far out as your level plans.', '', ''],
-  ['menu', 'More', 'What if, how last month went, and help if something looks wrong. Your backup is here too. Your numbers live only on this phone, so copy your backup code now and then. One tap does it.', '#drw', '']
+  ['home', 'Your money', 'The big number is what you have right now. Safe to spend is what is left once your bills are covered.', '#hero', ''],
+  ['plus', 'The plus button', 'Tap it each time you spend or get money. It takes a few seconds and keeps your balance true.', '.fab', 'top'],
+  ['up', 'Bills', 'Every bill on the day it is due. Tap the circle next to one when it is paid. Backup and help are under More.', '.card.safe', '']
 ];
 function tourGo(i){
   var st = TOUR[i][0];
@@ -5278,7 +5421,7 @@ function akScreen(){
     return h + (back ? '' : '<p class="xs ctr" style="margin-top:16px">Getby stays free. You never need an account to use it.</p>') + '<div class="sp"></div>' +
       (u.busy ? '<p class="lead ctr" role="status">Signing you in&hellip;</p>' : '<div id="akg" class="akg" aria-label="Sign in with Google"></div>') +
       (u.err ? '<p class="err ctr">' + esc(u.err) + '</p>' : '') +
-      '<p class="xs ctr" style="margin-top:10px">Google opens its own sign-in. Getby never sees your password. <a href="/privacy">Privacy</a></p>' +
+      '<p class="xs ctr" style="margin-top:10px">Google opens its own sign-in. Getby never sees your password. <a href="/privacy">Privacy</a> and <a href="/terms">terms</a></p>' +
       '<button class="lk" data-act="ak" data-key="close">' + (back ? 'Back' : 'Not now') + '</button></div>';
   }
   if (st === 3){
@@ -5368,7 +5511,7 @@ function akPageHTML(){
   h += '<div class="pn card"><h3>Delete my account</h3><p class="xs">Removes your account and the copy stored in it, for good. Your numbers stay on this device.</p>' +
     (u.del ? '<div class="tt"><button class="btn ghost" data-act="ak" data-key="delno">Cancel</button><button class="btn go" data-act="ak" data-key="del">Tap again to delete</button></div>'
            : '<button class="btn ghost" data-act="ak" data-key="delarm">Delete my account and data</button>') + '</div>';
-  return h + '<p class="xs" style="margin:10px 4px"><a href="/privacy">Privacy</a></p>';
+  return h + '<p class="xs" style="margin:10px 17px"><a href="/privacy">Privacy</a> and <a href="/terms">terms</a></p>';
 }
 function akCardHTML(){
   if (!akOn() || akGet() || !S || !S.setupDone || !S.tourOff) return '';
@@ -5471,7 +5614,7 @@ try {
 /* ---------- Report a problem: straight to the owner, with replies back inside Getby. ----------
    Nothing leaves the device until the person taps Send. Numbers go only if they tick the box. Server: BUDGET-APP worker/index.js. */
 var RP_KEY = 'getby_reports_v1', RP_ERR = 'getby_errors_v1', rpBusy = false, rpWhere = 'home';
-var RP_KINDS = [['numbers', 'Numbers look wrong'], ['broken', 'Something is broken'], ['idea', 'I have an idea'], ['other', 'Something else']];
+var RP_KINDS = [['numbers', 'Wrong numbers'], ['broken', 'Something broke'], ['idea', 'I have an idea'], ['other', 'Something else']];
 var RP_STAT = { 'new': 'Sent', looking: 'Looking into it', fixed: 'Fixed' };
 
 function rpStore(){
@@ -5625,7 +5768,7 @@ function ibHTML(){
   if (!b.items.length) return h + '<div class="pn card rpt"><h3>No reports yet</h3><p>When someone sends one, it shows up here.</p></div>';
   b.items.forEach(function(x){
     var f = ibInfo(x), op = b.open === x.id, kn = gsPick(RP_KINDS, x.kind, 'other'), kl = RP_KINDS.filter(function(k){ return k[0] === kn; })[0][1];
-    h += '<div class="pn card rpt ibx"><button class="ibh" data-act="ib" data-key="open:' + esc(x.id) + '" aria-expanded="' + op + '"><span><b>' + (x.status === 'new' ? '<u>New</u> ' : '') + kl + '</b><i>' + akAgo(x.created) + ' &middot; ' + esc(f.phone || '') + ' &middot; ' + (RP_STAT[x.status] || '') + '</i></span></button><p class="ibm">' + esc(x.msg) + '</p>';
+    h += '<div class="pn card rpt ibx"><button class="ibh" data-act="ib" data-key="open:' + esc(x.id) + '" aria-expanded="' + op + '"><span><b>' + (x.status === 'new' ? '<u>New</u> ' : '') + kl + '</b><i>' + akAgo(x.created) + ', ' + esc(f.phone || '') + ', ' + (RP_STAT[x.status] || '') + '</i></span></button><p class="ibm">' + esc(x.msg) + '</p>';
     if (op){
       h += '<p class="xs">' + esc((f.v || '') + ', ' + (f.icon ? 'Home Screen icon' : 'browser') + ', ' + (x.signed ? 'signed in' : 'no account') + ', screen: ' + (f.screen || '?') + (f.saving === false ? ', CANNOT SAVE' : '')) + '</p>';
       if (x.contact) h += '<p class="xs">Reply to: ' + esc(x.contact) + '</p>';
@@ -5711,11 +5854,133 @@ try {
   window.addEventListener('online', function(){ rpCheck(false); });
 } catch (e) {}
 
+/* ---------- B22, Getby only: a short start list, words that change after each entry, a share link, a look-ahead line ----------
+   Everything here reads numbers the app already has. Nothing is invented, counted down, held back or made to feel guilty. */
+var ND_KEY = 'getby_start_v1';
+function ndGet(){ try { var o = JSON.parse(localStorage.getItem(ND_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function ndSet(o){ try { localStorage.setItem(ND_KEY, JSON.stringify(o)); } catch (e) {} }
+function ndMark(k){ var f = ndGet(); if (!f[k]){ f[k] = 1; ndSet(f); } }
+/* The start list. The first steps are already done, because the questions did them. */
+function ndSteps(){
+  var f = ndGet(), i, bills = 0;
+  for (i = 0; i < S.life.bills.length; i++) if (String(S.life.bills[i].n).trim() !== EVERY) bills++;
+  return [['bal', 'Add your balance and pay', true], ['bills', 'Add your bills', bills > 0], ['log', 'Log one thing you spent', !!f.log],
+    ['paid', 'Mark a bill paid', !!f.paid], ['save', 'Save your numbers', !!f.save || (akOn() && !!akGet()) || bkAge() >= 0]];
+}
+function ndCardHTML(){
+  var f = ndGet();
+  if (!f.on || f.off || !S || !S.setupDone || !S.tourOff || S.lifeActive) return '';
+  var st = ndSteps(), done = 0, i, today = isoOf(todayDn());
+  for (i = 0; i < st.length; i++) if (st[i][2]) done++;
+  if (done === st.length){
+    if (!f.fin){ f.fin = today; ndSet(f); }
+    if (f.fin !== today) return '';
+    return '<div class="pn card goalc ndc"><div class="goh"><span>Getting started</span><button class="golk" data-act="ndoff">Hide</button></div><h3>You are set up</h3>' +
+      '<p>You know what is safe to spend and what is due next. Open Getby when you get paid and when you spend, and it stays true.</p></div>';
+  }
+  var h = '<div class="pn card goalc ndc"><div class="goh"><span>Getting started</span><button class="golk" data-act="ndoff">Hide</button></div><h3>' + done + ' of ' + st.length + ' done</h3>' +
+    '<div class="gobar"><i style="width:' + Math.round(done / st.length * 100) + '%"></i></div><div class="ndl">';
+  for (i = 0; i < st.length; i++) h += '<button class="nds' + (st[i][2] ? ' ok' : '') + '" data-act="ndgo" data-key="' + st[i][0] + '"' + (st[i][2] ? ' disabled' : '') + '><u>' + (st[i][2] ? '\u2713' : '') + '</u><span>' + st[i][1] + '</span>' +
+    (st[i][2] ? '<i>Done</i>' : CHEV) + '</button>';
+  return h + '</div></div>';
+}
+var ndTip0 = tipHTML;
+tipHTML = function(){ return ndTip0() + ndCardHTML(); };
+/* In the last days of a month, say what is coming on the 1st: the report on how the month went. */
+function ndTeaseHTML(){
+  if (!S || !S.setupDone || S.lifeActive) return '';
+  var t = dparts(todayDn()), c = S.currentMonthIdx, m = meta(c);
+  if (t.y !== m.y || t.m !== m.m || dimOf(m.y, m.m) - t.d > 9 || c >= S.months.length - 1) return '';
+  return '<p class="lead ndx">On ' + meta(c + 1).name + ' 1 you get a short report on how ' + m.name + ' went.</p>';
+}
+var ndHome0 = homeHTML;
+homeHTML = function(){ var h = ndHome0(); return S.lifeActive ? h : h + ndTeaseHTML(); };
+/* A short line after each entry. It changes, and every version is a number from the plan. */
+function ndToast(t){
+  ui.toast = t;
+  try {
+    if (typeof document === 'undefined' || !document.createElement || !document.body || !document.body.appendChild) return;
+    var old = document.querySelector('.ndt'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.className = 'ndt'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 3400);
+  } catch (e) {}
+}
+function ndLine(key){ var p = String(key || '').split('.'); return p[0] === 'm' && S.months[+p[1]] && S.months[+p[1]][p[2]] ? S.months[+p[1]][p[2]][+p[3]] || null : null; }
+function ndSnap(act, key){
+  var c = S.currentMonthIdx, l = act === 'tog' ? ndLine(key) : null;
+  return { c: c, disc: num(S.discretionary[c]), inc: S.months[c].income.length, cat: ui.cat, done: l ? !!l.done : null };
+}
+function ndSaid(act, key, pre){
+  var c = S.currentMonthIdx; if (c !== pre.c) return;
+  var f = ndGet(), M, l;
+  if (act === 'quick'){
+    if (S.months[c].income.length > pre.inc){ ndToast('Added. Your balance is ' + money(liveBalance(S, calc(S))) + '.'); return; }
+    if (num(S.discretionary[c]) <= pre.disc) return;
+    M = dueModel(); f.log = 1; f.n = (f.n || 0) + 1; ndSet(f);
+    var sp = S.spend[c] || {}, v = f.n % 4;
+    if (v === 1 && M.safe >= 0) ndToast('Logged. ' + money(M.safe) + ' safe to spend' + (M.nextPay && !M.limit ? ' until ' + shortDate(M.nextPay.dn) : '') + '.');
+    else if (v === 2 && pre.cat && num(sp[pre.cat]) > 0) ndToast('Logged. ' + pre.cat + ' is at ' + money(sp[pre.cat]) + ' this month.');
+    else if (v === 3) ndToast('Logged. ' + money(S.discretionary[c]) + ' spent so far in ' + meta(c).name + '.');
+    else ndToast('Logged. Your balance is ' + money(M.live) + '.');
+    return;
+  }
+  l = ndLine(key);
+  if (act === 'tog' && l && l.done && pre.done === false){
+    if (String(key).indexOf('.income.') > 0){ ndToast('Got it. Your balance is ' + money(liveBalance(S, calc(S))) + '.'); return; }
+    M = dueModel(); f.paid = 1; ndSet(f);
+    var left = M.late + M.soon;
+    ndToast(left ? 'Paid. ' + left + (left === 1 ? ' bill' : ' bills') + ' left this week.' : 'Paid. Nothing else is due this week. You are on top of your bills.');
+  }
+}
+var ndClick0 = onClick;
+onClick = function(e){
+  var el = e && e.target;
+  while (el && el !== document.body && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
+  var act = el && el.getAttribute ? el.getAttribute('data-act') : '', key = el && el.getAttribute ? (el.getAttribute('data-key') || '') : '';
+  var pre = (act === 'quick' || act === 'tog') && S && S.setupDone && !S.lifeActive ? ndSnap(act, key) : null;
+  var out = ndClick0(e);
+  if (pre) ndSaid(act, key, pre);
+  return out;
+};
+/* The list starts for people who finish the questions from now on. People already using Getby never see it. */
+var ndPub0 = pubClick;
+pubClick = function(e){
+  var was = !!(S && S.setupDone), out = ndPub0(e);
+  if (!was && S && S.setupDone) ndMark('on');
+  return out;
+};
+var ndAct0 = pubAct;
+pubAct = function(act, key){
+  if (act === 'ndoff'){ ndMark('off'); render(); return true; }
+  if (act === 'ndgo'){
+    ui.msg = null; ui.drw = false;
+    if (key === 'bills'){ ui.tab = 'due'; ui.dseg = 'set'; }
+    else if (key === 'paid'){ ui.tab = 'due'; ui.dseg = 'up'; }
+    else if (key === 'log'){ ui.kp = true; ui.kdir = 'out'; ui.quick = ''; ui.cat = ''; }
+    else if (key === 'save'){ ui.tab = 'more'; ui.more = akOn() ? 'acct' : 'backup'; }
+    render(); if (key !== 'log') window.scrollTo(0, 0); return true;
+  }
+  if (act === 'copycode') ndMark('save');
+  if (act === 'drwgo' && key === 'share:'){ ndShare(); ui.drw = false; render(); return true; }
+  return ndAct0(act, key);
+};
+/* Share the link, and only the link. No numbers ever go with it. */
+function ndShare(){
+  var url = 'https://getbymoney.com/', words = 'Getby shows what you have, what is due and what is safe to spend. It is free, with no bank login.';
+  try {
+    if (navigator.share){ navigator.share({ title: 'Getby', text: words, url: url }).then(function(){}, function(){}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(function(){ ndToast('Link copied.'); }, function(){ ndToast('Share this link: getbymoney.com'); }); return; }
+  } catch (e) {}
+  ndToast('Share this link: getbymoney.com');
+}
+var ndDrw0 = drwItems;
+drwItems = function(){ var it = ndDrw0(); it.splice(Math.max(0, it.length - 1), 0, ['share:', 'Share Getby', 'Send the link. Your numbers never go with it.']); return it; };
+
 boot();
 
 if (typeof module !== 'undefined' && module){
   module.exports = {
-    pubRestore: pubRestore, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akOthers: akOthers, rpStore: rpStore, rpUi: rpUi, rpErrs: rpErrs, render: render, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
+    pubRestore: pubRestore, ndGet: ndGet, ndSteps: ndSteps, ndCardHTML: ndCardHTML, ndTeaseHTML: ndTeaseHTML, onClick: onClick, homeHTML: homeHTML, tipHTML: tipHTML, akGet: akGet, akSet: akSet, akUi: akUi, akCred: akCred, akPush: akPush, akOpen: akOpen, akOthers: akOthers, rpStore: rpStore, rpUi: rpUi, rpErrs: rpErrs, render: render, akPageHTML: akPageHTML, akCardHTML: akCardHTML, gsHTML: gsHTML, gsBuild: gsBuild, gsFinish: gsFinish, gsLoad: gsLoad, gsBlank: gsBlank, pubClick: pubClick, pubInput: pubInput, lifeMonth: lifeMonth, syncLife: syncLife, ensureHorizon: ensureHorizon, occIn: occIn, tabsAvailable: tabsAvailable, tourMark: tourMark, TOUR: TOUR, LEVELS: LEVELS, EVERY: EVERY, GUESS: GUESS, PREFS_KEY: PREFS_KEY, dtiInfo: dtiInfo, maxMonths: maxMonths, render: render, tourHTML: tourHTML,
     STORAGE_KEY: STORAGE_KEY, DATA_VERSION: DATA_VERSION, DEFAULTS: DEFAULTS, RAW_DEFAULTS: RAW_DEFAULTS,
     getS: function(){ return S; }, setS: function(s){ S = s; }, ui: ui,
     load: load, save: save, normalize: normalize, calc: calc, liveBalance: liveBalance, vals: vals,
