@@ -1139,7 +1139,7 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
 'use strict';
 var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
-var DATA_VERSION = 'Getby B22';
+var DATA_VERSION = 'Getby B22.1';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1529,6 +1529,7 @@ function splitAll(){
   return n;
 }
 function save(){
+  pubCal();
   ensureHorizon();
   syncLife();
   splitAll();
@@ -3974,6 +3975,7 @@ function navMotion(){
 function render(){
   var app = document.getElementById('app');
   if (!app) return;
+  pubCal();
   if (rpTake(app)) return;
   if (akTake(app)) return;
   if (pubSetup(app)) return;
@@ -4534,6 +4536,8 @@ function idbOpen(cb){
 function idbPut(k, v){ idbOpen(function(db){ if (!db) return; try { db.transaction('kv', 'readwrite').objectStore('kv').put(v, k); } catch (e) {} }); }
 function idbGet(k, cb){ idbOpen(function(db){ if (!db) return cb(null); try { var q = db.transaction('kv', 'readonly').objectStore('kv').get(k); q.onsuccess = function(){ cb(q.result || null); }; q.onerror = function(){ cb(null); }; } catch (e) { cb(null); } }); }
 var pubLast = null;
+/* The calendar belongs to the plan on screen. Checked before every save and every draw, as a second lock. */
+function pubCal(){ if (S && S.setupDone && S.sy != null && isFinite(+S.sy) && isFinite(+S.sm)){ START_YEAR = Math.round(+S.sy); START_MONTH = Math.min(11, Math.max(0, Math.round(+S.sm))); } }
 function pubStored(){ try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
 function pubMirror(){ if (saveOk) pubLast = pubStored(); if (S && S.setupDone) idbPut('data', JSON.stringify(S)); }
 /* Another tab saved since this one last did: take its numbers, so an old tab can never save over them. */
@@ -5280,7 +5284,10 @@ function akStash(data){
   for (var n = 3; n > 0; n--){ try { localStorage.setItem(AK_OTHER, JSON.stringify(l.slice(0, n))); return true; } catch (e) {} }
   return false;
 }
-function akBal(data){ try { var s = normalize(JSON.parse(data)); return money(liveBalance(s, calc(s))); } catch (e) { return ''; } }
+/* Opening another set of numbers just to look at it (a report, an old copy, the account's copy) must never move this app's calendar:
+   normalize() sets the start month from whatever it is given. */
+function akCal(fn){ var y = START_YEAR, m = START_MONTH; try { return fn(); } finally { START_YEAR = y; START_MONTH = m; } }
+function akBal(data){ return akCal(function(){ try { var s = normalize(JSON.parse(data)); return money(liveBalance(s, calc(s))); } catch (e) { return ''; } }); }
 function akPlan(){ return JSON.stringify(S); }
 /* Opening a plan fills in blanks and can change the order, so compare both copies after the same clean-up. */
 function akFlat(v){
@@ -5288,7 +5295,7 @@ function akFlat(v){
   if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(function(k){ return v[k] !== undefined; }).map(function(k){ return k + ':' + akFlat(v[k]); }).join() + '}';
   return JSON.stringify(v === undefined ? null : v);
 }
-function akSame(data){ try { return akFlat(normalize(JSON.parse(data))) === akFlat(normalize(JSON.parse(akPlan()))); } catch (e) { return false; } }
+function akSame(data){ return akCal(function(){ try { return akFlat(normalize(JSON.parse(data))) === akFlat(normalize(JSON.parse(akPlan()))); } catch (e) { return false; } }); }
 function akPush(){ akChain = akChain.then(akSend, akSend); return akChain; }
 function akSend(){
   var a = akGet();
@@ -5324,9 +5331,9 @@ function akDirty(){
   akLater();
 }
 function akAdopt(data, ver, at){
-  var got, next;
-  try { got = JSON.parse(data); if (!got || !Array.isArray(got.months) || !got.months.length) return false; next = normalize(got); } catch (e) { return false; }
-  if (S && S.setupDone && akPlan() !== data && !akStash(akPlan())) return false;
+  var got, next, y = START_YEAR, m = START_MONTH;
+  try { got = JSON.parse(data); if (!got || !Array.isArray(got.months) || !got.months.length) return false; next = normalize(got); } catch (e) { START_YEAR = y; START_MONTH = m; return false; }
+  if (S && S.setupDone && akPlan() !== data && !akStash(akPlan())){ START_YEAR = y; START_MONTH = m; return false; }
   akApplying = true;
   try { S = next; S.setupDone = true; ui.w = null; save(); } finally { akApplying = false; }
   var a = akGet(); if (a){ a.ver = ver; a.at = at; a.dirty = false; a.off = false; a.ask = false; a.sent = []; a.sig = akSig(akPlan()); akSet(a); }
