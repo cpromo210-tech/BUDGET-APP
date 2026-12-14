@@ -67,4 +67,31 @@ raw.prepare('UPDATE reports SET created = ? WHERE id = ?').run(Date.now() - 31 *
 raw.prepare('UPDATE reports SET created = ? WHERE id = ?').run(Date.now() - 181 * 86400000, rep.id); await call('POST', '/api/report', { msg: 'much later' }); ok(!raw.prepare('SELECT id FROM reports WHERE id = ?').get(rep.id), 'old reports are deleted after 180 days');
 r = await call('POST', '/api/report', { msg: 'from my account', plan: plan(1) }, own.token); await call('DELETE', '/api/account', null, own.token); ok(!raw.prepare('SELECT id FROM reports WHERE id = ?').get(r.body.id), 'deleting an account deletes its reports too');
 env = { DB, OWNER_EMAIL: 'o@o.o', MAIL: { send() { throw new Error('mail down'); } } }; ip = '3.3.3.3'; r = await call('POST', '/api/report', { msg: 'mail is down' }); ok(r.status === 200, 'a report is kept even if the email cannot be sent');
+// ---- Phase 1: logins end, daily cleanup, limits, sizes ----
+env = { DB }; ip = '4.4.4.4';
+const DAYMS = 86400000, fresh = async () => (await call('POST', '/api/signin', { credential: 'goodtoken_aaaaaaaaaaaaaa' })).body.token;
+let t1 = await fresh(); raw.prepare('UPDATE sessions SET seen = ? WHERE user_id = (SELECT id FROM users LIMIT 1)').run(Date.now() - 91 * DAYMS);
+r = await call('GET', '/api/me', null, t1); ok(r.status === 401 && !raw.prepare('SELECT hash FROM sessions').get(), 'a login not used for 90 days ends and is deleted');
+t1 = await fresh(); raw.prepare('UPDATE sessions SET created = ?, seen = ?').run(Date.now() - 366 * DAYMS, Date.now());
+r = await call('GET', '/api/me', null, t1); ok(r.status === 401, 'no login lasts more than a year, even if used every day');
+t1 = await fresh(); r = await call('GET', '/api/me', null, t1); ok(r.status === 200, 'a fresh login works');
+raw.prepare("INSERT OR IGNORE INTO admins SELECT id FROM users WHERE email = 'a@b.c'").run();
+r = await call('POST', '/api/inbox', null, t1); ok(r.status === 400, 'an empty request to the inbox is refused, not a server error');
+r = await call('POST', '/api/report', { msg: 'big numbers', plan: JSON.stringify({ months: [], pad: 'x'.repeat(200001) }) }); ok(r.status === 200 && raw.prepare('SELECT plan FROM reports WHERE id = ?').get(r.body.id).plan === null, 'numbers over 200 KB are not kept in a report');
+{ const headers = new Headers({ 'content-type': 'application/json', origin: 'https://getbymoney.com', 'content-length': '5000000', authorization: 'Bearer ' + t1 });
+  const req = new Request('https://getbymoney.com/api/plan', { method: 'PUT', headers, body: '{}' }); const x = await api(req, env, new URL(req.url), google());
+  ok(x.status === 413 && x.headers.get('x-content-type-options') === 'nosniff', 'a huge upload is turned away before it is read'); }
+ip = '5.5.5.5'; let n429 = 0; for (let i = 0; i < 45; i++) { const x = await call('POST', '/api/signin', { credential: 'expired_aaaaaaaaaaaaaaaa' }); if (x.status === 429) n429++; }
+ok(n429 === 5, 'one connection gets 40 sign-in tries a day'); ip = '6.6.6.6'; r = await call('POST', '/api/signin', { credential: 'goodtoken_aaaaaaaaaaaaaa' }); ok(r.status === 200, 'others still can sign in');
+r = await call('PUT', '/api/plan', { data: plan(7), base: 0, force: 1 }, t1); ok(r.status === 200, 'normal saving works');
+raw.prepare("UPDATE hits SET n = 1500 WHERE k LIKE 'save:%'").run(); r = await call('PUT', '/api/plan', { data: plan(8), base: 0, force: 1 }, t1); ok(r.status === 429, 'a runaway device is stopped at 1500 saves a day');
+{ const { cleanup } = await import('./index.js'); const now = Date.now();
+  raw.prepare("INSERT INTO reports (id, key_hash, created, msg, plan, ip) VALUES ('OLDNUM', 'k', ?, 'm', '{}', 'x')").run(now - 31 * DAYMS);
+  raw.prepare("INSERT INTO reports (id, key_hash, created, msg) VALUES ('OLDALL', 'k', ?, 'm')").run(now - 181 * DAYMS);
+  raw.prepare("INSERT INTO hits (k, day, n) VALUES ('old', 1, 1)").run(); raw.prepare('UPDATE sessions SET seen = ? WHERE hash = (SELECT hash FROM sessions LIMIT 1)').run(now - 100 * DAYMS);
+  const before = raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n;
+  await cleanup(DB);
+  const o = raw.prepare("SELECT plan, ip FROM reports WHERE id = 'OLDNUM'").get();
+  ok(o.plan === null && o.ip === null && !raw.prepare("SELECT id FROM reports WHERE id = 'OLDALL'").get() && !raw.prepare("SELECT k FROM hits WHERE k = 'old'").get() && raw.prepare('SELECT COUNT(*) AS n FROM sessions').get().n === before - 1,
+    'the daily cleanup removes old numbers, old reports, old counters and run-out logins without any new report'); }
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS'); process.exit(fails ? 1 : 0);

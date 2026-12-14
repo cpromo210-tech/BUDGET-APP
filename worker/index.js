@@ -2,7 +2,11 @@
 // Everything that is not /api/ is the static app (index.html and friends).
 const CLIENT_ID = '929282963557-g4vne9gr0i9kpa0r1q2lueojjcfuth0c.apps.googleusercontent.com';
 const ORIGINS = ['https://getbymoney.com', 'http://localhost:8787'];
-const MAX_PLAN = 1000000;
+const MAX_PLAN = 1000000, MAX_REPORT_PLAN = 200000, MAX_BODY = 1200000;
+// A login lasts while it is used: 90 days without opening Getby, or one year in all, and it ends.
+const IDLE_DAYS = 90, MAX_DAYS = 365;
+// Daily limits per connection (sign-in) or per person (saves, name). Far above normal use, low enough to stop a flood.
+const LIMITS = { signin: 40, save: 1500, name: 60 };
 
 let ready = false;
 async function schema(db) {
@@ -14,13 +18,14 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS plans (user_id TEXT PRIMARY KEY, data TEXT NOT NULL, ver INTEGER NOT NULL, updated INTEGER NOT NULL)'),
     db.prepare("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, key_hash TEXT NOT NULL, user_id TEXT, created INTEGER NOT NULL, kind TEXT, msg TEXT NOT NULL, contact TEXT, info TEXT, plan TEXT, status TEXT NOT NULL DEFAULT 'new', reply TEXT, replied INTEGER, ip TEXT)"),
     db.prepare('CREATE INDEX IF NOT EXISTS reports_created ON reports(created)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY)')
+    db.prepare('CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, day INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (k, day))')
   ]);
   ready = true;
 }
 
 function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 }
 function hex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function sha(s) { return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); }
@@ -43,6 +48,24 @@ async function verifyGoogle(credential, fetcher) {
 const DAY = 86400000, KINDS = ['numbers', 'broken', 'idea', 'other'], STATUS = ['new', 'looking', 'fixed'];
 const PLAN_DAYS = 30, REPORT_DAYS = 180, PER_IP = 8, PER_DAY = 300;
 const text = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, n);
+// Counts one use of `what` for `key` today and says whether it is still under the daily limit. Keys are hashed, never raw addresses.
+async function underLimit(db, what, key) {
+  const day = Math.floor(Date.now() / DAY), k = what + ':' + (await sha(day + '|' + key)).slice(0, 24);
+  const r = await db.prepare('INSERT INTO hits (k, day, n) VALUES (?, ?, 1) ON CONFLICT(k, day) DO UPDATE SET n = hits.n + 1 RETURNING n').bind(k, day).first();
+  return !r || r.n <= LIMITS[what];
+}
+// Keep the promise on the privacy page: numbers in reports go after 30 days, whole reports after 180,
+// connection fingerprints after a day, and logins that ran out. Runs every day by itself, and after each report.
+async function cleanup(db) {
+  const now = Date.now();
+  await db.batch([
+    db.prepare('UPDATE reports SET plan = NULL WHERE plan IS NOT NULL AND created < ?').bind(now - PLAN_DAYS * DAY),
+    db.prepare('UPDATE reports SET ip = NULL WHERE ip IS NOT NULL AND created < ?').bind(now - DAY),
+    db.prepare('DELETE FROM reports WHERE created < ?').bind(now - REPORT_DAYS * DAY),
+    db.prepare('DELETE FROM sessions WHERE seen < ? OR created < ?').bind(now - IDLE_DAYS * DAY, now - MAX_DAYS * DAY),
+    db.prepare('DELETE FROM hits WHERE day < ?').bind(Math.floor(now / DAY) - 1)
+  ]);
+}
 async function isAdmin(db, id) { return !!(await db.prepare('SELECT user_id FROM admins WHERE user_id = ?').bind(id).first()); }
 function newId() { const s = '23456789ABCDEFGHJKMNPQRSTVWXYZ'; return [...crypto.getRandomValues(new Uint8Array(6))].map(b => s[b % s.length]).join(''); }
 
@@ -58,14 +81,11 @@ async function addReport(req, env, db, u, ctx) {
   if (mine.n >= PER_IP || all.n >= PER_DAY) return json({ error: 'many' }, 429);
   let info = ''; try { info = JSON.stringify(b.info || {}).slice(0, 6000); } catch (e) {}
   let plan = null;
-  if (typeof b.plan === 'string' && b.plan.length <= MAX_PLAN) { try { const s = JSON.parse(b.plan); if (s && Array.isArray(s.months)) plan = b.plan; } catch (e) {} }
+  if (typeof b.plan === 'string' && b.plan.length <= MAX_REPORT_PLAN) { try { const s = JSON.parse(b.plan); if (s && Array.isArray(s.months)) plan = b.plan; } catch (e) {} }
   const kind = KINDS.includes(b.kind) ? b.kind : 'other', id = newId(), key = hex(crypto.getRandomValues(new Uint8Array(16)));
   await db.prepare('INSERT INTO reports (id, key_hash, user_id, created, kind, msg, contact, info, plan, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(id, await sha(key), u ? u.id : null, now, kind, msg, text(b.contact, 120), info, plan, ip).run();
-  // Keep the promise on the privacy page: numbers go after 30 days, whole reports after 180.
-  await db.prepare('UPDATE reports SET plan = NULL WHERE plan IS NOT NULL AND created < ?').bind(now - PLAN_DAYS * DAY).run();
-  await db.prepare('UPDATE reports SET ip = NULL WHERE ip IS NOT NULL AND created < ?').bind(now - DAY).run();
-  await db.prepare('DELETE FROM reports WHERE created < ?').bind(now - REPORT_DAYS * DAY).run();
+  await cleanup(db);
   const mail = tellOwner(env, { id, kind, msg, hasPlan: !!plan });
   if (ctx && ctx.waitUntil) ctx.waitUntil(mail); else await mail;
   return json({ id, key });
@@ -101,7 +121,8 @@ async function inbox(req, db, path, method) {
     return json({ items: r.results });
   }
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
-  const id = String(b && b.id || '').slice(0, 12);
+  if (!b || typeof b !== 'object') return json({ error: 'bad' }, 400);
+  const id = String(b.id || '').slice(0, 12);
   if (path === '/api/inbox/plan' && method === 'POST') {
     const r = await db.prepare('SELECT plan FROM reports WHERE id = ?').bind(id).first();
     return r && r.plan ? json({ plan: r.plan }) : json({ none: true }, 404);
@@ -118,11 +139,16 @@ async function inbox(req, db, path, method) {
 async function who(req, db) {
   const m = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.get('authorization') || '');
   if (!m) return null;
-  const s = await db.prepare('SELECT user_id, seen FROM sessions WHERE hash = ?').bind(await sha(m[1])).first();
+  const hash = await sha(m[1]);
+  const s = await db.prepare('SELECT user_id, created, seen FROM sessions WHERE hash = ?').bind(hash).first();
   if (!s) return null;
   const now = Date.now();
-  if (now - (s.seen || 0) > 86400000) await db.prepare('UPDATE sessions SET seen = ? WHERE hash = ?').bind(now, await sha(m[1])).run();
-  return { id: s.user_id, hash: await sha(m[1]) };
+  if (now - (s.seen || 0) > IDLE_DAYS * DAY || now - (s.created || 0) > MAX_DAYS * DAY) {
+    await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(hash).run();
+    return null;
+  }
+  if (now - (s.seen || 0) > DAY) await db.prepare('UPDATE sessions SET seen = ? WHERE hash = ?').bind(now, hash).run();
+  return { id: s.user_id, hash };
 }
 
 export async function api(req, env, url, fetcher = fetch, ctx = null) {
@@ -131,8 +157,11 @@ export async function api(req, env, url, fetcher = fetch, ctx = null) {
   const path = url.pathname, method = req.method;
   const origin = req.headers.get('origin');
   if (method !== 'GET' && origin && !ORIGINS.includes(origin)) return json({ error: 'origin' }, 403);
+  // Turn away oversized bodies before reading them.
+  if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'size' }, 413);
 
   if (path === '/api/signin' && method === 'POST') {
+    if (!(await underLimit(db, 'signin', req.headers.get('cf-connecting-ip') || ''))) return json({ error: 'many' }, 429);
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
     const g = await verifyGoogle(body && body.credential, fetcher);
     if (!g) return json({ error: 'google' }, 401);
@@ -159,6 +188,7 @@ export async function api(req, env, url, fetcher = fetch, ctx = null) {
     return json({ admin, fresh: n ? n.n : 0 });
   }
   if (path === '/api/name' && method === 'POST') {
+    if (!(await underLimit(db, 'name', u.id))) return json({ error: 'many' }, 429);
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
     await db.prepare('UPDATE users SET name = ? WHERE id = ?').bind(String(body && body.name || '').slice(0, 60), u.id).run();
     return json({ ok: true });
@@ -168,6 +198,7 @@ export async function api(req, env, url, fetcher = fetch, ctx = null) {
     return p ? json({ data: p.data, ver: p.ver, updated: p.updated }) : json({ none: true }, 404);
   }
   if (path === '/api/plan' && method === 'PUT') {
+    if (!(await underLimit(db, 'save', u.id))) return json({ error: 'many' }, 429);
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'bad' }, 400); }
     const data = body && body.data;
     if (typeof data !== 'string' || !data || data.length > MAX_PLAN) return json({ error: 'size' }, 413);
@@ -204,5 +235,11 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     try { return await api(req, env, url, fetch, ctx); }
     catch (e) { return json({ error: 'server' }, 500); }
+  },
+  // The daily timer set in wrangler.jsonc.
+  async scheduled(event, env, ctx) {
+    await schema(env.DB);
+    ctx.waitUntil(cleanup(env.DB));
   }
 };
+export { cleanup };
