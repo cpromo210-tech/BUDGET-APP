@@ -1,5 +1,7 @@
 # Getby (public app): read this first
 
+Read and follow AGENTS.md first.
+
 Do not edit `index.html` here by hand. It is built from the UPDATED-BUDGET repo.
 
 - The source is `cpromo210-tech/UPDATED-BUDGET`. Read its `CLAUDE.md` and `HANDOFF.md`.
