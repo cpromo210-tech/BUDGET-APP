@@ -62,3 +62,5 @@ Do not edit `index.html` here by hand. It is built from the UPDATED-BUDGET repo.
 - Before each merge to `main`, tag it: `git tag -a vYYYY.MM.DD-<short-name> -m "<what changed>"`, then push the tag.
 - `v0-original` marks the starting point (2026-12-14).
 - Undo a bad merge with `git revert <commit>` (safe, keeps history). Look at any saved version with `git checkout <tag>`.
+- This laptop blocks pushes to `main` (a pre-push hook in each repo). When Nate has OK'd a merge: `ALLOW_MAIN_PUSH=1 git push origin main`. Never use that for anything else.
+- Cloud tools are not covered by the laptop block, so in the cloud: push your branch and open a pull request. Never push to `main`.
