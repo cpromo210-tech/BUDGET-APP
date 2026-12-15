@@ -1,4 +1,6 @@
-# Getby rebuilds itself from the UPDATED-BUDGET repo. No keys or secrets needed.
+# Getby rebuilds itself from the UPDATED-BUDGET repo.
+# UPDATED-BUDGET is private (since 2026-12-14), so the second checkout uses a read-only
+# deploy key on UPDATED-BUDGET. Its private half is the BUDGET-APP secret UPDATED_BUDGET_DEPLOY_KEY.
 # Every 10 minutes (and on demand): build, test, and publish only if something changed.
 # If any test fails, nothing is published.
 name: Rebuild Getby from the tracker
@@ -26,6 +28,8 @@ jobs:
         with:
           repository: cpromo210-tech/UPDATED-BUDGET
           path: tracker
+          ssh-key: ${{ secrets.UPDATED_BUDGET_DEPLOY_KEY }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
