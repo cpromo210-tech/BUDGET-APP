@@ -994,33 +994,33 @@ html[data-skin="w"][data-still] main:before{transition:none}
 /* ---- shared: tokens named by job, both modes ---- */
 html[data-skin="w"][data-calm]{--r-card:24px;--r-tile:22px}
 html[data-skin="w"][data-calm="dark"]{
-  --bg:#0e1417;--bgA:14,20,23;--oBgA:14,20,23;--surface:rgba(255,255,255,.06);--surface-strong:rgba(255,255,255,.1);--border:rgba(255,255,255,.12);
-  --text:#eef3f2;--mute:#a7b4b2;--dim:#8d9b99;--accent:#5fb3a6;--accentA:95,179,166;--income:#8fcfa4;--spending:#d5dddb;--warning:#e2b36f;--problem:#e59a9f;
+  --bg:var(--cBg,#0e1417);--bgA:var(--cBgA,14,20,23);--oBgA:var(--cBgA,14,20,23);--surface:rgba(255,255,255,.06);--surface-strong:rgba(255,255,255,.1);--border:rgba(255,255,255,.12);
+  --text:#eef3f2;--mute:#a7b4b2;--dim:#8d9b99;--accent:var(--cAd,#5fb3a6);--accentA:var(--cAdA,95,179,166);--income:#8fcfa4;--spending:#d5dddb;--warning:#e2b36f;--problem:#e59a9f;
   --sheet:transparent;--card:var(--surface);--cardLine:var(--border);--line:var(--border);--hair:var(--border);--field:rgba(255,255,255,.06);
   --ice:var(--accent);--iceA:var(--accentA);--in:var(--income);--inA:143,207,164;--out:var(--spending);--outA:213,221,219;--amber:var(--warning);--amA:226,179,111;--late:var(--problem);--lateA:229,154,159;
-  --fx-tint:rgba(22,34,38,.62);--fx-line:rgba(255,255,255,.14);--focus:#5fb3a6}
+  --fx-tint:rgba(var(--cTintA,22,34,38),.62);--fx-line:rgba(255,255,255,.14);--focus:var(--accent)}
 /* Calm Dark: totals and lines stay white like the other looks; teal is only for what is selected */
 html[data-skin="w"][data-calm="dark"],html[data-skin="w"][data-calm="dark"]:not([data-setup]) main{--ice:#eef3f2;--iceA:238,243,242}
 html[data-skin="w"][data-calm="light"]{
-  --bg:#f4f6f5;--bgA:244,246,245;--oBgA:244,246,245;--surface:rgba(255,255,255,.72);--surface-strong:#fff;--border:rgba(15,40,40,.08);
-  --text:#14201f;--mute:#4f5d5b;--dim:#5c6a68;--accent:#2f7f73;--accentA:47,127,115;--income:#2f7a4f;--spending:#3a4846;--warning:#8a5a12;--problem:#a2464d;
+  --bg:var(--cPa,#f4f6f5);--bgA:var(--cPaA,244,246,245);--oBgA:var(--cPaA,244,246,245);--surface:rgba(255,255,255,.72);--surface-strong:#fff;--border:rgba(15,40,40,.08);
+  --text:#14201f;--mute:#4f5d5b;--dim:#5c6a68;--accent:var(--cAl,#2a776b);--accentA:var(--cAlA,42,119,107);--income:#2f7a4f;--spending:#3a4846;--warning:#8a5a12;--problem:#a2464d;
   --wA:20,32,31;--kA:255,255,255;--glass:#fff;--glass2:#fff;
   --sheet:transparent;--card:var(--surface);--cardLine:var(--border);--line:rgba(15,40,40,.09);--hair:rgba(15,40,40,.1);--field:rgba(15,40,40,.05);
   --ice:var(--accent);--iceA:var(--accentA);--in:var(--income);--inA:47,122,79;--out:var(--spending);--outA:58,72,70;--amber:var(--warning);--amA:138,90,18;--late:var(--problem);--lateA:162,70,77;
-  --fx-tint:rgba(255,255,255,.66);--fx-line:rgba(15,40,40,.1);--focus:#2f7f73;color:var(--text)}
+  --fx-tint:rgba(255,255,255,.66);--fx-line:rgba(15,40,40,.1);--focus:var(--accent);color:var(--text)}
 /* the light sheet used to flip ink only inside the page; in Calm Light the whole screen is paper */
 html[data-skin="w"][data-calm="light"]:not([data-setup]) main{--text:#14201f;--mute:#4f5d5b;--dim:#5c6a68;--wA:20,32,31;--kA:255,255,255;--ice:#14201f;--iceA:20,32,31;
-  --in:#2f7a4f;--inA:47,122,79;--out:#3a4846;--outA:58,72,70;--amber:#8a5a12;--amA:138,90,18;--late:#a2464d;--lateA:162,70,77;--focus:#2f7f73;--oBgA:244,246,245}
+  --in:#2f7a4f;--inA:47,122,79;--out:#3a4846;--outA:58,72,70;--amber:#8a5a12;--amA:138,90,18;--late:#a2464d;--lateA:162,70,77;--focus:var(--accent);--oBgA:var(--bgA)}
 
 /* ---- background: one calm gradient for the whole screen, two soft blobs ---- */
-html[data-skin="w"][data-calm="dark"] body{background:linear-gradient(180deg,#0e1417 0%,#132026 100%) fixed;color:var(--text)}
-html[data-skin="w"][data-calm="light"] body{background:linear-gradient(180deg,#f4f6f5 0%,#eaf0ee 100%) fixed;color:var(--text)}
+html[data-skin="w"][data-calm="dark"] body{background:linear-gradient(180deg,var(--cBg,#0e1417) 0%,var(--cBg2,#132026) 100%) fixed;color:var(--text)}
+html[data-skin="w"][data-calm="light"] body{background:linear-gradient(180deg,var(--cPa,#f4f6f5) 0%,var(--cPa2,#eaf0ee) 100%) fixed;color:var(--text)}
 html[data-skin="w"][data-calm] body:before{display:block;left:-20%;top:-8%;width:90vw;height:60vh;margin:0;border-radius:50%;opacity:.42;filter:blur(70px);
-  background:radial-gradient(closest-side,#2f6f6a,transparent);animation:calmDrift 26s ease-in-out infinite alternate}
+  background:radial-gradient(closest-side,var(--cB1,#2f6f6a),transparent);animation:calmDrift 26s ease-in-out infinite alternate}
 html[data-skin="w"][data-calm] body:after{content:"";position:fixed;z-index:0;right:-25%;top:30%;width:95vw;height:60vh;border-radius:50%;opacity:.34;filter:blur(80px);pointer-events:none;
-  background:radial-gradient(closest-side,#35507a,transparent);animation:calmDrift 32s ease-in-out infinite alternate-reverse}
-html[data-skin="w"][data-calm="light"] body:before{background:radial-gradient(closest-side,#bcd9c8,transparent);opacity:.55;animation:none}
-html[data-skin="w"][data-calm="light"] body:after{background:radial-gradient(closest-side,#c7dceb,transparent);opacity:.5;animation:none}
+  background:radial-gradient(closest-side,var(--cB2,#35507a),transparent);animation:calmDrift 32s ease-in-out infinite alternate-reverse}
+html[data-skin="w"][data-calm="light"] body:before{background:radial-gradient(closest-side,var(--cL1,#bcd9c8),transparent);opacity:.55;animation:none}
+html[data-skin="w"][data-calm="light"] body:after{background:radial-gradient(closest-side,var(--cL2,#c7dceb),transparent);opacity:.5;animation:none}
 @keyframes calmDrift{to{transform:translate(6vw,4vh) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){html[data-skin="w"][data-calm] body:before,html[data-skin="w"][data-calm] body:after{animation:none}}
 html[data-skin="w"][data-calm][data-still] body:before,html[data-skin="w"][data-calm][data-still] body:after{animation:none}
@@ -1030,8 +1030,8 @@ html[data-skin="w"][data-calm]:not([data-setup]) main:before{background:transpar
 /* ---- header ---- */
 html[data-skin="w"][data-calm] #hero,html[data-skin="w"][data-calm] #hero .bal{color:var(--text)}
 html[data-skin="w"][data-calm] #hero .bal sup,html[data-skin="w"][data-calm] #hero .bal small{color:var(--accent)}
-html[data-skin="w"][data-calm="dark"] #hero.mini{background:rgba(14,20,23,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-html[data-skin="w"][data-calm="light"] #hero.mini{background:rgba(244,246,245,.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-skin="w"][data-calm="dark"] #hero.mini{background:rgba(var(--bgA),.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html[data-skin="w"][data-calm="light"] #hero.mini{background:rgba(var(--bgA),.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 html[data-skin="w"][data-calm] #hero .chip{border-color:var(--border);background:var(--surface);color:var(--text)}
 
 /* ---- glass cards: big radius, thin light border, soft inner highlight ---- */
@@ -1040,38 +1040,41 @@ html[data-skin="w"][data-calm="light"] .pn,html[data-skin="w"][data-calm="light"
 
 /* ---- selected things use the calm accent ---- */
 html[data-skin="w"][data-calm] main .seg3{--fx-pill:var(--accent);--fx-pill-ink:#fff}
-html[data-skin="w"][data-calm="dark"] main .seg3{--fx-pill-ink:#0b1a19}
+html[data-skin="w"][data-calm="dark"] main .seg3{--fx-pill-ink:var(--cInk,#0b1a19)}
 html[data-skin="w"][data-calm] #nav{--fx-pill:var(--accent);--fx-pill-ink:#fff}
-html[data-skin="w"][data-calm="dark"] #nav{--fx-pill-ink:#0b1a19}
+html[data-skin="w"][data-calm="dark"] #nav{--fx-pill-ink:var(--cInk,#0b1a19)}
 html[data-skin="w"][data-calm="light"] #nav button,html[data-skin="w"][data-calm="light"] #nav.fx-bend-bar .wrap>button.on{color:#2c3a38}
 html[data-skin="w"][data-calm="light"] .fab{color:#14201f}
 html[data-skin="w"][data-calm] .bar>i,html[data-skin="w"][data-calm] .bar span{background:var(--accent)}
 
 /* ---- plus menu and keypad: same calm surfaces ---- */
-html[data-skin="w"][data-calm="dark"] .pmenu{background:#17242a;border-color:rgba(255,255,255,.1)}
+html[data-skin="w"][data-calm="dark"] .pmenu{background:var(--cMenu,#17242a);border-color:rgba(255,255,255,.1)}
 html[data-skin="w"][data-calm="light"] .pmenu{background:#fff;border-color:rgba(15,40,40,.08);--text:#14201f;--mute:#4f5d5b;box-shadow:0 20px 50px rgba(15,40,40,.18)}
 html[data-skin="w"][data-calm="light"] .pmenu button{color:#14201f}
 html[data-skin="w"][data-calm="light"] .pmenu .ic{border-color:rgba(15,40,40,.16);background:rgba(15,40,40,.03)}
-html[data-skin="w"][data-calm="dark"] .kp{background:#111b1f;--kb:#111b1f}
+html[data-skin="w"][data-calm="dark"] .kp{background:var(--cKp,#111b1f);--kb:var(--cKp,#111b1f)}
 html[data-skin="w"][data-calm="light"] .kp{background:#f7f9f8;color:#14201f;--kb:#f7f9f8;--ki:#14201f}
 html[data-skin="w"][data-calm="light"] .kp:before{background:rgba(15,40,40,.2)}
 html[data-skin="w"][data-calm="light"] .kp:after{box-shadow:0 0 0 100vmax rgba(14,26,25,.35)}
 html[data-skin="w"][data-calm] .kp .ks{--fx-pill:var(--accent);--fx-pill-ink:#fff}
-html[data-skin="w"][data-calm="dark"] .kp .ks{--fx-pill-ink:#0b1a19}
+html[data-skin="w"][data-calm="dark"] .kp .ks{--fx-pill-ink:var(--cInk,#0b1a19)}
 html[data-skin="w"][data-calm] .kp .kc button.on{background:var(--accent);color:#fff}
-html[data-skin="w"][data-calm="dark"] .kp .kc button.on{color:#0b1a19}
+html[data-skin="w"][data-calm="dark"] .kp .kc button.on{color:var(--cInk,#0b1a19)}
 html[data-skin="w"][data-calm="light"] .kp .kx,html[data-skin="w"][data-calm="light"] .kp .ks,html[data-skin="w"][data-calm="light"] .kp .kc button{background:rgba(15,40,40,.07);color:#14201f}
 html[data-skin="w"][data-calm="light"] .kp .kv2{color:#4f5d5b}
 html[data-skin="w"][data-calm="light"] .kp .kk button{color:#14201f}
 html[data-skin="w"][data-calm="light"] .kp .kgo{background:#14201f;color:#fff}
-html[data-skin="w"][data-calm="dark"] .kp .kgo{background:var(--accent);color:#0b1a19}
+html[data-skin="w"][data-calm="dark"] .kp .kgo{background:var(--accent);color:var(--cInk,#0b1a19)}
 html[data-skin="w"][data-calm="light"] .kp .kac{background:rgba(15,40,40,.05);color:#14201f}
-html[data-skin="w"][data-calm="light"] .kp .kac.on{border-color:#2f7f73;background:rgba(47,127,115,.08)}
+html[data-skin="w"][data-calm="light"] .kp .kac.on{border-color:var(--accent);background:rgba(var(--accentA),.08)}
 html[data-skin="w"][data-calm="light"] .kp .kac i,html[data-skin="w"][data-calm="light"] .kp .kac u{color:#4f5d5b}
 html[data-skin="w"][data-calm="light"] .kp .ksw{background:rgba(15,40,40,.07);color:#14201f}
 html[data-skin="w"][data-calm="light"] .ndt{background:#14201f;color:#fff;border-color:transparent}
-html[data-skin="w"][data-calm="dark"] .ndt{background:#1d2b30;color:#eef3f2}
+html[data-skin="w"][data-calm="dark"] .ndt{background:var(--cToast,#1d2b30);color:#eef3f2}
 html[data-skin="w"][data-calm="light"] .kp .knote{background:rgba(15,40,40,.05);color:#14201f;border-color:rgba(15,40,40,.1)}
+html[data-skin="w"][data-calm] .sw button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;color:var(--text)}
+html[data-skin="w"][data-calm] .sw button i{box-shadow:0 0 0 1px var(--border)}
+html[data-skin="w"][data-calm] .sw{grid-template-columns:repeat(4,1fr);gap:8px}html[data-skin="w"][data-calm] .sw button{font-size:12px;padding:0 2px}
 /* Appearance: the light or dark switch for the New look */
 html[data-skin="w"] .sht{margin-top:2px}
 /* A short note after an action (Getby has its own in nudge.css) */
@@ -1964,7 +1967,30 @@ var prefs = { motion: true, theme: 'black', style: 'n', sheet: 'day' };
 var STYLES = [['n', 'Black glass', 'Soft glow, frosted bar', 'black'], ['f', 'Obsidian', 'Flat black, fine lines, no glow', 'black']];
 var PREVIEW = false;
 var calm = { on: false, mode: 'system' };
-function calmOn(){ return calm.on && isNew(); }
+function calmOn(){ return isNew(); }
+/* Aurora Calm is the only look. Each color: name, then Dark [accent, background, glow 1, glow 2], then Light [accent, paper, glow 1, glow 2]. */
+var CALM_C = {
+  aurora:    ['Aurora',    '#5fb3a6', '#0e1417', '#2f6f6a', '#35507a', '#2a776b', '#f4f6f5', '#bcd9c8', '#c7dceb'],
+  black:     ['Black',     '#e6e7ea', '#0e0f11', '#3b3d44', '#26282e', '#2b2d33', '#f5f5f6', '#dcdde1', '#e4e5ea'],
+  noir:      ['Noir gold', '#d9c49b', '#12100d', '#6b5430', '#3d2f22', '#7a5f2c', '#f7f4ee', '#eadcc0', '#f0e2d2'],
+  platinum:  ['Platinum',  '#b6c8d1', '#0e1215', '#4b5d68', '#34404d', '#46606c', '#f3f5f6', '#d5e0e6', '#dde3ec'],
+  oxidized:  ['Oxidized',  '#8eb5a5', '#0d1412', '#3d6656', '#2f4d4a', '#3d6a58', '#f2f5f3', '#cfe1d7', '#d9e6e0'],
+  blue:      ['Blue',      '#8fb0ff', '#0b1020', '#23408f', '#3b2f80', '#2f56c9', '#f3f5fa', '#cfdaf6', '#dcd6f5'],
+  bordeaux:  ['Bordeaux',  '#d6a0aa', '#150e10', '#6b2c3a', '#4a2638', '#8e3e4c', '#f8f3f3', '#ecd2d6', '#eedbe2'],
+  aubergine: ['Aubergine', '#c6a8da', '#120e16', '#563a6e', '#33325f', '#6b4a86', '#f6f3f8', '#e0d3ec', '#d9daf0'],
+  teal:      ['Teal',      '#7fd0e0', '#0b161b', '#1f6f86', '#2a4f7a', '#1c6a7d', '#f1f6f8', '#c6e3ec', '#cfdcef'],
+  coral:     ['Coral',     '#f5a896', '#170f0e', '#8a3a33', '#6b3a2a', '#a9473a', '#faf4f2', '#f5d3ca', '#f6e0cc'],
+  lavender:  ['Lavender',  '#b8b0ff', '#0f0e1a', '#4a3f9a', '#2f4a8a', '#5a4bc0', '#f5f4fb', '#dcd7f7', '#d6e0f5'],
+  sky:       ['Sky',       '#9ccff5', '#0d141b', '#3a6f99', '#5a5591', '#2a679a', '#f3f7fb', '#cfe3f3', '#e0dcf2'],
+  mint:      ['Mint',      '#86dcc2', '#0b1513', '#1f6b5a', '#22506a', '#1d7360', '#f1f7f5', '#c9eadf', '#cfe3ec'],
+  sage:      ['Sage',      '#b2cc9f', '#10140f', '#4c6b3c', '#3d5a4a', '#4f6e3f', '#f4f6f1', '#dbe6cf', '#e4ead6'],
+  dune:      ['Sand',      '#dcc8aa', '#13110e', '#5e5040', '#3e3a33', '#6e5a3c', '#f7f5f1', '#ebe0cf', '#ece6dc'],
+  midnight:  ['Midnight',  '#c9d3ea', '#0a0d16', '#2b3a66', '#1e2747', '#34446b', '#f3f4f8', '#d6dcee', '#dfdcef']
+};
+var C_ORDER = ['aurora', 'black', 'noir', 'platinum', 'oxidized', 'blue', 'bordeaux', 'aubergine', 'teal', 'coral', 'lavender', 'sky', 'mint', 'sage', 'dune', 'midnight'];
+function hexRgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function hexMix(a, b, t){ var x = hexRgb(a), y = hexRgb(b), o = '#'; for (var i = 0; i < 3; i++) o += ('0' + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); return o; }
+function calmColor(){ return CALM_C[prefs.theme] || CALM_C.aurora; }
 function calmDark(){ return calm.mode === 'dark' || (calm.mode !== 'light' && typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
 function saveCalm(){ try { localStorage.setItem(CALM_KEY, JSON.stringify(calm)); } catch (e) {} }
 function applyStyle(){
@@ -2009,11 +2035,17 @@ function applyTheme(){
   var t = THEMES[prefs.theme] || THEMES.ice, st = document.documentElement.style;
   if (!st || !st.setProperty) return;
   if (calmOn()){
-    /* Aurora Calm's colors live in the stylesheet; the accent color's inline values would cover them */
+    /* Aurora Calm's stylesheet reads the chosen color from these; the old look's inline values would cover it */
     var cp = ['--ice', '--iceA', '--hair', '--bg', '--bgA', '--oBgA', '--kb', '--ki', '--balc'];
-    for (var ci = 0; ci < cp.length; ci++) st.removeProperty(cp[ci]);
+    for (var ci = 0; ci < cp.length && st.removeProperty; ci++) st.removeProperty(cp[ci]);
+    var c = calmColor(), cv = {
+      '--cAd': c[1], '--cAdA': hexRgb(c[1]).join(), '--cBg': c[2], '--cBgA': hexRgb(c[2]).join(), '--cBg2': hexMix(c[2], c[3], .14),
+      '--cB1': c[3], '--cB2': c[4], '--cInk': hexMix(c[2], '#000000', .2), '--cMenu': hexMix(c[2], '#ffffff', .06), '--cKp': hexMix(c[2], '#ffffff', .025),
+      '--cToast': hexMix(c[2], '#ffffff', .1), '--cTintA': hexRgb(hexMix(c[2], '#ffffff', .05)).join(),
+      '--cAl': c[5], '--cAlA': hexRgb(c[5]).join(), '--cPa': c[6], '--cPaA': hexRgb(c[6]).join(), '--cPa2': hexMix(c[6], c[7], .45), '--cL1': c[7], '--cL2': c[8] };
+    for (var ck in cv) st.setProperty(ck, cv[ck]);
     var cmt = document.querySelector && document.querySelector('meta[name="theme-color"]');
-    if (cmt && cmt.setAttribute) cmt.setAttribute('content', calmDark() ? '#0e1417' : '#f4f6f5');
+    if (cmt && cmt.setAttribute) cmt.setAttribute('content', calmDark() ? c[2] : c[6]);
     return;
   }
   st.setProperty('--ice', 'rgb(' + t.acc + ')'); st.setProperty('--iceA', t.acc);
@@ -3425,7 +3457,7 @@ function moreHTML(){
     ['log', 'Activity', hist.length ? hist.length + (hist.length === 1 ? ' change saved, each with undo' : ' changes saved, each with undo') : 'Every change, with undo'],
     ['import', 'Read a bank statement', 'Match charges to bills and spot subscriptions'],
     ['backup', 'Backup and restore', 'Copy your data out, or bring it back'],
-    ['look', 'Appearance', (THEMES[prefs.theme] || THEMES.ice).name + ' color, motion ' + (prefs.motion ? 'on' : 'off')],
+    ['look', 'Appearance', calmColor()[0] + ' color, motion ' + (prefs.motion ? 'on' : 'off')],
     ['level', 'My level', LEVELS[S.level][0]],
     ['plan', 'Plan settings', 'Starting balance, years shown, start over'],
     ['tour', 'Show the tour again', 'A quick look at each tab']
@@ -3547,28 +3579,16 @@ function backupHTML(){
     '<div class="gap"></div>' + twoTap('import', 'Restore from this code', 'pri') + msgHTML('import') + '</div>';
 }
 function lookHTML(){
-  var h = subHead('Appearance') + '<div class="pn card"><h3>Look</h3><div class="stl">', nt = prefs.sheet === 'night';
-  for (var sk = 0; sk < STYLES.length; sk++){
-    h += '<button class="' + (prefs.style === STYLES[sk][0] && !calmOn() ? 'on' : '') + '" data-act="style" data-key="' + STYLES[sk][0] + '"><b>' + STYLES[sk][1] + '</b><i>' + STYLES[sk][2] + '</i></button>';
+  var h = subHead('Appearance') + '<div class="pn card"><h3>Color</h3><div class="sw">', dk = calmDark();
+  for (var tk = 0; tk < C_ORDER.length; tk++){
+    var c = CALM_C[C_ORDER[tk]], on = prefs.theme === C_ORDER[tk];
+    h += '<button class="' + (on ? 'on' : '') + '" data-act="theme" data-key="' + C_ORDER[tk] + '" aria-pressed="' + on + '">' +
+      '<i style="background:radial-gradient(circle at 35% 30%,' + c[dk ? 1 : 5] + ' 0 45%,' + c[dk ? 3 : 7] + ')"></i>' + c[0] + '</button>';
   }
-  if (isNew()) h += '<button class="' + (calmOn() ? 'on' : '') + '" data-act="calm" data-key="on"><b>Aurora Calm</b><i>Soft teal glass that can follow your phone</i></button>';
-  h += '</div></div>';
-  if (calmOn()){
-    h += '<div class="pn card"><h3>Light or dark</h3><div class="seg3 sht" role="group" aria-label="Light or dark">';
-    var cmo = [['system', 'Phone'], ['light', 'Light'], ['dark', 'Dark']];
-    for (var mi = 0; mi < 3; mi++) h += '<button class="' + (calm.mode === cmo[mi][0] ? 'on' : '') + '" data-act="calmmode" data-key="' + cmo[mi][0] + '" aria-pressed="' + (calm.mode === cmo[mi][0]) + '">' + cmo[mi][1] + '</button>';
-    return h + '</div><p class="xs">Phone follows your phone\'s own light or dark setting.</p></div><div class="pn card"><h3>Motion</h3><p>Springy movement when you switch tabs and open menus.</p><button class="btn" data-act="motion">' + (prefs.motion ? 'Pause motion' : 'Resume motion') + '</button></div>';
-  }
-  if (isNew()) h += '<div class="pn card"><h3>Light or dark</h3><div class="seg3 sht" role="group" aria-label="Light or dark">' +
-    '<button class="' + (nt ? '' : 'on') + '" data-act="sheet" data-key="day" aria-pressed="' + !nt + '">Light</button><button class="' + (nt ? 'on' : '') + '" data-act="sheet" data-key="night" aria-pressed="' + nt + '">Dark</button></div></div>';
-  h += '<div class="pn card"><h3>Accent color</h3><div class="sw">';
-  var tord = isNew() || prefs.style === 'o' ? O_ORDER : THEME_ORDER;
-  for (var tk = 0; tk < tord.length; tk++){
-    var th = THEMES[tord[tk]];
-    h += '<button class="' + (prefs.theme === tord[tk] ? 'on' : '') + '" data-act="theme" data-key="' + tord[tk] + '">' +
-      '<i style="background:rgb(' + th.acc + ')"></i>' + th.name + '</button>';
-  }
-  return h + '</div></div><div class="pn card"><h3>Motion</h3><p>Springy movement when you switch tabs and open menus.</p><button class="btn" data-act="motion">' + (prefs.motion ? 'Pause motion' : 'Resume motion') + '</button></div>';
+  h += '</div></div><div class="pn card"><h3>Light or dark</h3><div class="seg3 sht" role="group" aria-label="Light or dark">';
+  var cmo = [['system', 'Phone'], ['light', 'Light'], ['dark', 'Dark']];
+  for (var mi = 0; mi < 3; mi++) h += '<button class="' + (calm.mode === cmo[mi][0] ? 'on' : '') + '" data-act="calmmode" data-key="' + cmo[mi][0] + '" aria-pressed="' + (calm.mode === cmo[mi][0]) + '">' + cmo[mi][1] + '</button>';
+  return h + '</div><p class="xs">Phone follows your phone\'s own light or dark setting.</p></div><div class="pn card"><h3>Motion</h3><p>Springy movement when you switch tabs and open menus.</p><button class="btn" data-act="motion">' + (prefs.motion ? 'Pause motion' : 'Resume motion') + '</button></div>';
 }
 function planSetHTML(){
   var ys = yearList(S.months.length), h = subHead('Plan settings');
@@ -4278,7 +4298,7 @@ function onClick(e){
     savePrefs(); applyStyle(); render(); return;
   }
   if (act === 'theme'){
-    if (THEMES[key]) prefs.theme = key;
+    if (CALM_C[key]) prefs.theme = key;
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (err3) {}
     applyTheme(); render(); return;
   }
@@ -4541,19 +4561,23 @@ function boot(){
   try {
     var pr = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (pr && typeof pr.motion === 'boolean') prefs.motion = pr.motion;
-    if (pr && THEMES[pr.theme]) prefs.theme = pr.theme;
+    if (pr && (THEMES[pr.theme] || CALM_C[pr.theme])) prefs.theme = pr.theme;
     if (pr && typeof pr.style === 'string') prefs.style = pr.style;
     if (pr && (pr.sheet === 'day' || pr.sheet === 'night')) prefs.sheet = pr.sheet;
     var cr = JSON.parse(localStorage.getItem(CALM_KEY) || 'null');
     if (cr && typeof cr.on === 'boolean') calm.on = cr.on;
     if (cr && /^(system|dark|light)$/.test(cr.mode)) calm.mode = cr.mode;
+    /* No light or dark saved yet: keep the sheet this phone already had. A new phone follows the phone. */
+    else if (pr) calm.mode = pr.sheet === 'night' ? 'dark' : 'light';
     if (!pr){ prefs.style = 'n'; prefs.theme = 'black'; }
     /* One time (V46): move to the New look on the light sheet. The chosen color carries over. Aurora, Champagne and Glass are gone. */
     if (!pr || !pr.nwv){ prefs.style = 'n'; prefs.sheet = 'day'; }
     /* Only two looks now: old Obsidian becomes the flat Obsidian, everything else Black glass. Colors move to their nearest of the 9. */
     if (!/^[nf]$/.test(prefs.style)) prefs.style = prefs.style === 'a' ? 'f' : 'n';
-    if (O_ORDER.indexOf(prefs.theme) < 0) prefs.theme = OLD_COLOR[prefs.theme] || 'black';
-    prefs.ccv = 1; prefs.ogv = 1; prefs.nwv = 1; savePrefs();
+    if (C_ORDER.indexOf(prefs.theme) < 0) prefs.theme = OLD_COLOR[prefs.theme] || 'black';
+    /* One time (V47): Aurora Calm is the only look; everyone starts on the Aurora color and can pick another in Appearance */
+    if (!pr || !pr.cav) prefs.theme = 'aurora';
+    prefs.ccv = 1; prefs.ogv = 1; prefs.nwv = 1; prefs.cav = 1; savePrefs();
   } catch (e) {}
   applyStyle();
   applyTheme();
@@ -6514,7 +6538,7 @@ if (typeof module !== 'undefined' && module){
     logLifeMonth: logLifeMonth, goLifeNow: goLifeNow, backToPlan: backToPlan, setField: setField, commit: commit,
     meta: meta, nextLabel: nextLabel, yearList: yearList, buildHTML: buildHTML, navHTML: navHTML, clone: clone,
     HIST_KEY: HIST_KEY, getHist: function(){ return hist; }, record: record, settle: settle, extraInfo: extraInfo,
-    THEMES: THEMES, prefs: prefs, STYLES: STYLES, kpHTML: kpHTML, fabHTML: fabHTML, lookHTML: lookHTML, applyStyle: applyStyle, boot: boot, onClick: onClick, onInput: onInput, histHTML: histHTML,
+    THEMES: THEMES, CALM_C: CALM_C, C_ORDER: C_ORDER, calm: calm, prefs: prefs, STYLES: STYLES, kpHTML: kpHTML, fabHTML: fabHTML, lookHTML: lookHTML, applyStyle: applyStyle, boot: boot, onClick: onClick, onInput: onInput, histHTML: histHTML,
     autoRoll: autoRoll, rollHTML: rollHTML, ruleMonthAmt: ruleMonthAmt, splitAll: splitAll, ruleKey: ruleKey, dayGridHTML: dayGridHTML, kpHTML: kpHTML, spendRingHTML: spendRingHTML, occCount: occCount, lifeMonthP: lifeMonth, dparts: dparts, dimOf: dimOf, save: save, wiDelta: wiDelta, wiKeep: wiKeep, wiState: wiState, wiResHTML: wiResHTML, lastData: lastData, lastCardHTML: lastCardHTML, splitGo: splitGo, partsFit: partsFit, partsCov: partsCov, splitSync: splitSync, newSplit: newSplit, dueSetHTML: dueSetHTML, drwItems: drwItems, fabHTML: fabHTML, autoAllocate: autoAllocate, allocIdx: allocIdx, cents: cents, ymOf: ymOf, lifeMonth: lifeMonth, lifeOn: lifeOn, syncLife: syncLife, dueSetHTML: dueSetHTML, dueModel: dueModel, dueEvents: dueEvents, dueNames: dueNames, buildIcs: buildIcs, dueHTML: dueHTML, todayDn: todayDn, dnum: dnum, isoOf: isoOf, evWords: evWords, evStatus: evStatus, paidParts: paidParts, moveMoney: moveMoney, payPart: payPart, grow: grow, ymOffset: ymOffset, setChecking: setChecking, liveNow: liveNow, payoff: payoff, simDebts: simDebts, netWorth: netWorth, goalInfo: goalInfo, parseCsv: parseCsv, txInsights: txInsights, growHTML: growHTML, onChange: onChange
   };
 }
