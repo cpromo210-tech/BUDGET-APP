@@ -30,7 +30,7 @@ Do not edit `index.html` here by hand. It is built from the UPDATED-BUDGET repo.
 - To change Getby: change UPDATED-BUDGET, merge to its `main`, then run the rebuild workflow here or wait up to 10 minutes.
 - Rollback branches: `keep-B4` to `keep-B13`.
 
-**Note (2026-12-14):** UPDATED-BUDGET was made private on 2026-12-14. `.github/workflows/rebuild.yml` reads it with the default token, which cannot read a private repo. Until Nate picks a fix, the automatic rebuild will fail and Getby will not update. The live site is not affected.
+**Note (2026-12-14):** UPDATED-BUDGET became private on 2026-12-14. The rebuild job reads it with a read-only deploy key: the public half is on UPDATED-BUDGET (Settings, Deploy keys), the private half is this repo's secret `UPDATED_BUDGET_DEPLOY_KEY`. Do not remove either, or Getby stops updating.
 
 # Part 2: rules shared by every repo
 
