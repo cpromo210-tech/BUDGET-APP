@@ -7,6 +7,7 @@
     { "binding": "DB", "database_name": "getby-accounts", "database_id": "7ad735c1-ca91-41e1-927f-a8fa8f347853" }
   ],
   "send_email": [{ "name": "MAIL" }],
+  "preview_urls": true,
   // Branch previews use their own empty database, never the live one
   "previews": {
     "d1_databases": [{ "binding": "DB", "database_id": "7cac86b6-b21c-48e5-9fb6-d72b65b3485e" }],
