@@ -1,0 +1,23 @@
+
+# Standard rules added 2026-12-14 (multi-agent setup)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+node_modules/
+.expo/
+dist/
+web-build/
+.wrangler/
+*.log
+exports/
+*.csv
+*.xlsx
+*.xls
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+__pycache__/
+*.pyc

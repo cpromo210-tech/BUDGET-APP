@@ -1,9 +1,7 @@
-# Getby (public app): read this first
+# CLAUDE.md
 
-Do not edit `index.html` here by hand. It is built from the UPDATED-BUDGET repo.
+Read and follow AGENTS.md first. It has the app notes, the hard rules, the session protocol and who does what.
 
-- The source is `cpromo210-tech/UPDATED-BUDGET`. Read its `CLAUDE.md` and `HANDOFF.md`.
-- Getby is made by `public/build.py` in that repo, with the Getby screens in `public/setup.js` and `public/setup.css`.
-- `.github/workflows/rebuild.yml` here checks UPDATED-BUDGET every 10 minutes. It tests, builds and publishes Getby only if something changed and every test passes. To publish right away, run that workflow by hand.
-- To change Getby: change UPDATED-BUDGET, merge to its `main`, then run the rebuild workflow here or wait up to 10 minutes.
-- Rollback branches: `keep-B4` to `keep-B13`.
+Claude-only notes:
+- You are the reviewer. Before asking Nate to merge work from Codex or Gemini, check it against its brief in `docs/briefs/` and run the tests.
+- You write the briefs for the other tools. Use the template in `docs/briefs/README.md`.
