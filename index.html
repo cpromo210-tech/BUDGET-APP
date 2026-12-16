@@ -1079,6 +1079,64 @@ html[data-skin="w"][data-calm] .sw{grid-template-columns:repeat(4,1fr);gap:8px}h
 html[data-skin="w"] .sht{margin-top:2px}
 /* A short note after an action (Getby has its own in nudge.css) */
 .ndt{position:fixed;z-index:60;left:0;right:0;bottom:calc(var(--sb) + 92px);width:fit-content;margin:0 auto;max-width:min(92vw,440px);padding:12px 18px;border-radius:999px;background:rgba(32,32,36,.96);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:550;line-height:1.35;text-align:center}
+/* ===== N26 and Buddy pieces (preview n26-look) ===== */
+/* N26: deep round buttons with the label under them */
+/* Getby puts its reminder cards above Home; the buttons still sit right under the balance */
+html[data-tab="home"] #app{display:flex;flex-direction:column}
+.acts{order:-1;display:flex;justify-content:space-evenly;gap:8px;margin:2px 0 22px}
+.actb{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:64px;background:none;border:0;padding:0;color:var(--accent);font:inherit;cursor:pointer}
+.actb .ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--btnDeep,var(--accent));color:#fff;box-shadow:0 6px 16px rgba(var(--accentA),.28);transition:transform 160ms var(--ease-move,ease)}
+.actb .ic svg{width:24px;height:24px}
+.actb b{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--btnInk,var(--accent))}
+.actb:active .ic{transform:scale(.92)}
+html[data-calm="light"]{--btnDeep:color-mix(in srgb,var(--accent) 62%,#04120f);--btnInk:color-mix(in srgb,var(--accent) 70%,#04120f)}
+html[data-calm="dark"] .actb .ic{color:var(--cInk,#0b1a19);box-shadow:none}
+/* Buddy: the safe to spend dial */
+.sarc{position:relative;display:block;width:100%;margin:0 0 14px;padding:18px 16px 20px;border-radius:var(--r-card,24px);background:var(--card);border:1px solid var(--cardLine);color:var(--text);font:inherit;text-align:center;cursor:pointer}
+.sarc svg{display:block;width:62%;max-width:230px;margin:0 auto;overflow:visible}
+.sarc .tr,.sarc .fl{fill:none;stroke-width:14;stroke-linecap:round}
+.sarc .tr{stroke:rgba(var(--wA),.1)}
+.sarc .fl{stroke:var(--accent)}
+.sarc .kn{fill:#fff;stroke:var(--accent);stroke-width:3}
+.sarc .sc{position:absolute;left:0;right:0;top:41%;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+.sarc .sc b{font-size:24px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.sarc .sc b.out{color:var(--late)}
+.sarc .sc i{font-style:normal;font-size:13px;font-weight:600;color:var(--mute)}
+.sarc .sc em{font-style:normal;font-size:12px;color:var(--dim);max-width:38%;line-height:1.3}
+.sarc .sl{position:absolute;display:flex;flex-direction:column;gap:2px;font-size:15px;max-width:22%}
+.sarc .sl b{font-weight:700;font-variant-numeric:tabular-nums}
+.sarc .sl b.in{color:var(--in)}
+.sarc .sl i{font-style:normal;font-size:12px;color:var(--mute);line-height:1.25}
+.sarc .sl1{left:16px;top:24px;text-align:left;align-items:flex-start}
+.sarc .sl2{right:16px;top:24px;text-align:right;align-items:flex-end}
+/* N26: the list sheet with See all, round letters, paydays in a green pill */
+.cus{margin:0 0 14px;padding:18px 0 6px;border-radius:28px;background:var(--surface-strong,var(--card));border:1px solid var(--cardLine)}
+.cuh{display:flex;align-items:center;justify-content:space-between;padding:0 18px 6px}
+.cuh h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.see{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(var(--wA),.07);color:var(--btnInk,var(--accent));font:inherit;font-size:14px;font-weight:600}
+.cu{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:10px 18px;background:none;border:0;border-top:1px solid var(--hair);color:var(--text);font:inherit;text-align:left}
+.cuh + .cu{border-top:0}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--btnDeep,var(--accent));color:#fff;font-size:19px;font-weight:700}
+.av.in{background:var(--in)}
+html[data-calm="dark"] .av{color:var(--cInk,#0b1a19)}
+.cn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cn b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cn i{font-style:normal;font-size:13px;color:var(--mute)}
+.cn i.late{color:var(--late)}.cn i.soon{color:var(--amber)}
+.ca{flex:none;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.ca.pill{padding:4px 9px;border-radius:8px;background:var(--pillIn,#2f6b1e);color:#fff}
+html[data-calm="dark"] .ca.pill{background:rgba(var(--inA),.2);color:var(--in)}
+.cue{margin:6px 18px 12px;color:var(--mute)}
+/* Buddy: calendar squares carry the amount */
+.cd .dots.dam{margin-top:4px;min-height:14px}
+.cd .dots i.ca{width:auto;height:auto;border-radius:0;border:0;background:none;font-style:normal;font-size:11px;font-weight:700;line-height:14px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--text)}
+.cd .dots i.ca.s-inc{color:var(--in)}.cd .dots i.ca.s-late{color:var(--late)}.cd .dots i.ca.s-soon{color:var(--amber)}.cd .dots i.ca.s-paid{color:var(--dim);font-weight:500}
+.cd.has{border:1px solid var(--hair)}
+html[data-calm] .cd{min-height:54px}
+html[data-calm] .cd.has{background:rgba(var(--accentA),.1);border-color:rgba(var(--accentA),.18)}
+/* N26 and Buddy: the bar marks the open tab with a soft pill, not a solid one */
+html[data-skin="w"][data-calm] #nav{--fx-pill:rgba(var(--accentA),.16);--fx-pill-ink:var(--btnInk,var(--accent))}
+html[data-skin="w"][data-calm="dark"] #nav{--fx-pill:rgba(var(--accentA),.22);--fx-pill-ink:var(--accent)}
 /* Getby first-run screens. Only in the public build. */
 html[data-setup] #hero,html[data-setup] #nav,html[data-setup] #kp{display:none}
 html[data-setup] body:before{display:none}
@@ -1327,7 +1385,7 @@ var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
 /* Aurora Calm keeps its own saved choice, apart from the look settings, so turning it off brings the old look back exactly */
 var CALM_KEY = 'getby_theme_v1';
-var DATA_VERSION = 'Getby B23.1';
+var DATA_VERSION = 'Getby B24';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -1398,6 +1456,8 @@ function dnOfIso(v){
   return isoOf(dn) === m[0] ? dn : null;
 }
 function dimOf(y, m){ return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+/* $65, $1.4K, $12K: fits a calendar square */
+function kMoney(a){ a = Math.abs(a); return a >= 1000 ? '$' + (a / 1000).toFixed(a >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K' : '$' + Math.round(a); }
 function shortDate(dn){ var p = dparts(dn); return MON3[p.m] + ' ' + p.d; }
 function clampInt(v, lo, hi, dflt){
   var n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10);
@@ -3125,11 +3185,12 @@ function dueCalendarHTML(M){
     for (i = 0; i < WDAY.length; i++) h += '<span class="wd">' + WDAY[i] + '</span>';
     for (i = 0; i < lead; i++) h += '<span></span>';
     for (var d = 1; d <= days; d++){
-      var dn = first + d - 1, list = by[dn] || [], dots = '';
-      for (var q = 0; q < list.length && q < 4; q++) dots += '<i class="s-' + evStatus(list[q], t) + '"></i>';
+      var dn = first + d - 1, list = by[dn] || [], dots = '', dout = 0, din = 0, dst = '', rk = { late: 4, soon: 3, later: 2, paid: 1 };
+      for (var q = 0; q < list.length; q++){ if (list[q].inc){ din += list[q].a; continue; } var qs = evStatus(list[q], t); if (!dst || (rk[qs] || 0) > (rk[dst] || 0)) dst = qs; if (!list[q].paid) dout += list[q].a; }
+      if (list.length) dots = '<i class="ca s-' + (din ? 'inc' : dst) + '">' + (din ? '+' + kMoney(din) : (dout ? kMoney(dout) : 'Paid')) + '</i>';
       if (ui.day === dn) selHere = true;
       h += '<button class="cd' + (list.length ? ' has' : '') + (dn < t ? ' past' : '') + (dn === t ? ' today' : '') + (ui.day === dn ? ' sel' : '') +
-        '" data-act="day" data-key="' + dn + '" aria-label="' + MONTH_NAMES[m] + ' ' + d + ', ' + list.length + ' items">' + d + '<span class="dots">' + dots + '</span></button>';
+        '" data-act="day" data-key="' + dn + '" aria-label="' + MONTH_NAMES[m] + ' ' + d + ', ' + list.length + ' items">' + d + '<span class="dots dam">' + dots + '</span></button>';
     }
     h += '</div>';
     if (selHere){
@@ -3258,16 +3319,46 @@ function homeHTML(){
   var c = S.currentMonthIdx, M = dueModel(), t = M.today, i, nx = null, pay = M.nextPay;
   for (i = 0; i < M.ev.length; i++) if (!M.ev[i].inc && !M.ev[i].paid){ nx = M.ev[i]; break; }
   var gap = M.safe < 0 && !M.nextPay && M.expect > 0;
-  var h = rollHTML() + lastCardHTML() + '<div class="tiles two"><button class="tile" data-act="tab" data-key="due"><span>Safe to spend</span><b class="' + (M.safe < 0 && !gap ? 'out' : 'tot') + '">' + money(gap ? 0 : M.safe) + '</b><em>' +
-    (gap ? 'need ' + money(-M.safe) + (M.need ? ' by ' + shortDate(M.need.dn) : ' more this month') : safeTill(M, false)) + '</em></button>';
-  if (pay){ var dl = Math.max(0, pay.dn - t); h += '<button class="tile" data-act="tab" data-key="month"><span>Next money in</span><b class="in">+' + money(pay.a) + '</b><em>' + (dl === 0 ? 'today' : 'in ' + dl + ' day' + (dl === 1 ? '' : 's')) + ', ' + shortDate(pay.dn) + '</em></button>'; }
-  else h += '<button class="tile" data-act="goset"><span>Next money in</span><b>No date</b><em>Set a payday date</em></button>';
-  h += '</div>';
-  if (!M.rules) h += '<button class="nx" data-act="goset"><span class="nxl"><i>Due dates</i><b>Add your bill due dates</b></span><span class="nxr"><i>Set up</i></span></button>';
-  else { var st = nx ? evStatus(nx, t) : 'later';
-    h += '<button class="nx ' + st + '" data-act="tab" data-key="due"><span class="nxl"><i>Next bill</i><b>' + (nx ? esc(nx.n) + ', ' + shortDate(nx.dn) : 'Nothing dated is unpaid') + '</b>' + (nx ? '<em>' + esc(evWords(nx, t)) + '</em>' : '') + '</span>' +
-      '<span class="nxr">' + (nx ? '<i>Amount</i><b style="color:var(--out)">\u2212' + money(nx.a) + '</b>' : '') + '</span></button>'; }
+  var h = actRowHTML() + rollHTML() + lastCardHTML() + safeArcHTML(M, gap, pay, t) + comingHTML(M);
   return tipHTML() + h + soFarHTML(c, true) + roadHTML();
+}
+/* N26-style round buttons under the balance. Same jobs as the plus menu, one tap each. */
+function actRowHTML(){
+  if (S.closedMonths[S.currentMonthIdx]) return '';
+  function b(act, key, label, ic){ return '<button class="actb" data-act="' + act + '" data-key="' + key + '"><span class="ic">' + ic + '</span><b>' + label + '</b></button>'; }
+  return '<div class="acts">' + b('pmgo', 'out', 'Spent', NL_IC.minus) + b('pmgo', 'in', 'Got', NL_IC.plus) +
+    (nlCanMove() ? b('pmgo', 'move', 'Move', NL_IC.move) : '') + b('tab', 'due', 'Bills', NL_SV + ICONS.due + '</svg>') + '</div>';
+}
+/* Buddy-style dial: the whole arc is the balance, the filled part is what is safe to spend. */
+function safeArcHTML(M, gap, pay, t){
+  var safe = gap ? 0 : M.safe, held = cents(Math.max(0, M.live - Math.max(0, safe)));
+  var f = M.live > 0 ? Math.max(0, Math.min(1, safe / M.live)) : 0, fp = Math.round(f * 1000) / 10;
+  // 240 degree arc around (100,100), radius 80; the dot sits where the fill ends
+  var a = (210 - 240 * f) * Math.PI / 180, dx = (100 + 80 * Math.cos(a)).toFixed(1), dy = (100 - 80 * Math.sin(a)).toFixed(1);
+  var arc = 'M30.7 140A80 80 0 1 1 169.3 140';
+  var dl = pay ? Math.max(0, pay.dn - t) : 0;
+  return '<button class="sarc" data-act="tab" data-key="due" aria-label="Safe to spend ' + money(safe) + '">' +
+    '<span class="sl sl1"><b>' + money(held) + '</b><i>Held for bills</i></span>' +
+    '<span class="sl sl2">' + (pay ? '<b class="in">+' + money(pay.a) + '</b><i>' + (dl === 0 ? 'Pay today' : 'Pay in ' + dl + ' day' + (dl === 1 ? '' : 's')) + '</i>' : '<b>No date</b><i>Next pay</i>') + '</span>' +
+    '<svg viewBox="0 0 200 160" aria-hidden="true"><path class="tr" d="' + arc + '"/>' + (fp > 0 ? '<path class="fl" d="' + arc + '" pathLength="100" stroke-dasharray="' + fp + ' 100"/><circle class="kn" cx="' + dx + '" cy="' + dy + '" r="5"/>' : '') + '</svg>' +
+    '<span class="sc"><b class="' + (M.safe < 0 && !gap ? 'out' : '') + '">' + money(safe) + '</b><i>Safe to spend</i><em>' +
+    (gap ? 'need ' + money(-M.safe) + (M.need ? ' by ' + shortDate(M.need.dn) : ' more this month') : safeTill(M, false)) + '</em></span></button>';
+}
+/* N26-style list: the next few bills and paydays, paydays in a green pill */
+function comingHTML(M){
+  if (!M.rules) return '<button class="nx" data-act="goset"><span class="nxl"><i>Due dates</i><b>Add your bill due dates</b></span><span class="nxr"><i>Set up</i></span></button>';
+  var t = M.today, h = '', n = 0, i, e;
+  for (i = 0; i < M.ev.length && n < 4; i++){
+    e = M.ev[i];
+    if (e.paid || (e.inc && e.dn < t)) continue;
+    var st = evStatus(e, t), nm = String(e.n || '').trim() || (e.inc ? 'Money in' : 'Bill');
+    h += '<button class="cu" data-act="tab" data-key="due"><span class="av' + (e.inc ? ' in' : '') + '" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase()) + '</span>' +
+      '<span class="cn"><b>' + esc(nm) + '</b><i class="' + st + '">' + esc(evWords(e, t)) + ', ' + shortDate(e.dn) + '</i></span>' +
+      '<span class="ca' + (e.inc ? ' pill' : '') + '">' + (e.inc ? '+' : '−') + money(e.a) + '</span></button>';
+    n++;
+  }
+  if (!n) h = '<p class="cue">Nothing dated is unpaid. Nice.</p>';
+  return '<div class="cus"><div class="cuh"><h3>Coming up</h3><button class="see" data-act="tab" data-key="due">See all</button></div>' + h + '</div>';
 }
 function monthTabHTML(){
   if (S.lifeActive) return lifeHTML();
