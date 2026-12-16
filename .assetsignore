@@ -8,3 +8,9 @@ CLAUDE.md
 README.md
 test.js
 node_modules
+AGENTS.md
+GEMINI.md
+HANDOFF.md
+docs
+.env.example
+.gitignore
