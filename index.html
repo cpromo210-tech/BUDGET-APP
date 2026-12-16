@@ -1385,7 +1385,7 @@ var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
 /* Aurora Calm keeps its own saved choice, apart from the look settings, so turning it off brings the old look back exactly */
 var CALM_KEY = 'getby_theme_v1';
-var DATA_VERSION = 'Getby B24';
+var DATA_VERSION = 'Getby B24.1';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -2337,7 +2337,7 @@ function commit(key){
       ui.msg = { where: 'import', text: e.message };
     }
   } else if (p[0] === 'addyear'){
-    if (S.months.length < maxMonths()){ var ay = meta(S.months.length).y; syncLife(); if (!Array.isArray(S.autoM)) S.autoM = []; for (var am = 0; am < 12 && S.months.length < maxMonths(); am++){ S.months.push(lifeMonth(S.months.length)); S.autoM[S.months.length - 1] = true; } S.lifeSig = mSig(S.life); if (!S.lifeActive) S.lifeMonthLabel = meta(S.months.length).label; S = normalize(S); ui.year = ay; ui.msg = { where: 'addyear', ok: true, text: 'Added ' + ay + '. It is on the Plan tab now.' }; }
+    if (S.months.length < maxMonths()){ var ay = meta(S.months.length).y; syncLife(); if (!Array.isArray(S.autoM)) S.autoM = []; for (var am = 0, an = 12 - meta(S.months.length).m; am < an && S.months.length < maxMonths(); am++){ S.months.push(lifeMonth(S.months.length)); S.autoM[S.months.length - 1] = true; } S.lifeSig = mSig(S.life); if (!S.lifeActive) S.lifeMonthLabel = meta(S.months.length).label; S = normalize(S); ui.year = ay; ui.msg = { where: 'addyear', ok: true, text: 'Added ' + ay + '. It is on the Plan tab now.' }; }
   } else if (p[0] === 'refill'){
     for (var rf = syncFrom(); rf < S.months.length; rf++) if (rf > S.currentMonthIdx && !S.closedMonths[rf]){ S.months[rf] = lifeMonth(rf); if (!Array.isArray(S.autoM)) S.autoM = []; S.autoM[rf] = true; }
     S.lifeSig = mSig(S.life);
@@ -3384,7 +3384,8 @@ function planHTML(){
       h += monthHTML(i); shown++;
     }
   }
-  return h;
+  // The last year ends with the add-a-year card, so it is found where the plan runs out.
+  return h + (+ui.year === ys[ys.length - 1] ? planAheadHTML() : '');
 }
 function rowDel(list, k, label){
   var key = 'gdel:' + list + ':' + k;
@@ -5676,7 +5677,7 @@ function pubLoose(l){ return String(l.n).trim() === EVERY; }
 function planAheadHTML(){
   var n = S.months.length, can = S.level === 2 && n < maxMonths();
   var h = '<div class="pn card"><h3>Plan ahead</h3><p>You are planned through ' + meta(n - 1).label + '.</p>';
-  if (can) h += twoTap('addyear', 'Add ' + meta(n).y, 'pri') + '<div class="gap"></div>';
+  if (can) h += twoTap('addyear', (meta(n).m ? 'Add the rest of ' : 'Add ') + meta(n).y, 'pri') + '<div class="gap"></div>';
   else if (S.level < 2) h += '<p class="xnote">' + (S.level === 0 ? 'Get ahead plans 2 years out. Build plans 5.' : 'Build plans 5 years out.') + ' Change in Settings.</p>';
   return h + twoTap('refill', 'Reset to my usual month', 'ghost') + '<p class="xnote">Replaces hand changes in these months.</p>' + msgHTML('addyear') + '</div>';
 }
