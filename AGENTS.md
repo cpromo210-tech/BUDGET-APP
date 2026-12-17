@@ -45,11 +45,21 @@ Do not edit `index.html` here by hand. It is built from the UPDATED-BUDGET repo.
 - Plain words and short sentences in anything Nate reads. No em dashes.
 
 ## Session protocol
-1. `git fetch` and `git pull`. Read this file, the top of `HANDOFF.md`, and the brief in `docs/briefs/` if there is one.
-2. Check the lock. The first line of `HANDOFF.md` is `STATUS: FREE` or `STATUS: IN USE by <tool> on <branch> since <date time>`. Check it on `main` and on every open `claude/`, `codex/` or `gemini/` branch (`git show origin/<branch>:HANDOFF.md`). If another tool has it IN USE, stop and tell Nate.
-3. Make your branch: `claude/<task>`, `codex/<task>` or `gemini/<task>`. Set the lock to IN USE on it, commit, and push the branch so the others can see it.
-4. Commit small and often, with clear messages ("add water tracker card", not "updates").
-5. Before stopping, even if usage is about to run out: commit, push, add a `HANDOFF.md` entry on top (date, tool, branch, what got done, what is half-done, exact next step, anything broken, commands to verify), and set the lock back to `STATUS: FREE`.
+Claude Code, Codex and Antigravity (Gemini) all open this same folder and work on the same branch, one at a time. Use your own name below: `claude`, `codex` or `gemini`. Reading and reviewing need no turn. Run the commands from the top folder of this project.
+
+Start, before any edit:
+1. `node ../../Documents/Codex/SharedTools/project-turn.mjs start codex`. If it is refused, stop and tell Nate who has the turn. Never break a lock.
+2. `git status`, then `git pull`. Unfinished changes you did not make belong to the last tool. Ask Nate before touching them.
+3. Read the top entry of `HANDOFF.md`, and the brief in `docs/briefs/` if there is one.
+4. Stay on the branch that is checked out, and do not make a second copy of the folder. Only if it is on `main`, make `work/<task>` and leave the folder on it.
+
+Finish, every time, even if usage is about to run out:
+1. Run the tests. Say so plainly if something fails.
+2. Add a `HANDOFF.md` entry on top: date, tool, branch, what got done, what is half-done, exact next step, anything broken, commands to verify.
+3. Commit only your own files, in small commits with clear messages. Push the branch. Never push `main`.
+4. `node ../../Documents/Codex/SharedTools/project-turn.mjs finish codex`
+
+If a tool stopped without finishing, Nate reopens that tool and asks it to finish its turn. Cloud tools cannot see the turn: there, use your own branch and open a pull request.
 
 ## Who does what
 - **Claude Code:** plans, architecture, tricky bugs, security, writes the briefs, reviews and merges.

@@ -12,8 +12,8 @@ Getby is the free public money tracker at https://getbymoney.com.
 
 ## How the AIs share this repo
 - Three tools can work here: Claude Code, Codex and Antigravity (Gemini). Each one reads `AGENTS.md` first.
-- `HANDOFF.md` is the baton. Its first line says whether someone is working (`STATUS: IN USE ...`) or not (`STATUS: FREE`). The newest note is on top and always says the exact next step.
-- Each tool works on its own branch (`claude/...`, `codex/...`, `gemini/...`). `main` only changes when you say OK.
+- `HANDOFF.md` is the baton. The newest note is on top and always says the exact next step. The turn command in AGENTS.md says who is working.
+- All three tools use this one folder and the same branch, one at a time. `main` only changes when you say OK.
 - Every saved version before a merge gets a tag like `v2026.12.14-short-name`. `v0-original` is where everything started.
 
 ## Working in the cloud (saves laptop RAM)

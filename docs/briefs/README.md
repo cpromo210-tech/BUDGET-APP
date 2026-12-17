@@ -7,7 +7,7 @@ One file per task, written by Claude Code (or Nate) for whichever tool picks it 
 # Brief: <short task name>
 Status: open | in progress by <tool> | done YYYY-MM-DD
 For: Codex | Gemini | Claude Code
-Branch: codex/<task> | gemini/<task> | claude/<task>
+Branch: the one that is checked out (take a turn first, see AGENTS.md)
 
 ## Goal
 One or two sentences: what should be true when this is done.
