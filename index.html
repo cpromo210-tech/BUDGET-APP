@@ -1079,6 +1079,24 @@ html[data-skin="w"][data-calm] .sw{grid-template-columns:repeat(4,1fr);gap:8px}h
 html[data-skin="w"] .sht{margin-top:2px}
 /* A short note after an action (Getby has its own in nudge.css) */
 .ndt{position:fixed;z-index:60;left:0;right:0;bottom:calc(var(--sb) + 92px);width:fit-content;margin:0 auto;max-width:min(92vw,440px);padding:12px 18px;border-radius:999px;background:rgba(32,32,36,.96);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:550;line-height:1.35;text-align:center}
+/* ===== Month-paid celebration ===== */
+.cel{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:celIn .25s ease-out both}
+.cel.out{animation:celOut .4s ease-in both}
+.celc{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(78vw,300px);padding:28px 22px 24px;border-radius:28px;background:var(--bg,#fff);color:var(--text);text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.28);animation:celPop .55s cubic-bezier(.2,1.4,.4,1) both}
+.celc b{font-size:20px;margin-top:10px}
+.celc span{color:var(--mute);font-size:15px}
+.celk{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--in,#2a9d6a);color:#fff}
+.celk svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:celDraw .4s .25s ease-out forwards}
+.cel .celk svg path{stroke:var(--bg,#fff);opacity:1}
+.celk i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--accent,var(--in));opacity:0;animation:celDot .7s .2s ease-out both}
+.celk i:nth-child(odd){background:var(--in,#2a9d6a)}
+@keyframes celIn{from{opacity:0}}
+@keyframes celOut{to{opacity:0}}
+@keyframes celPop{from{opacity:0;transform:scale(.7) translateY(12px)}}
+@keyframes celDraw{to{stroke-dashoffset:0}}
+@keyframes celDot{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-62px) scale(.4)}}
+@media (prefers-reduced-motion:reduce){.cel,.cel.out,.celc,.celk i{animation:none}.celk i{display:none}.celk svg{animation:none;stroke-dashoffset:0}}
 /* ===== N26 and Buddy pieces (preview n26-look) ===== */
 /* N26: deep round buttons with the label under them */
 /* Getby puts its reminder cards above Home; the buttons still sit right under the balance */
@@ -1385,7 +1403,7 @@ var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
 /* Aurora Calm keeps its own saved choice, apart from the look settings, so turning it off brings the old look back exactly */
 var CALM_KEY = 'getby_theme_v1';
-var DATA_VERSION = 'Getby B24.1';
+var DATA_VERSION = 'Getby B24.2';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
@@ -3740,6 +3758,22 @@ function buildHTML(){
   if (ui.tab === 'more') return moreHTML();
   return homeHTML();
 }
+function balHTML(t){
+  var bm = /^(-?)\$([\d,]+)(\.\d+)?$/.exec(t);
+  return bm ? (bm[1] ? '\u2212' : '') + '<sup>$</sup>' + bm[2] + (bm[3] ? '<small>' + bm[3] + '</small>' : '') : '';
+}
+/* The live balance counts to its new number, so a change is seen, not just swapped. Whole dollars while it moves, exact at the end. */
+function rollBal(el, a, b, end){
+  var t0 = 0, id = el._roll = (el._roll || 0) + 1;
+  function f(ts){
+    if (el._roll !== id) return;
+    if (!t0) t0 = ts;
+    var k = Math.min(1, (ts - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+    el.innerHTML = k < 1 ? balHTML(money(Math.round(a + (b - a) * e))) : end;
+    if (k < 1) requestAnimationFrame(f);
+  }
+  requestAnimationFrame(f);
+}
 function vals(){
   var rows = calc(S), c = S.currentMonthIdx, v = {}, L = S.life, n = rows.length;
   var live = liveBalance(S, rows), nw = L.checking + L.savings + L.investments;
@@ -3792,8 +3826,10 @@ function refresh(){
     if (k === 'live' && (prefs.style === 'o' || isNew()) && t !== undefined){
       var bm = /^(-?)\$([\d,]+)(\.\d+)?$/.exec(t);
       if (bm){
-        var bh = (bm[1] ? '\u2212' : '') + '<sup>$</sup>' + bm[2] + (bm[3] ? '<small>' + bm[3] + '</small>' : '');
-        if (el.innerHTML !== bh) el.innerHTML = bh;
+        var bh = balHTML(t), bto = num(t.replace(/[$,]/g, '')), bfrom = el.getAttribute('data-v');
+        el.setAttribute('data-v', bto);
+        if (bfrom !== null && +bfrom !== bto && !FxSpring.reduced() && window.requestAnimationFrame) rollBal(el, +bfrom, bto, bh);
+        else if (el.innerHTML !== bh){ el._roll = 0; el.innerHTML = bh; }
         if (el.setAttribute) el.setAttribute('data-len', bm[2].length <= 3 ? 's' : (bm[2].length <= 5 ? 'm' : 'l'));
         el.className = 'bal' + (v.tone ? ' warn' : '');
         continue;
@@ -4343,11 +4379,30 @@ function onInput(e){
   settle();
   refresh();
 }
+function allPaid(c){
+  var b = S.months[c] && S.months[c].bills, n = 0;
+  if (!b) return false;
+  for (var i = 0; i < b.length; i++){ if (num(b[i].a) > 0){ n++; if (!b[i].done) return false; } }
+  return n > 0;
+}
+/* The month's last bill checked off is the biggest moment in the app, so it gets a short celebration. Tap to close. */
+function celebrate(name){
+  if (typeof document === 'undefined' || !document.createElement || !document.body) return;
+  var old = document.getElementById('cel'); if (old && old.remove) old.remove();
+  var d = document.createElement('div'), dots = '';
+  for (var i = 0; i < 12; i++) dots += '<i style="--a:' + (i * 30) + 'deg"></i>';
+  d.id = 'cel'; d.className = 'cel'; d.setAttribute('role', 'status');
+  d.innerHTML = '<div class="celc"><span class="celk">' + dots + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+    '<b>' + esc(name) + ' is paid</b><span>Every bill this month is checked off.</span></div>';
+  d.addEventListener('click', function(){ d.remove(); });
+  document.body.appendChild(d);
+  setTimeout(function(){ d.classList.add('out'); setTimeout(function(){ if (d.parentNode) d.remove(); }, 400); }, 2600);
+}
 function onClick(e){
   var el = e.target;
   while (el && el !== document.body && !(el.getAttribute && el.getAttribute('data-act'))) el = el.parentNode;
   if (!el || el === document.body || el.disabled) return;
-  var act = el.getAttribute('data-act'), key = el.getAttribute('data-key') || '', p = key.split(':'), rec = false;
+  var act = el.getAttribute('data-act'), key = el.getAttribute('data-key') || '', p = key.split(':'), rec = false, paidWas = allPaid(S.currentMonthIdx);
   if (act === 'arm'){ arm(key); render(); return; }
   if (act === 'cancel'){ disarm(); render(); return; }
   if (act === 'go'){
@@ -4620,6 +4675,7 @@ function onClick(e){
   save();
   if (rec) settle();
   render();
+  if (!paidWas && allPaid(S.currentMonthIdx)) celebrate(meta(S.currentMonthIdx).name);
 }
 function readCsv(text){
   try { ui.tx = parseCsv(text); ui.msg = { where: 'csv', ok: true, text: 'Read ' + ui.tx.length + ' transactions.' }; }
