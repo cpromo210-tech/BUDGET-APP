@@ -121,6 +121,8 @@ async function who(req, db) {
   const s = await db.prepare('SELECT user_id, seen FROM sessions WHERE hash = ?').bind(await sha(m[1])).first();
   if (!s) return null;
   const now = Date.now();
+  // A phone left unused for 90 days is signed out, which limits the damage if it is lost.
+  if (now - (s.seen || 0) > 90 * 86400000){ await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(await sha(m[1])).run(); return null; }
   if (now - (s.seen || 0) > 86400000) await db.prepare('UPDATE sessions SET seen = ? WHERE hash = ?').bind(now, await sha(m[1])).run();
   return { id: s.user_id, hash: await sha(m[1]) };
 }

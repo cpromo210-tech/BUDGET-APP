@@ -42,6 +42,9 @@ const r2 = await call('POST', '/api/signin', { credential: 'goodtoken_aaaaaaaaaa
 r = await call('POST', '/api/name', { name: 'Patty' }, tok); r = await call('POST', '/api/signin', { credential: 'goodtoken_aaaaaaaaaaaaaa' }); ok(r.body.name === 'Patty', 'their chosen name is kept');
 r = await call('POST', '/api/signout', null, tok); r = await call('GET', '/api/plan', null, tok); ok(r.status === 401, 'signing out ends that phone\'s session');
 r = await call('GET', '/api/plan', null, r2.body.token); ok(r.status === 200, 'the other phone stays signed in');
+const old = (await call('POST', '/api/signin', { credential: 'goodtoken_aaaaaaaaaaaaaa' })).body.token; raw.prepare('UPDATE sessions SET seen = 0').run();
+r = await call('GET', '/api/plan', null, old); ok(r.status === 401, 'a phone unused for 90 days is signed out');
+raw.prepare('UPDATE sessions SET seen = ?').run(Date.now()); r = await call('GET', '/api/plan', null, r2.body.token); ok(r.status === 200, 'phones in use stay signed in');
 r = await call('DELETE', '/api/account', null, r2.body.token); ok(r.status === 200, 'delete my account');
 ok(!raw.prepare('SELECT * FROM plans').get() && !raw.prepare('SELECT * FROM users').get() && !raw.prepare('SELECT * FROM sessions').get(), 'nothing is left after delete');
 // ---- problem reports ----

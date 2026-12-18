@@ -15,3 +15,11 @@ Each entry: date, tool, branch, what got done, what is half-done, exact next ste
 - Exact next step: Nate reviews this branch. Merge to `main` only on his OK, then tag it.
 - Broken: nothing known.
 - Verify: `node worker/test.mjs` and `node test.js index.html`
+
+## Security fixes 1 and 2 from the 2026-12-16 check (18 December 2026, branch `claude/shared-turns`, not shipped)
+
+- `_headers`: the content policy now blocks instead of only reporting. Checked on the live site signed out: the page and the Google sign-in screen load only the three Google files the policy allows. Rollback: rename it back to `Content-Security-Policy-Report-Only`.
+- `worker/index.js`: a sign-in unused for 90 days is deleted and that phone is signed out. No new tables or columns (uses `sessions.seen`). Two new tests in `worker/test.mjs`.
+- Tests: worker/test.mjs and UPDATED-BUDGET test-sync (3 runs) all pass.
+- Not done: fix 3 (cap backup saves per day) needs a new counter in D1, so it waits for Nate's OK. Fix 4 is the Command Center, a different app.
+- Next: ship on Nate's OK (save `keep-B24.1` first). After shipping, sign in once on the phone to confirm Google sign-in still works.
