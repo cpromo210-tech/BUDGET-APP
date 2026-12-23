@@ -1388,7 +1388,8 @@ html[data-style] .pn.card.tour,.pn.card.tour{background:rgba(22,22,25,.96)}
    html[data-deep][data-skin="w"][data-calm] is this look in both modes, html[data-deep][data-skin="w"][data-calm="dark"] is dark, html[data-deep][data-skin="w"][data-calm="light"]:not([data-setup]) is light (build.py swaps them in). Six text sizes: 64, 34, 20, 17, 15, 13. Three corners: 12, 16, 24. */
 html[data-deep][data-skin="w"][data-calm]{--heroH:56px;--heroMini:56px;--disp:-apple-system,BlinkMacSystemFont,"UI Inter","Segoe UI",system-ui,sans-serif;--r-card:24px;--r-tile:24px;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif}
 html[data-deep][data-skin="w"][data-calm][data-tab]{--heroH:56px}
-html[data-deep][data-skin="w"][data-calm="dark"],html[data-deep][data-skin="w"][data-calm="dark"]:not([data-setup]) main{--text:#F4F6FF;--mute:#AAB2CC;--dim:#9BA4C1;--wA:226,232,255;--kA:3,9,28;--ice:#F4F6FF;--iceA:226,232,255;--accent:var(--dAcc);--accentA:var(--dAccA);
+/* setup, account and help screens are always dark, also on a phone in light mode */
+html[data-deep][data-setup],html[data-deep][data-skin="w"][data-calm="dark"],html[data-deep][data-skin="w"][data-calm="dark"]:not([data-setup]) main{--text:#F4F6FF;--mute:#AAB2CC;--dim:#9BA4C1;--wA:226,232,255;--kA:3,9,28;--ice:#F4F6FF;--iceA:226,232,255;--accent:var(--dAcc);--accentA:var(--dAccA);
   --surface:rgba(var(--dCardA),.82);--surface-strong:rgba(var(--dCardA),.82);--border:rgba(200,212,255,.11);--line:rgba(200,212,255,.11);--hair:rgba(200,212,255,.1);--card:var(--surface);--cardLine:var(--border);--field:rgba(170,188,255,.1);
   --in:#46CE88;--inA:70,206,136;--out:#DDE2F5;--outA:221,226,245;--amber:#F5B544;--amA:245,181,68;--late:#FF8080;--lateA:255,128,128;--focus:var(--dAcc);--glass:var(--field);--glass2:var(--field)}
 html[data-deep][data-skin="w"][data-calm="light"]:not([data-setup]),html[data-deep][data-skin="w"][data-calm="light"]:not([data-setup]):not([data-setup]) main{--text:#10142A;--mute:#50566E;--dim:#5F657D;--wA:16,20,42;--kA:255,255,255;--ice:#10142A;--iceA:16,20,42;--accent:var(--dAcc);--accentA:var(--dAccA);
@@ -1651,7 +1652,7 @@ var STORAGE_KEY = 'getby_data_v1';
 var PREFS_KEY = 'getby_prefs_v1';
 /* Aurora Calm keeps its own saved choice, apart from the look settings, so turning it off brings the old look back exactly */
 var CALM_KEY = 'getby_theme_v1';
-var DATA_VERSION = 'Getby B25';
+var DATA_VERSION = 'Getby B25.1';
 var START_YEAR = new Date().getFullYear(), START_MONTH = new Date().getMonth(); /* set from the saved plan in normalize() */
 var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var RAW_DEFAULTS = {"junEnd":0,"months":[{"income":[],"bills":[]}],"discretionary":[0],"monthOverrides":[null],"closedMonths":[false],"hiddenTabs":[false],"currentMonthIdx":0,"openMonth":-1,"phase":0,"efTarget":0,"lifeActive":false,"lifeMonthLabel":"","life":{"checking":0,"savings":0,"investments":0,"income":[],"bills":[],"disc":0,"history":[],"efGoal":0},"due":{},"seedDue":2,"debts":[],"debtv":3,"goals":[],"assets":[],"holds":[],"growv":1,"acctv":1,"extra":0,"nwHist":[],"spend":[{}],"setupDone":false,"level":0};
